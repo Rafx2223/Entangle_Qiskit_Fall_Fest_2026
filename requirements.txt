@@ -1,0 +1,9 @@
+qiskit>=2.0
+qiskit-ibm-runtime
+qiskit-aer
+numpy
+scipy
+matplotlib
+networkx
+jupyter
+ipykernel

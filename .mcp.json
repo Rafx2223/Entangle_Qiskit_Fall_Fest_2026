@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "qiskit-docs": {
+      "command": "uvx",
+      "args": ["qiskit-docs-mcp-server"]
+    },
+    "qiskit": {
+      "command": "uvx",
+      "args": ["qiskit-mcp-server"]
+    }
+  }
+}
