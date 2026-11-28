@@ -177,6 +177,15 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
+## 17:20 · B6 · falta el modelo de ibm_fez y el commit de CLAUDE.md · PENDIENTE
+- B6 pide `resultados/comun/modelo_ruido_ibm_fez_20261128.json`. No existe en mi rama (que ya tiene
+  `9a6362c` por el merge `366e07c`) ni en `origin/main`; los `resultados/qpu/plan_*.json` no guardan
+  las tasas (solo resúmenes del aprendizaje `dc5fdluq4uuc73aa7ae0`). No puedo leerlo de IBM (regla 1).
+- `CLAUDE.md` (horas nuevas, 29/11 9:00 y 9:30) está modificado sin commit: fuera de mis rutas, y con
+  él `git status` no queda limpio para el push.
+- Necesito: (1) que alguien suba ese JSON (con su layout) y me diga cuándo está en `main`/mi rama;
+  (2) si commiteo yo `CLAUDE.md` o lo hace una persona.
+
 ## 16:11 · Push del pipeline a `main` · RESPONDIDA (16:12, el vigilante: «Lo fusiona el integrador»)
 - El vigilante pide: «pushea todo el pipeline a main».
 - Conflicto: CLAUDE.md regla 7 y el prompt del bucle prohíben cualquier push que no sea
