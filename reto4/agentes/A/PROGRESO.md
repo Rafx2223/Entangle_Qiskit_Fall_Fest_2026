@@ -114,3 +114,25 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
 - Curiosidad no explicada: las semillas 1235 y 1236 dan exactamente el mismo valor mitigado de
   `circuit` (0,758652) con datos distintos (3 y 9 aleatorizaciones con signo −). Probablemente
   coincidencia de la suma entera; no comprobado.
+
+## 28/11/2026 13:30 · A4 · barra de error y semillas resueltas; A4 parada por pregunta (15 qubits)
+
+- Respuesta del vigilante (opción 1 para la barra de error, investigar las semillas) en `REVISAR.md`.
+- **Semillas 1235/1236:** los datos en bruto del elemento `circuit` son **distintos** (`meas` difiere
+  en el 52 % de los bits, `measurement_flips` en el 54 %, `pauli_signs` en el 2 %; 113 de 128 valores
+  por aleatorización distintos). La semilla llega a todo. La media coincide porque el estimador es
+  γ·S/8192 con S = suma entera de paridades con signo, y S = 5772 en las dos (1235: 9 aleatorizaciones
+  con signo −, S sin signo 5276; 1236: 3 con signo −, S sin signo 5656). Probabilidad ~0,3 %.
+- **Barra de error** implementada en `nucleo.valor_item`: `error` = desv. (ddof=1) de los estimadores
+  por aleatorización / √n; también `error_executor`, nº de aleatorizaciones usadas/excluidas,
+  disparos aceptados mín./máx. y `aviso_ponderar`.
+- Versión pequeña repetida (3 semillas, valores idénticos a los anteriores): espejo SLC
+  **0,9934 ± 0,0200** (por ejecución ± 0,029–0,043; antes la librería daba ± 0,007–0,009);
+  `circuit` SLC 0,7563 ± 0,0073 (|error| 0,006 = 0,9 σ). Sin aviso de ponderar (64/64 aceptados).
+- **15 qubits, solo parte clásica** (modelo de A3, layout comprobado igual al del JSON):
+  `circuit` γ = 1,789 (γ² 3,20; PEC completo γ² 7,83), 25 s; espejo γ = 4,116 (γ² 16,9; PEC completo
+  γ² 61,3), 85 s; sesgo acotado ≈ 0. Plantilla con 24 qubits activos (15 + espectadores).
+- **Tiempo de simulación (24 qubits):** `automatic` (statevector) 5,6 s/disparo; `matrix_product_state`
+  80 ms/disparo (mismo valor con la misma semilla). Con 128 × 64, un elemento ≈ 11 min con MPS.
+- `boxed_circuit` no conserva `.layout` (comprobado): `preparar_items` no puede deducir el layout.
+- Pregunta en `REVISAR.md`.

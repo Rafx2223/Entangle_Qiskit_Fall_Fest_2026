@@ -90,13 +90,15 @@ def main():
             for etiqueta, mitigado in (("mitigado", True), ("sin_mitigar", False)):
                 datum = resultado[idx[etiqueta]]
                 for est in (None, "node", "edge"):
-                    v, e = valor_item(datum, prep, mitigado, pss[nombre] if est else None, est)
-                    fila[f"{etiqueta}_{est or 'sin_ps'}"] = {"valor": v, "error": e}
+                    fila[f"{etiqueta}_{est or 'sin_ps'}"] = valor_item(
+                        datum, prep, mitigado, pss[nombre] if est else None, est)
             filas[nombre]["por_semilla"][semilla] = fila
             m, s = fila["mitigado_sin_ps"], fila["sin_mitigar_sin_ps"]
             print(f"semilla {semilla} · {nombre}: sin mitigar {s['valor']:.4f} ± {s['error']:.4f} "
-                  f"| SLC {m['valor']:.4f} ± {m['error']:.4f} | node {fila['mitigado_node']['valor']:.4f} "
-                  f"| edge {fila['mitigado_edge']['valor']:.4f}")
+                  f"| SLC {m['valor']:.4f} ± {m['error']:.4f} (executor ± {m['error_executor']:.4f}, "
+                  f"{m['n_aleatorizaciones_usadas']} aleat.) | node {fila['mitigado_node']['valor']:.4f} "
+                  f"| edge {fila['mitigado_edge']['valor']:.4f} | aviso ponderar "
+                  f"{any(f['aviso_ponderar'] for f in fila.values())}")
     print(f"Executor local: {len(program.items)} elementos × {len(SEMILLAS)} semillas en {t_exec:.1f} s")
     for nombre, f in filas.items():
         for etiqueta in ("mitigado_sin_ps", "sin_mitigar_sin_ps"):

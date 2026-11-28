@@ -119,7 +119,7 @@ instrucciones de tu AGENTE.md; solo marca las casillas. Apunta esto en tu PROGRE
 primer push para comprobar que funciona.»
 Sobre `git pull` no dice nada: sigue la regla 7 (no hago pull salvo que el vigilante lo pida).
 
-## 28/11/2026 13:05 · A4 · **PENDIENTE**
+## 28/11/2026 13:05 · A4 · **RESPONDIDA**
 
 **Qué pasa.** La versión pequeña de SLC funciona (ver `PROGRESO.md`): espejo mitigado 0,9934 de media
 con 3 semillas. Pero la barra de error que devuelve `executor_expectation_values` es demasiado pequeña:
@@ -138,3 +138,45 @@ mayor y la diferencia crecerá. Afecta a la columna de error de `INFORME.md` y a
 
 **Qué necesito.** ¿Qué barra de error uso en `nucleo.valor_item` y en `posprocesar`? (Propongo devolver
 las dos: `error` = opción 1 y `error_executor` = la de la librería.)
+
+**Respuesta (vigilante, ~13:10).**
+1. Barra de error: **opción 1**. Estimador por aleatorización con todo aplicado (signo de PEC, γ, TREX
+   y máscara de post-selección); error = desv. típica (ddof=1) de esos valores / √(nº de
+   aleatorizaciones usadas). Devolver `error`, `error_executor` y el nº de aleatorizaciones usadas.
+   Si alguna aleatorización queda con 0 disparos tras la post-selección, excluirla y contarla. Si los
+   disparos aceptados por aleatorización varían más de un factor 2, avisar antes de decidir si se
+   pondera. Lo mismo en `src/slc/pipeline.py` (`posprocesar`). Sin bootstrap.
+2. Valores idénticos con 1235 y 1236: **no darlo por coincidencia**. Comparar los datos en bruto del
+   elemento `circuit` entre las dos semillas (`meas`, `pauli_signs`, `measurement_flips`). Si son
+   iguales, encontrar dónde no llega la semilla y arreglarlo; si son distintos, explicar cómo sale la
+   misma media. Resolverlo ANTES de pasar a 15 qubits y repetir las 3 semillas de la versión pequeña.
+3. Push: solo en `LISTO PARA SINCRONIZAR` y al final.
+
+## 28/11/2026 13:30 · A4 (15 qubits) · **PENDIENTE**
+
+**Datos.** 15 qubits con el modelo de A3: γ de SLC del espejo = 4,12 (γ² 16,9) y de `circuit` = 1,79
+(γ² 3,2). Plantilla con 24 qubits. Aer: statevector 5,6 s/disparo, MPS 80 ms/disparo. Con 128 × 64
+(laboratorio), la barra del espejo mitigado sería ≈ γ/√128 ≈ **0,35** y cada elemento tarda ≈ 11 min.
+El «hecho cuando» pide 1 ± 0,05.
+
+**Pregunta 1: método de Aer.** ¿Uso `matrix_product_state` para 15 qubits? (Recomendado: es 70 veces
+más rápido y con la misma semilla da el mismo valor.)
+
+**Pregunta 2: aleatorizaciones × disparos para verificar el espejo** (el error lo domina el signo de
+PEC, que va por aleatorización, así que conviene repartir los disparos en más aleatorizaciones):
+- a) 8192 × 1: mismos disparos que el laboratorio, error ≈ 0,045, ≈ 11 min por elemento. Recomendada.
+- b) 2048 × 4: error ≈ 0,09, el mismo tiempo.
+- c) 128 × 64 (laboratorio): solo se puede ver compatibilidad dentro de ±0,35.
+Con 3 semillas y 4 elementos (espejo y `circuit`, mitigado y sin mitigar) son ≈ 2 h 15 min. Para
+ahorrar, propongo **3 semillas solo para el espejo mitigado y 1 semilla para los otros 3 elementos**
+(≈ 1 h 10 min). ¿Cuál?
+Nota para C: en la QPU pasa lo mismo. Con γ² ≈ 17, el espejo de SLC con 128 aleatorizaciones tendrá
+una barra de ±0,35.
+
+**Pregunta 3: contrato de `preparar_items` (INTERFAZ §4).** Recibe un solo `boxed_circuit` y un
+`observable_isa`, pero debe añadir el espejo y `circuit`. Además, SLC necesita el layout y el
+observable virtual (para el orden canónico) y `boxed_circuit` no conserva `.layout`. Sin cambiar la
+firma, propongo pasar lo que falta en `**opciones`: `boxed_espejo=`, `layout=` y `observable=`
+(virtual). `boxed_circuit` es el de `circuit`. Alternativa: que C llame a `preparar_items` una vez
+por circuito (pero entonces `posprocesar` no puede devolver `espejo` y `circuit` a la vez). ¿Cómo lo
+hago? (Esto lo decide el integrador, porque afecta a C.)

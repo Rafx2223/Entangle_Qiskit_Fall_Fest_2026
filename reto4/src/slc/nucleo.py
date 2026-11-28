@@ -115,19 +115,49 @@ def agregar_item(program, template, samplex, prep, mitigado, num_randomizations)
 
 
 def valor_item(datum, prep, mitigado, post_selector=None, estrategia_ps=None, mapa_medida=None):
-    """(valor, error) de un elemento. mapa_medida=None -> sin TREX."""
+    """Valor y barras de error de un elemento (decisión del vigilante, REVISAR.md 28/11 ~13:10).
+
+    - "valor": estimador de `executor_expectation_values` con avg_axis=0 (como el laboratorio).
+    - "error": desv. típica (ddof=1) de los estimadores POR ALEATORIZACIÓN (signo de PEC, γ, TREX y
+      máscara de post-selección aplicados) / √(nº de aleatorizaciones usadas). Las aleatorizaciones
+      con 0 disparos aceptados se excluyen y se cuentan.
+    - "error_executor": la barra de la librería (trata los disparos como independientes).
+    - "aviso_ponderar": True si los disparos aceptados por aleatorización varían más de un factor 2.
+    mapa_medida=None -> sin TREX.
+    """
     kw = {}
+    mascara = None
     if post_selector is not None and estrategia_ps is not None:
-        kw["postselect_mask"] = post_selector.compute_mask(datum, strategy=estrategia_ps)
+        mascara = post_selector.compute_mask(datum, strategy=estrategia_ps)
+        kw["postselect_mask"] = mascara
     if mapa_medida is not None:
         kw["rescale_factors"] = trex_factors(mapa_medida, prep["reverser_canon"])
-    val = executor_expectation_values(
-        datum["meas"], prep["reverser_meas"], None, avg_axis=0,
-        measurement_flips=datum["measurement_flips.meas"],
-        pauli_signs=datum.get("pauli_signs", None),
-        gamma_factor=prep["gamma"] if mitigado else 1.0, **kw,
-    )
-    return float(np.real(val[0][0])), float(np.sqrt(np.real(val[0][1])))
+    comun = dict(measurement_flips=datum["measurement_flips.meas"],
+                 pauli_signs=datum.get("pauli_signs", None),
+                 gamma_factor=prep["gamma"] if mitigado else 1.0, **kw)
+    val = executor_expectation_values(datum["meas"], prep["reverser_meas"], None, avg_axis=0, **comun)
+    por_aleat = executor_expectation_values(datum["meas"], prep["reverser_meas"], None, **comun)
+    v = np.real(np.asarray(por_aleat[0][0], dtype=complex)).ravel()
+
+    n_total = datum["meas"].shape[0]
+    if mascara is not None:
+        aceptados = np.asarray(mascara).reshape(n_total, -1).sum(axis=1)
+    else:
+        aceptados = np.full(n_total, datum["meas"].shape[-2])
+    usar = (aceptados > 0) & np.isfinite(v)
+    vu = v[usar]
+    acept_u = aceptados[usar]
+    return {
+        "valor": float(np.real(val[0][0])),
+        "error": float(vu.std(ddof=1) / np.sqrt(vu.size)) if vu.size > 1 else float("nan"),
+        "error_executor": float(np.sqrt(np.real(val[0][1]))),
+        "valor_media_por_aleatorizacion": float(vu.mean()) if vu.size else float("nan"),
+        "n_aleatorizaciones_usadas": int(vu.size),
+        "n_aleatorizaciones_excluidas": int(n_total - vu.size),
+        "disparos_aceptados_min": int(acept_u.min()) if vu.size else 0,
+        "disparos_aceptados_max": int(acept_u.max()) if vu.size else 0,
+        "aviso_ponderar": bool(vu.size and acept_u.max() > 2 * acept_u.min()),
+    }
 
 
 def _pauli_2q(etiqueta_por_qubit, orden):
