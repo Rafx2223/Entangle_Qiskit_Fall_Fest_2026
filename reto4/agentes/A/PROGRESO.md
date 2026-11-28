@@ -156,3 +156,13 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
 - **Corriendo en segundo plano (5 procesos en paralelo, `src/slc/prueba_15q.py`, 8192 × 1, MPS):**
   `circuit` s1234, espejo s1234, espejo corto s1234 (mitigado + sin mitigar); espejo s1235 y s1236
   (solo mitigado).
+- ~14:15 · **Info del integrador (contrato, igual para SLC y PNA):** (1) espejo corto mitigado y sin
+  mitigar, y `posprocesar` devuelve `"espejo_corto": {"valor", "error"}`; (2) los tres circuitos usan el
+  mismo `observable_isa` y el mismo `layout`, y si la disposición final de alguno no coincide, error
+  claro y preguntar; (3) `layout=` y `observable=` obligatorios; `boxed_espejo=` y
+  `boxed_espejo_corto=` opcionales (None → no se añade y la clave vale None en `posprocesar`).
+  **Aplicado en `pipeline.py`** y probado: layout OK en los tres circuitos; un espejo corto
+  transpilado con el layout invertido da ValueError claro; sin `layout` da ValueError; con los
+  opcionales None el programa tiene 2 elementos y `posprocesar` da `espejo: None`,
+  `espejo_corto: None`. (Las 5 simulaciones en curso usan la versión anterior, que añade los mismos
+  elementos: no cambia nada para ellas.)

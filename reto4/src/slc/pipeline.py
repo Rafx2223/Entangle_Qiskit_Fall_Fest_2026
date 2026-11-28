@@ -4,16 +4,21 @@
     posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict
 
 `**opciones` OBLIGATORIAS (el encajonado no conserva el layout y SLC necesita el observable virtual):
-    boxed_espejo        circuito encajonado de `circuit_mirror` (comun.preparacion.encajonar)
-    boxed_espejo_corto  circuito encajonado del espejo corto (4 pasos + 4 inversos; `espejo_corto()`)
     layout              list[int], el de comun.preparacion.elegir_layout
     observable          SparsePauliOp VIRTUAL de 15 qubits (Z6Z7)
+`**opciones` OPCIONALES de circuitos (si son None o no se pasan, no se añade ese elemento y su clave
+vale None en `posprocesar`; info del integrador, 28/11):
+    boxed_espejo        circuito encajonado de `circuit_mirror` (comun.preparacion.encajonar)
+    boxed_espejo_corto  circuito encajonado del espejo corto (4 pasos + 4 inversos; `espejo_corto()`)
 `boxed_circuit` es el encajonado de `circuit` y `observable_isa` = observable.apply_layout(layout, n).
+Los tres circuitos usan el mismo `observable_isa` y el mismo `layout`: se comprueba en la caja de
+medidas de cada uno (el bit clásico i mide el qubit físico layout[i]) y, si no coincide, ValueError.
 
 `**opciones` OPCIONALES (por defecto, las del laboratorio SLC; ver slc.nucleo.OPCIONES_LAB):
     num_randomizations (128), bias_tolerance (1e-6), evolution_max_terms (1000), timeout (60),
     eigval_max_qubits (18), atol (1e-8), x_pulse_type ("rx"),
-    elementos: subconjunto de ("circuit", "espejo", "espejo_corto"); por defecto los tres.
+    elementos: subconjunto de ("circuit", "espejo", "espejo_corto"); por defecto, todos los que
+               tengan circuito (solo para pruebas).
 Los disparos por aleatorización son los del `program` (QuantumProgram(shots=...)), que debe crearse
 con `noise_maps=modelo`.
 
@@ -102,12 +107,30 @@ def _resumen_ps_de_json(d) -> PostSelector:
         {frozenset(e) for e in d["edges"]}, post_selection_suffix=d["post_selection_suffix"]))
 
 
+def _comprobar_layout(nombre, boxed, layout):
+    """El bit clásico i debe medir el qubit físico layout[i] (measure_active mide en orden virtual)."""
+    caja = boxed.data[-1]
+    if caja.operation.name != "box":
+        raise ValueError(f"{nombre}: la última instrucción no es la caja de medidas")
+    body = caja.operation.body
+    medido = {}
+    for x in body.data:
+        if x.operation.name == "measure":
+            fis = boxed.find_bit(caja.qubits[body.find_bit(x.qubits[0]).index]).index
+            clbit = boxed.find_bit(caja.clbits[body.find_bit(x.clbits[0]).index]).index
+            medido[clbit] = fis
+    real = [medido.get(i) for i in range(len(layout))]
+    if real != list(layout) or len(medido) != len(layout):
+        raise ValueError(f"{nombre}: la disposición final {real} no coincide con layout {list(layout)}. "
+                         "Todos los circuitos deben transpilarse con el mismo layout (PREGUNTAR).")
+
+
 # --- contrato ---------------------------------------------------------------------------------
 
 def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **opciones) -> dict:
     """Añade al QuantumProgram los elementos SLC (mitigado y sin mitigar) de circuit, espejo y espejo
     corto, y devuelve metadatos JSON-serializables (ver la docstring del módulo)."""
-    faltan = [k for k in ("boxed_espejo", "boxed_espejo_corto", "layout", "observable") if k not in opciones]
+    faltan = [k for k in ("layout", "observable") if opciones.get(k) is None]
     if faltan:
         raise ValueError(f"preparar_items: faltan opciones obligatorias {faltan} (INTERFAZ.md §4)")
     layout = [int(q) for q in opciones["layout"]]
@@ -117,13 +140,15 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
         raise ValueError("observable_isa no coincide con observable.apply_layout(layout)")
     o = {**OPCIONES_LAB, **{k: v for k, v in opciones.items() if k in OPCIONES_LAB}}
     o["shots_per_randomization"] = program.shots
+    cajas = {"circuit": boxed_circuit, "espejo": opciones.get("boxed_espejo"),
+             "espejo_corto": opciones.get("boxed_espejo_corto")}
     elementos = tuple(opciones.get("elementos", NOMBRES))
-    cajas = {"circuit": boxed_circuit, "espejo": opciones["boxed_espejo"],
-             "espejo_corto": opciones["boxed_espejo_corto"]}
+    elementos = tuple(n for n in elementos if cajas[n] is not None)
 
     meta = {"estrategia": "SLC", "layout": layout, "opciones": o, "circuitos": {}}
     for nombre in elementos:
         boxed = cajas[nombre]
+        _comprobar_layout(nombre, boxed, layout)
         unique_2q = find_unique_box_instructions(boxed, normalize_annotations=None, undress_boxes=True)
         refs = {a.ref for u in unique_2q for a in u.operation.annotations if type(a).__name__ == "InjectNoise"}
         if refs != set(modelo):
@@ -155,7 +180,8 @@ def _mapa_medida(resultado_aprendizaje):
 
 def posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict:
     mapa = _mapa_medida(resultado_aprendizaje)
-    salida = {"variantes": {}, "con_trex": mapa is not None}
+    salida = {n: None for n in NOMBRES}  # los elementos que no se añadieron valen None
+    salida |= {"variantes": {}, "con_trex": mapa is not None}
     for nombre, m in metadatos["circuitos"].items():
         prep = {"gamma": m["gamma"], "reverser_meas": _reverser_de_json(m["reverser_meas"]),
                 "reverser_canon": _reverser_de_json(m["reverser_canon"])}
