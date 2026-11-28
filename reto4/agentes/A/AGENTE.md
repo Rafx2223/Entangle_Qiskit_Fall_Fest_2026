@@ -12,7 +12,7 @@ B y C dependen de tu código común. **Tu primera prioridad es que `src/comun/` 
 - [x] **A1 · Arranque.** Comprobar que estás en la rama `agente-a-slc` (si no existe:
       `git switch -c agente-a-slc`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
-- [ ] **A2 · Código común.** `src/comun/referencia.py` (valores exactos de `circuit` y
+- [x] **A2 · Código común.** `src/comun/referencia.py` (valores exactos de `circuit` y
       `circuit_mirror` → `resultados/comun/referencia_local.json`), `src/comun/preparacion.py` y
       `src/comun/modelo_ruido_io.py`, con las firmas de `INTERFAZ.md`. Probar con `FakeTorino`:
       2 capas únicas de 2 qubits, y el espejo con las mismas 2 capas.
