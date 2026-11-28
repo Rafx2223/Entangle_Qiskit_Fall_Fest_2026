@@ -47,11 +47,17 @@ CARPETA = RAIZ / "resultados" / "pna" / "qpu"
 # Versión: $env:PNA_VERSION="v2" para la segunda ejecución (28/11 ~20:50). v1 = la ya lanzada.
 VERSION = os.environ.get("PNA_VERSION", "v1").strip().lower()
 if VERSION == "v2":
-    # Lo aprendido en v1 (curva K' converge desde 30; TREX corregido) y en el tutorial de PNA de IBM
-    # (64 aleatorizaciones en el aprendizaje; cadena de menor error según la calibración del momento).
-    OPCIONES = dict(max_err_terms=10_000, max_obs_terms=10_000, K=30, num_randomizations=4096,
-                    num_randomizations_base_extra=128, num_randomizations_sin_mitigar=128,
-                    variantes_K=(1, 10, 30))
+    # Decisión del vigilante (20:50): v2 con todo lo del tutorial de PNA de IBM, adaptado a nuestro circuito.
+    #  - Tutorial: 64 aleatorizaciones × 128 disparos en el aprendizaje; cadena de menor error; search_step 8,
+    #    num_processes 8; 64 disparos por aleatorización al ejecutar; PNA + post-selección + TREX (aquí se
+    #    calculan todas las variantes y decide el espejo corto).
+    #  - Adaptación: nuestro ángulo es R_X(π/4) (el suyo π/8): circuito más lejos de Clifford → Õ más ancho y
+    #    más sesgo por truncar (en simulación ⟨Õ⟩ no convergía con 10 000) → max_obs_terms = 50 000 (solo CPU).
+    #    Términos medidos: K = 30 (la curva de v1 converge ahí; el tutorial mide tantos como qubits).
+    SHOTS = 64
+    OPCIONES = dict(max_err_terms=10_000, max_obs_terms=50_000, search_step=8, num_processes=8, K=30,
+                    num_randomizations=2048, num_randomizations_base_extra=32,
+                    num_randomizations_sin_mitigar=64, variantes_K=(1, 10, 30))
     RUTA_JOBS = CARPETA / "jobs_pna_v2.json"
     ALEAT_APRENDIZAJE = 64
     CADENA_NUEVA = True  # elegir_cadena de C (qpu/elegir_qubits.py) con la calibración del momento

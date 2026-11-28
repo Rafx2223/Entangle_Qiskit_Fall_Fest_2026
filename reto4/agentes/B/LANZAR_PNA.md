@@ -13,10 +13,13 @@ $env:QPU_PERMITIDO="si"; $env:IBM_INSTANCE="<nombre real de la instancia>"; .ven
 (Solo lee el resultado del trabajo `dc5i605hdvas73br6vv0`; crea `resultados/pna/qpu/medida_dc5i605hdvas73br6vv0.json`.)
 Después avisar a B, que ejecuta sin conexión `qpu_pna.py reposprocesar`.
 
-**B. Segunda ejecución (v2), solo si el equipo lo decide.** K = 30 (la curva converge ahí), 14–17 bases,
-4096 × 16 en la base principal y 128 × 16 en cada extra; aprendizaje con 64 aleatorizaciones (tutorial
-de IBM); cadena nueva elegida con la calibración del momento (`qpu/elegir_qubits.py` de C); TREX ya
-corregido. Plan: aprendizaje ≥ 153 s + Executor ≈ 70 s (≈ 225 s; cota inferior). IDs en
+**B. Segunda ejecución (v2), decidida por el vigilante (20:50): como el tutorial de IBM, adaptada.**
+Aprendizaje 64 × 128 (tutorial); cadena nueva de menor error con la calibración del momento
+(`qpu/elegir_qubits.py` de C); Õ con `max_err_terms` 10 000 y `max_obs_terms` 50 000 (más que el
+tutorial porque nuestro ángulo π/4 > π/8 hace Õ más ancho), `search_step` 8 y 8 procesos (tutorial);
+K = 30; 64 disparos por aleatorización (tutorial): base principal 2048, extras 32, sin mitigar 64; TREX ya
+corregido. Plan: aprendizaje ≥ 153 s + Executor ≈ 119 s (≈ 272 s, cota inferior), 35 elementos,
+333 824 disparos. La parte clásica tarda unos minutos (50 000 términos). IDs en
 `resultados/pna/qpu/jobs_pna_v2.json` (no reutiliza los de v1).
 
 ```powershell

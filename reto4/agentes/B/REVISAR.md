@@ -177,7 +177,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 20:43 · ¿Lanzar PNA v2 en QPU o quedarse con v1? · PENDIENTE
+## 20:43 · ¿Lanzar PNA v2 en QPU o quedarse con v1? · RESPONDIDA (20:50, el vigilante: v2 con todo lo del tutorial, adaptado; tener en cuenta el ángulo)
 - Con TREX corregido, la mejor variante de v1 según el espejo corto sigue siendo node sin TREX
   (espejo 1,0045 ± 0,0053; `circuit` 0,7145 ± 0,0074). v2 (≈ 225 s de QPU) daría una segunda medida
   independiente (más aprendizaje, cadena nueva, K = 30), útil para reproducibilidad y promedio, pero no

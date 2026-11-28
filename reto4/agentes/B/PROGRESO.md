@@ -247,4 +247,12 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   sin PS + TREX: espejo 0,9834 ± 0,0035, `circuit` 0,7021 ± 0,0044; node + TREX: 1,0813 / 0,7693; edge + TREX:
   1,0412 / 0,7412; node sin TREX (sin cambios): 1,0045 / 0,7145. PS + TREX sigue sobrecorrigiendo.
   Mapa de medida: fidelidad Z 0,944–0,992 por qubit. Tabla en `INFORME.md`.
+
+## 20:55 · v2 configurada como el tutorial (decisión del vigilante)
+- `pipeline.py`: opción `search_step`. `qpu_pna.py` v2: aprendizaje 64 × 128, cadena nueva (`elegir_qubits`),
+  `max_err_terms` 10 000, `max_obs_terms` 50 000 (ángulo π/4 > π/8 del tutorial → Õ más ancho; en
+  simulación no convergía con 10 000), `search_step` 8, 8 procesos, K = 30, 64 disparos por aleatorización
+  (principal 2048, extras 32, sin mitigar 64).
+- Plan (FakeKingston, modelo guardado): aprendizaje 4672 circuitos / 598 016 disparos / ≥ 153 s;
+  Executor 35 elementos / 333 824 disparos / ≈ 119 s. La lanza la persona (`LANZAR_PNA.md`).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
