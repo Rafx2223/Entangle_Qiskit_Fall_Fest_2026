@@ -84,7 +84,11 @@ necesitan unos provisionales.
   marcados como provisionales.
 - b) Otros que indiques.
 
-## 2026-11-28 13:05 · C5 (y prueba de C4) · **PENDIENTE**
+## 2026-11-28 13:05 · C5 (y prueba de C4) · **RESPONDIDA**
+**Respuesta (vigilante, en el chat):** «Opción 1, 4 aleat.»: `AerSimulator` con
+`NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
+por elemento (64 disparos por aleatorización).
+
 **Pregunta:** C5 dice «ejecutar el Executor en local sobre el backend falso», pero así **no se puede**:
 - `Executor(mode=FakeTorino())` y `Executor(mode=AerSimulator.from_backend(FakeTorino()))` fallan con
   `AerError: unknown instruction: rx`. Las medidas de post-selección (`AddPostSelectionMeasures(

@@ -91,3 +91,22 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   que FakeTorino no tiene). La alternativa más cercana (Aer con ruido de FakeTorino y `rx` ideal) es
   muy lenta: 24 qubits activos, más de 10 min con 2 × 4 × 64 disparos y sigue en marcha (proceso en segundo
   plano bf2jeok99). Pregunta en REVISAR.md (13:05, PENDIENTE). Parado hasta la respuesta.
+
+## 2026-11-28 13:10 · C5 · prueba local (opción 1, 4 aleatorizaciones)
+- 13:08 el vigilante respondió «Opción 1, 4 aleat.» (REVISAR.md).
+- Paré la medición bf2jeok99: llevaba unos 20 min y unos 6800 s de CPU sin acabar 2 elementos × 4 × 64 =
+  512 disparos (> 2,3 s por disparo). La prueba de C5 completa tiene 6 elementos × 4 × 64 = 1536 disparos,
+  la mitad de ellos con el espejo (el doble de profundo): previsiblemente más de 1 h.
+- `qpu/prueba_local.py`: misma preparación y mismo programa que `ejecutar_qpu.py`, aprendizaje sustituto
+  guardado como `NoiseLearnerV3Results`, Executor local con `AerSimulator(NoiseModel.from_backend
+  (FakeTorino), rx ideal, MPS)`, todo en `resultados/qpu/prueba_local_<fecha>/` con su propio `jobs.json`.
+  La opción `--depuracion` (sin ruido, 1 aleatorización, carpeta `depuracion_*`) solo sirve para cazar
+  errores de cableado y no cuenta como C5.
+- Depuración (`--depuracion`, 13:11): 6 elementos, 384 disparos, Executor local en 80 s;
+  `posprocesar.py resultados/qpu/depuracion_20261128_131141/jobs.json` funciona de principio a fin
+  (`resultados/qpu/posprocesado_20261128_131320.json`). Comprobaciones sin ruido: espejo sin mitigar
+  = +1,0000 exacto; post-selección node = edge (no descarta nada); TREX da 1,0595 porque corrige una
+  lectura ruidosa del modelo sustituto que el simulador sin ruido no tiene (esperado). La barra de
+  error es la desviación de la media: con PEC, γ/√64 = 5,165/8 = 0,646 ✓.
+- **En marcha (segundo plano):** `prueba_local.py` de verdad (opción 1: ruido FakeTorino, rx ideal,
+  4 aleatorizaciones, 1536 disparos), tarea bpm0t9mmq, desde 13:14.
