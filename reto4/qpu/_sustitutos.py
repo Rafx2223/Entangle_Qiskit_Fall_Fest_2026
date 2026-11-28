@@ -375,7 +375,10 @@ class SLCSustituto:
 
     @staticmethod
     def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **opciones):
-        return _preparar(SLCSustituto.NOMBRE, {"mitigado": -1.0, "sin_mitigar": 0.0}, program,
+        # Modo lote v2: incluir_sin_mitigar=False quita el elemento sin mitigar, como en src/slc.
+        escalas = ({"mitigado": -1.0, "sin_mitigar": 0.0} if opciones.pop("incluir_sin_mitigar", True)
+                   else {"mitigado": -1.0})
+        return _preparar(SLCSustituto.NOMBRE, escalas, program,
                          boxed_circuit, observable_isa, modelo, backend, con_gamma=True,
                          **opciones)
 

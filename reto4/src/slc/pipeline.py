@@ -156,7 +156,10 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
         prep = preparar_slc(boxed, unique_2q, observable, layout, modelo, backend, o)
         template, samplex = construir_template(boxed, backend, o["x_pulse_type"])
         i_mit = agregar_item(program, template, samplex, prep, True, o["num_randomizations"])
-        i_sin = agregar_item(program, template, samplex, prep, False, o["num_randomizations"])
+        # incluir_sin_mitigar=False (modo lote v2, integrador 28/11 17:45): no se añade el elemento
+        # sin mitigar, para dedicar todo el presupuesto a los mitigados.
+        i_sin = (agregar_item(program, template, samplex, prep, False, o["num_randomizations"])
+                 if opciones.get("incluir_sin_mitigar", True) else None)
         ps = PostSelector.from_circuit(circuit=template, coupling_map=backend.coupling_map)
         meta["circuitos"][nombre] = {
             "indice_mitigado": i_mit, "indice_sin_mitigar": i_sin,
@@ -186,13 +189,16 @@ def posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict:
         prep = {"gamma": m["gamma"], "reverser_meas": _reverser_de_json(m["reverser_meas"]),
                 "reverser_canon": _reverser_de_json(m["reverser_canon"])}
         ps = _resumen_ps_de_json(m["post_selector"])
-        dm, ds = resultado_programa[m["indice_mitigado"]], resultado_programa[m["indice_sin_mitigar"]]
+        dm = resultado_programa[m["indice_mitigado"]]
+        ds = (resultado_programa[m["indice_sin_mitigar"]]
+              if m.get("indice_sin_mitigar") is not None else None)
         var = {}
         for est in (None, "node", "edge"):
             for trex in ((False, True) if mapa is not None else (False,)):
                 clave = f"{est or 'sin_ps'}_{'trex' if trex else 'sin_trex'}"
                 var[clave] = valor_item(dm, prep, True, ps if est else None, est, mapa if trex else None)
-        var["sin_mitigar"] = valor_item(ds, prep, False)
+        if ds is not None:
+            var["sin_mitigar"] = valor_item(ds, prep, False)
         principal = var["node_trex"] if mapa is not None else var["node_sin_trex"]
         salida[nombre] = {**principal, "variante": "node_trex" if mapa is not None else "node_sin_trex",
                           "gamma": m["gamma"]}
