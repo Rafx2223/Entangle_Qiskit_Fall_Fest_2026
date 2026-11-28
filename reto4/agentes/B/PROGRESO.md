@@ -125,4 +125,13 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - B3 hecha antes de las 16:00 → B4 reducido (integrador): barrido de `max_obs_terms` (1000; 10 000;
   50 000), solo CPU, con `max_err_terms` = 1000 fijo (valor de B3). `src/pna/b4_barrido.py`.
 - **Corriendo en segundo plano desde 15:35.**
+
+## 15:42 · B4 reducido · hecho
+- Barrido terminado (`resultados/pna/b4_barrido_max_obs.json`, figura
+  `resultados/pna/figuras/b4_max_obs.png`, scripts `b4_barrido.py` y `b4_figura.py`). Tabla en
+  `INFORME.md`. CPU: 19 → 33 → 93 s (espejo corto) y 18 → 39 → 133 s (`circuit`). Coef. de Z6Z7 estable
+  (< 3·10⁻⁴); ‖Õ_Z‖₁ cambia < 1 %; con 50 000 el espejo corto pasa el umbral del 5 % de X/Y.
+- **Recomendada: 1000 / 1000** (la del pipeline). B4 marcada (versión reducida que pidió el
+  integrador: sin barrer `max_err_terms`, `search_step` ni términos medidos, y sin simular).
+- Siguiente: B5 a las 16:30.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

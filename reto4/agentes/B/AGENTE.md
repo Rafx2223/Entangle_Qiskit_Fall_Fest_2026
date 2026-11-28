@@ -28,7 +28,7 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
       `noise_scales` a 0. Comprobar cuántas bases de medida hacen falta (`get_measurement_bases`).
       *Hecho cuando*: espejo ≈ 1 con el modelo inyectado, fila de PNA para `circuit` y una entrada
       **`LISTO PARA SINCRONIZAR`** en tu `PROGRESO.md` con el hash del commit.
-- [ ] **B4 · Barridos de PNA.** `max_err_terms` y `max_obs_terms` (1 000; 10 000; 50 000),
+- [x] **B4 · Barridos de PNA.** `max_err_terms` y `max_obs_terms` (1 000; 10 000; 50 000),
       `search_step`, y cuántos términos se miden (10, 30, 100). Ojo: la precisión no siempre mejora
       al subirlos. Tiempo de CPU de cada configuración. Gráficas en `resultados/pna/figuras/`.
       *Hecho cuando*: hay una configuración de PNA recomendada, justificada con números.

@@ -2,7 +2,27 @@
 
 ## Configuración recomendada
 
-(pendiente)
+**`max_err_terms` = `max_obs_terms` = 1000, `inject_noise_before=False`, medir en la base Z todos los
+términos de Õ diagonales en Z, 2048 × 1 mitigado + 512 × 1 sin mitigar** (lo que usa
+`src/pna/pipeline.py` por defecto). Justificación (B4 reducido, solo CPU,
+`resultados/pna/b4_barrido_max_obs.json`, figura `resultados/pna/figuras/b4_max_obs.png`):
+
+| Elemento | max_obs_terms | CPU (s, 4 proc.) | Términos | ‖Õ‖₁ | coef. Z6Z7 | Diagonales en Z | ‖Õ_Z‖₁ (medido) | X/Y top 10 |
+|---|---|---|---|---|---|---|---|---|
+| espejo corto | 1 000 | 19,1 | 1 000 | 1,442 | 1,16670 | 33 (81,8 %) | 1,1803 | 4,8 % |
+| espejo corto | 10 000 | 33,2 | 10 000 | 1,511 | 1,16682 | 98 (78,3 %) | 1,1831 | 5,0 % |
+| espejo corto | 50 000 | 93,1 | 49 999 | 1,548 | 1,16700 | 187 (76,7 %) | 1,1869 | **5,7 %** |
+| `circuit` | 1 000 | 17,7 | 1 000 | 1,414 | 1,20836 | 19 (85,8 %) | 1,2138 | 3,9 % |
+| `circuit` | 10 000 | 39,1 | 10 000 | 1,601 | 1,20850 | 72 (76,4 %) | 1,2222 | 4,7 % |
+| `circuit` | 50 000 | 133,1 | 50 000 | 1,780 | 1,20870 | 177 (68,9 %) | 1,2258 | 4,9 % |
+
+- El coeficiente de Z6Z7, que domina lo que se mide, cambia menos de 3·10⁻⁴ entre 1 000 y 50 000.
+- La norma de lo que se mide (‖Õ_Z‖₁) cambia menos de un 1 % (0,007 en el espejo corto y 0,012 en
+  `circuit`); la variación del valor medido queda acotada, orientativamente, por ese orden.
+- Subir `max_obs_terms` multiplica el tiempo de CPU por 5–7 y hace crecer ‖Õ‖₁ con términos X/Y que no
+  medimos; con 50 000 el espejo corto supera el umbral del 5 % del vigilante (el pipeline se pararía).
+- No hecho (B4 reducido por el integrador): barrido de `max_err_terms`, `search_step` y nº de términos
+  medidos, y simular las configuraciones (el efecto real sobre el valor no está comprobado).
 
 ## Resultados en simulador
 
