@@ -334,3 +334,25 @@ Preguntas de la revisión en `REVISAR.md`.
 - Último push de la sesión. Bucle detenido.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
+
+## 28/11/2026 18:28 · A7 · comprobación 3 (normalización por espejo), en curso
+
+- Encargo del integrador: ruido verdadero = modelo de ibm_kingston; mitigación con el mismo modelo ×s
+  (s = 0,8; 0,9; 1,0; 1,2), SLC sin post-selección ni TREX, 4096 × 1, `circuit` y espejo corto.
+- `simulador_con_modelo` no sirve con el modelo de Kingston (diafonía en aristas sin CZ: 12–15 % de la
+  tasa). Decisión del vigilante: opción b) → `src/slc/ruido_capa.py` (ruido de capa completa, 16
+  `quantum_channel` de 14 qubits por circuito), validado (−0,21σ frente al método por CZ con el modelo
+  recortado; `resultados/slc/comprobacion3/validacion_ruido_capa.json`, la 1.ª versión cuenta mal los
+  errores insertados: pone 0; la buena es la `_v2`).
+- Escalado del modelo: `PauliLindbladMap.scale_rates(s)` (API oficial).
+- **Corriendo en segundo plano desde las 18:27:** las 8 ejecuciones (`src/slc/comprobacion3.py`,
+  semillas 301–308) y la validación v2.
+- Sin commits: falta la identidad de git (PENDIENTE en `REVISAR.md`).
+
+## 28/11/2026 18:33 · A7 · la sesión se cerró a las ~18:31 (probablemente por memoria)
+
+- Las 8 ejecuciones en paralelo murieron con la sesión. Solo terminó el espejo corto con s = 0,8
+  (`c3_espejo_corto_s0.8_4096x1_semilla304.json`); la validación v2 no llegó a guardarse.
+- Instrucciones del integrador: commit de lo hecho (identidad Rafx2223, RESPONDIDA en `REVISAR.md`),
+  relanzar solo lo que falta, **como mucho 3 procesos a la vez**, desligados de la sesión y con log,
+  mirando la memoria libre antes de cada tanda. Prioridad: s = 1,0, 0,8 y 1,2; s = 0,9 solo si sobra.

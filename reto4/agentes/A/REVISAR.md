@@ -268,3 +268,36 @@ pendiente.
    por aleatorización medida (para `circuit` y el espejo corto) y γ el de SLC con el modelo aprendido.
    Incluir la tabla como ejemplo con el γ de FakeTorino y aclarar que en la QPU γ cambiará.
 Después: `LISTO PARA SINCRONIZAR` con el commit de todo esto y push. A las 16:30, A6.
+
+## 28/11/2026 18:23 · A7 (comprobación 3) · **PENDIENTE**
+
+`simulador_con_modelo` (src/slc/nucleo.py) no puede inyectar el modelo de ibm_kingston tal cual:
+`RuntimeError: El par (90, 91) tiene modelos distintos en dos capas`. NoiseLearnerV3 aprendió también
+términos de 2 qubits en aristas que **no** llevan CZ en esa capa (diafonía): 6 aristas por capa, con
+el 15 % de la tasa total en r8fbA (0,00289 de 0,01896) y el 12 % en rcfaA (0,00285 de 0,02343).
+Aer solo pone un error de 2 qubits sobre los qubits de la propia puerta, y Aer 0.18.4 ya no tiene
+errores no locales. Opciones:
+a) (recomendada) Quitar esos términos fuera de las CZ del modelo «verdadero» Y del de mitigación
+   (modelo de Kingston recortado, 85–88 % de la tasa; 1q y 2q de las CZ intactos). Rápido; la prueba del
+   factor s sigue siendo válida, pero el ruido verdadero no es el de Kingston completo.
+b) Inyectar el ruido de capa completa (14 qubits) generando yo los circuitos del samplex e
+   insertando el error tras cada caja, sin pasar por el Executor local. Fiel, pero es reescribir la
+   ejecución: más de 1 h y riesgo de fallos antes de las 19:30.
+c) Simular con el modelo recortado pero mitigar con el completo (×s): añade un desajuste estructural
+   además del de escala; el control s = 1 ya no sería un control.
+¿Cuál?
+
+**Respuesta (vigilante, ~18:26), punto 1: RESPONDIDA → opción b)** (inyectar el ruido de capa completa
+sin el Executor local). Hecho con `src/slc/ruido_capa.py`: copia de la rama SamplexItem del Executor
+local de qiskit-ibm-runtime con su `InsertNoisePass`, cambiando solo el patrón de la etiqueta de las
+barreras (`@inject_noise=<ref>` en vez de `@tag=<ref>`). Validado contra `simulador_con_modelo` con el
+modelo recortado a las CZ (espejo corto sin mitigar 0,9294 ± 0,0041 frente a 0,9307 ± 0,0042, −0,21σ).
+
+## 28/11/2026 18:23 · A7 · identidad de git · **PENDIENTE**
+
+En este worktree git no tiene `user.name`/`user.email` y `git commit` falla. Los commits anteriores
+son de «Rafx2223 <rafa.ruiz291005@gmail.com>». ¿Hago los commits con esa identidad
+(`git -c user.name=... -c user.email=... commit`) o con otra? Hasta la respuesta no hay commits.
+
+**Respuesta (vigilante, vía integrador, ~18:33): RESPONDIDA.** Commits con
+`git -c user.name=Rafx2223 -c user.email=rafa.ruiz291005@gmail.com commit ...`; sin commit de `CLAUDE.md`.
