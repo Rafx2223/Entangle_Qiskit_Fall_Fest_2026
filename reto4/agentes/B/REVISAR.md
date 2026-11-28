@@ -106,3 +106,14 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   descomprime ese zip en
   `C:\Users\danfe\AppData\Local\Temp\claude\54d65dbba2ce5eb2\0c62c3f3-1431-4bff-a214-7388b6b5e4e5\scratchpad\quantikz_dl\`
   y avisa; entonces copio `tikzlibraryquantikz2.code.tex` junto al `.tex` y compilo.
+- 14:40: el vigilante lo descomprimió. Copiada `tikzlibraryquantikz2.code.tex` (quantikz 1.0.1,
+  CC-BY 4.0, de Alastair Kay) a `agentes/B/pna_tex/`; compilado con tectonic → `pna_b2.pdf`
+  (3 páginas, 59 KB). Figuras, tabla y gráfica salen bien.
+
+## 14:42 · PDF de B2: comillas del subtítulo · PENDIENTE
+- En el subtítulo, «Noise Busters» · sale como «ńNoise Bustersż ů»: tectonic usa XeTeX y el
+  `\usepackage[T1]{fontenc}` del documento hace que «, » y · tomen glifos equivocados (los acentos y
+  la ñ salen bien). Con pdflatex (p. ej. Overleaf) no pasaría.
+- Opciones: (a) dejarlo así; (b) en una copia `pna_b2_xe.tex` (el original no se toca), quitar
+  `inputenc` y `fontenc` (innecesarios en XeTeX) y recompilar; (c) cambiar en el original esas dos
+  líneas.

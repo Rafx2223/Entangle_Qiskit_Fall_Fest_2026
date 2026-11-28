@@ -57,3 +57,10 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `boxed_espejo=`/`boxed_espejo_corto=` opcionales (`None` → no se añade, clave con `None`).
 - LaTeX: compilarlo solo cuando esté en espera; el reto va primero. Pendiente autorizar la descarga
   de tectonic (`REVISAR.md`, 13:45).
+
+## 14:42 · PDF del LaTeX de B2 (en espera de A)
+- Tectonic 0.17.0 (descargado por el vigilante) no trae `quantikz2`; el vigilante eligió la opción c
+  y descargó quantikz de CTAN. Copiada `tikzlibraryquantikz2.code.tex` (v1.0.1, CC-BY 4.0) junto al
+  `.tex` y compilado: `agentes/B/pna_tex/pna_b2.pdf`, 3 páginas. Defecto: comillas «» y · del
+  subtítulo con glifos equivocados (pregunta en `REVISAR.md`, 14:42).
+- `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
