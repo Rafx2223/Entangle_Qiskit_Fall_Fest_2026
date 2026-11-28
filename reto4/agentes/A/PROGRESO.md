@@ -311,5 +311,16 @@ Preguntas de la revisión en `REVISAR.md`.
   `INFORME.md`).
 - Después, A6: informe final con las 3 semillas del espejo corto (media, barra combinada y dispersión
   entre semillas), último commit, `LISTO PARA SINCRONIZAR` y push antes de las 17:00.
+
+## 28/11/2026 16:13 · espejo corto con 3 semillas y A6 hecha
+
+- Terminaron las 2 semillas a las ~16:11 (118 s y 133 s de Executor, sin otros procesos):
+  s1235 1,0160 ± 0,0130 (1,23σ); s1236 1,0062 ± 0,0131 (0,47σ).
+- `src/slc/juntar_espejo_corto.py` → `resultados/slc/15q_espejo_corto_combinado.json`: **espejo corto
+  1,0122 ± 0,0075** (barra combinada √(Σσ²)/3), dispersión entre semillas 0,0053, a 1,63σ de 1
+  (compatible a 2σ). Las 3 semillas quedan por encima de 1: no significativo, anotado como riesgo.
+- **A6:** `INFORME.md` completo: resumen, configuración recomendada, tabla final (con el |error| de
+  la fila sin mitigar de A3, calculado: espejo 0,281, `circuit` 0,079), riesgos al pasar a la QPU (8
+  puntos) y lista de archivos.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)

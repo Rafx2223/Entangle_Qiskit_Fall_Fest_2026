@@ -36,5 +36,5 @@ B y C dependen de tu código común. **Tu primera prioridad es que `src/comun/` 
       acotado; número de aleatorizaciones; más tiempo de CPU para los límites (`evolution_max_terms`,
       `timeout`). Si sobra tiempo: SLC + DD. Gráficas en `resultados/slc/figuras/`.
       *Hecho cuando*: hay una configuración de SLC recomendada, justificada con números.
-- [ ] **A6 · Cierre (desde la hora de cierre).** `agentes/A/INFORME.md` completo: tabla,
+- [x] **A6 · Cierre (desde la hora de cierre).** `agentes/A/INFORME.md` completo: tabla,
       configuración recomendada, riesgos al pasar a la QPU. Último commit.
