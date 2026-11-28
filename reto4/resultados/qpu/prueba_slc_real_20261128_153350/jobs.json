@@ -1,0 +1,70 @@
+{
+  "local": true,
+  "aprendizaje": {
+    "job_id": "local-modelo-A",
+    "backend": "fake_torino",
+    "layout": [
+      60,
+      61,
+      62,
+      63,
+      73,
+      82,
+      81,
+      80,
+      92,
+      99,
+      100,
+      101,
+      102,
+      103,
+      93
+    ],
+    "resultado": "resultados/qpu/prueba_slc_real_20261128_153350/aprendizaje_modelo_A.json",
+    "modelo": "resultados/comun/modelo_ruido_FakeTorino.json",
+    "fecha": "2026-11-28T15:33:50.695397+01:00"
+  },
+  "executor": {
+    "job_id": "local-slc-real-20261128_153350",
+    "backend": "slc.nucleo.simulador_con_modelo (MPS sin truncamiento, solo el modelo de A)",
+    "layout": [
+      60,
+      61,
+      62,
+      63,
+      73,
+      82,
+      81,
+      80,
+      92,
+      99,
+      100,
+      101,
+      102,
+      103,
+      93
+    ],
+    "metadatos": "resultados/qpu/prueba_slc_real_20261128_153350/metadatos_executor.json",
+    "resultado": "resultados/qpu/prueba_slc_real_20261128_153350/programa",
+    "fecha": "2026-11-28T15:33:50.695397+01:00",
+    "modulos": {
+      "comun": "src/comun/preparacion.py",
+      "SLC": "src/slc/pipeline.py",
+      "PNA": "SUSTITUTO qpu/_sustitutos.py (PNA (SUSTITUTO: sin mitigar de compuerta))"
+    },
+    "num_randomizations": 4,
+    "shots": 1,
+    "semilla_simulador": 1234,
+    "segundos_preparacion": 216.14814615249634,
+    "segundos_por_elemento": [
+      6.354795455932617,
+      6.062888145446777,
+      0.556835412979126,
+      0.562734842300415,
+      5.9862916469573975,
+      6.62882137298584,
+      0.48078060150146484,
+      0.47281932830810547
+    ]
+  }
+}
