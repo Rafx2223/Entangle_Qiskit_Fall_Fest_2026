@@ -223,5 +223,30 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
 - `resultados/slc/15q_espejo_s1235_8192x1.json` y `15q_espejo_s1236_8192x1.json`: espejo completo,
   15 qubits, SLC, 8192 × 1, solo mitigado: 1,0229 ± 0,0440 y 1,0430 ± 0,0440; media 1,0330 ± 0,0311.
   A4 sigue sin cerrar.
+
+## 28/11/2026 ~15:50 · simulaciones perdidas, `circuit` relanzado en bloques y A5 reducido hecho
+
+- Instrucción del vigilante: subir los resultados **sin** entradas `LISTO PARA SINCRONIZAR`.
+- ~15:27 · La sesión anterior de Claude Code se cerró y **murieron sus tareas en segundo plano**:
+  `circuit` s1234 y espejo s1234 (≈ 2 h de cálculo perdidas; Aer no guarda resultados parciales) y el
+  primer barrido de A5. No las paré yo.
+- Decisión del vigilante: relanzar solo `circuit`, repartido en bloques que se guardan por separado.
+  `prueba_15q.py` admite ahora modo 2 (solo sin mitigar; archivo `_sin.json`). Prueba de tiempo
+  (`circuit`, 64 × 1, 1 proceso): **0,23 s/disparo** (`resultados/slc/15q_circuit_s1_64x1.json`).
+- **Corriendo en segundo plano:** `circuit` mitigado 4 × 2048 × 1 (semillas 2001–2004) y sin mitigar
+  2048 × 1 (semilla 2005), 5 procesos.
+- **A5 reducido** (decisión del vigilante; ver `REVISAR.md` ~15:05), `src/slc/barrido_bias.py`:
+  - `circuit`: γ² 3,202 / 3,135 / 2,812 / 2,447 / 1,806 para tolerancia 0 / 0,001 / 0,01 / 0,03 /
+    0,1 (sesgo acotado 0 / 9,8e-4 / 9,99e-3 / 0,0299 / 0,100). Cotas en 26 + 19 s.
+  - espejo corto: γ² 2,416 / 2,398 / 2,229 / 1,977 / 1,524 (sesgo 0 / 8,1e-4 / 9,9e-3 / 0,030 /
+    0,0997). Cotas en 13 + 12 s.
+  - **Con `timeout=300`, resultados idénticos** (las cotas terminan en < 30 s: el timeout no se
+    agota en estos dos circuitos). Cotas que quedan en 2: 174 (`circuit`) y 82 (espejo corto) de 2544.
+  - `src/slc/figuras_a5.py` → `resultados/slc/figuras/a5_gamma2_frente_sesgo.png` y
+    `resultados/slc/a5_resumen.json` (tabla CALCULADA de aleatorizaciones: espejo corto k(0,02) ≈ 3 500,
+    k(0,01) ≈ 14 000; espejo completo ≈ 40 000 y ≈ 159 000).
+  - Recomendación en `INFORME.md`: `bias_tolerance = 0,001`, `timeout = 60`.
+- `INFORME.md`: tabla con sin mitigar (A3), SLC espejo corto, SLC espejo completo (2 semillas);
+  fila de `circuit` pendiente de los bloques.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)

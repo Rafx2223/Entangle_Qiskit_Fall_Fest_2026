@@ -211,3 +211,26 @@ Mientras tanto, las 4 simulaciones de 15 qubits siguen corriendo en segundo plan
 **Respuesta (vigilante, ~14:35).** «No, sigue tú.» Sigo yo, sin rehacer `5b4fe40`. Nota: existe una
 copia (fork) de esta conversación, «Noise Busters agente A (fork)», que también ha leído
 `agentes/A/`; si vuelve a escribir aquí, lo aviso.
+
+## 28/11/2026 ~15:05 · A5 · **RESPONDIDA** (planteada en el chat)
+
+**Pregunta.** ¿Qué es «A5 reducido»? ¿Se para el espejo s1234? ¿Cómo se estima a las 15:30 lo que
+queda a las simulaciones?
+**Respuesta (vigilante).** Siguen las dos simulaciones (`circuit` s1234 y espejo s1234) y se ejecuta
+A5 reducido. «A5 reducido» = solo CPU, sin simulaciones de Aer:
+1. Para `circuit` y el espejo corto, barrer `bias_tolerance` en 0; 0,001; 0,01; 0,03 y 0,1, apuntando
+   γ, γ² y el sesgo acotado (`compute_local_scales` + `gamma_from_noisy_boxes`), con `timeout=60`.
+2. Repetir con `timeout=300`. Si tarda más de ~15 min en total, parar y preguntar.
+3. Datos en `resultados/slc/` (JSON con fecha y parámetros) y gráfica de γ² frente al sesgo acotado
+   (una curva por circuito y por timeout) en `resultados/slc/figuras/`.
+4. Proponer en `INFORME.md` el `bias_tolerance` y el `timeout` para la QPU, justificándolo con el
+   presupuesto (los disparos escalan como γ²).
+5. Añadido: tabla **calculada** (no medida) de las aleatorizaciones necesarias para error < 0,02 y
+   < 0,01, a partir de σ por aleatorización = error × √8192 de las ejecuciones ya hechas (los JSON no
+   guardan datos por aleatorización).
+Fuera: barrer aleatorizaciones (medido) y SLC + DD. No tocar la simulación de `circuit`.
+Si `compute_local_scales` da `IndexError` con tolerancias grandes, se trata como en la celda 36 del
+laboratorio: «no mitigar nada», γ = 1 y sesgo = el mayor sesgo acotado visto.
+Plan horario (propuesto en el chat): a las 15:30, estimar lo que les queda a las simulaciones con una
+prueba corta de coste por disparo; a las 16:30, parar lo que siga corriendo, apuntarlo en
+`INFORME.md` y hacer A6.

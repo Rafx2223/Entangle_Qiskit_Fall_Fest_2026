@@ -1,13 +1,43 @@
 # INFORME · agente A
 
-## Configuración recomendada
+## Configuración recomendada (A5 reducido, solo CPU)
 
-(pendiente)
+- **`bias_tolerance = 0,001`** (o 0, prácticamente igual). El sesgo acotado queda ≤ 0,001, por debajo
+  del umbral de los 100 puntos (|error| ≤ 0,001). Subir a 0,01 solo ahorra un 12 % de disparos en
+  `circuit` (γ² 3,20 → 2,81) y un 8 % en el espejo corto (2,42 → 2,23), a cambio de hasta 0,01 de
+  sesgo, que ya cuesta puntos. Como los disparos escalan con γ², ese ahorro equivale a reducir la
+  barra estadística solo un 6 %: no compensa.
+- **`timeout = 60`** para las cotas. Con 300 s salen exactamente los mismos γ y sesgos: en `circuit` y
+  el espejo corto las cotas terminan en < 30 s. Solo en el espejo completo se agota el timeout
+  (aviso en la salida), lo que puede sobreestimar su γ.
+- **Muchas aleatorizaciones con pocos disparos cada una** (en simulación, 1 disparo): la barra la
+  domina el signo de PEC, que varía por aleatorización. Aleatorizaciones necesarias **calculadas**
+  (k = (σ/e)², σ por aleatorización = error × √k de las ejecuciones hechas; predicción, no medida):
+
+  | Circuito | γ | σ por aleatorización | k para error < 0,02 | k para error < 0,01 |
+  |---|---|---|---|---|
+  | espejo corto (4 + 4 pasos) | 1,553 | 1,18 | ≈ 3 500 | ≈ 14 000 |
+  | espejo completo (8 + 8) | 4,116 | 3,98 | ≈ 40 000 | ≈ 159 000 |
+  | `circuit` | 1,789 | (pendiente de los bloques en curso) | | |
+
+  Para validar en la QPU, el **espejo corto** es viable; el completo necesita ~10 veces más.
+- Datos: `resultados/slc/barrido_bias_{circuit,espejo_corto}_t{60,300}.json`,
+  `resultados/slc/a5_resumen.json`; figura `resultados/slc/figuras/a5_gamma2_frente_sesgo.png`.
+- Fuera de A5 reducido por falta de tiempo: barrido medido de aleatorizaciones y SLC + DD.
 
 ## Resultados en simulador
 
+Modelo de A3 inyectado (único ruido), FakeTorino, Aer MPS sin truncamiento, SLC con las opciones del
+laboratorio (`bias_tolerance=1e-6`), 1 disparo por aleatorización, sin TREX (no hay ruido de lectura).
+
 | Estrategia | Backend falso | Valor espejo (ideal 1) | Valor `circuit` | \|error\| vs exacto | Desv. típica (semillas) | γ o sobrecoste | Disparos totales | Tiempo de QPU estimado | Notas |
 |---|---|---|---|---|---|---|---|---|---|
+| Sin mitigar (A3, circuito compacto) | FakeTorino + modelo A3 | 0,7190 ± 0,0039 | 0,6162 ± 0,0021 | (no se escribe aquí el exacto) | 1 semilla | 1 | 10 000 por circuito | no estimado | Aer statevector, ruido tras cada capa |
+| SLC, espejo corto 4+4 | FakeTorino + modelo A3 | 1,0145 ± 0,0130 (sin mitigar 0,8667 ± 0,0055) | — | 0,0145 (1,1σ) | 1 semilla | γ 1,553 (γ² 2,41) | 8192 × 1 (+ 8192 sin mitigar) | no estimado | |
+| SLC, espejo completo 8+8 | FakeTorino + modelo A3 | 1,0330 ± 0,0311 (s1235 1,0229 ± 0,0440; s1236 1,0430 ± 0,0440) | — | 0,033 (1,06σ) | 2 semillas (0,014) | γ 4,116 (γ² 16,9) | 2 × 8192 × 1 | no estimado | 3.ª semilla (s1234) perdida al cerrarse la sesión |
+| SLC, `circuit` | FakeTorino + modelo A3 | — | (bloques en curso) | | | γ 1,789 (γ² 3,20) | 4 × 2048 × 1 | no estimado | |
+
+«Tiempo de QPU estimado»: no estimado, falta una fórmula acordada (pregunta de la revisión).
 
 ## Preparación común (A2)
 
