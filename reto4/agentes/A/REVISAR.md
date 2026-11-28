@@ -312,3 +312,24 @@ persona pare 2 y seguir de 1 en 1; c) otra. Esperando respuesta.
 **Respuesta (vigilante, vía integrador, ~18:37): RESPONDIDA → a)** No tocar los 3 procesos; esperar a
 que acaben. Después, lo que falta DE 1 EN 1 (segundo plano, log, memoria libre antes de cada uno):
 prioridad s = 1,2 (`circuit` y espejo corto); s = 0,9 solo si sobra tiempo antes de las 19:30.
+
+## 28/11/2026 19:40 · A8 · caso 2: s* en el borde de la rejilla · **PENDIENTE**
+
+**Qué pasa.** En el caso 2 (t = 1,0) s* debe salir ≈ 1,0, justo en el borde de la rejilla, y la orden
+pide `circuit` del caso 2 solo con s = 1,0 y 1,1. Con datos sintéticos (σ_M ≈ 0,014, pendiente
+≈ 0,13–0,15 como en A7) s* ± σ(s*) ≈ 1,00 ± 0,05: **más o menos la mitad de las veces s* < 1,0** y
+no hay dos puntos de `circuit` que lo rodeen. `comprobacion_a8.py` no extrapola: lo marca y para.
+(Comprobado también que la σ(s*) propagada, 0,047–0,062, coincide con el intervalo del 68 % de un
+Monte Carlo del ajuste, 0,050–0,071: el criterio con σ(s*) es razonable.)
+
+**Opciones** (para decidir ANTES de ver los espejos):
+a) Añadir ya a la cola el espejo corto t = 1,0, s = 0,9 (barato, ~2 min) y, **solo si s* < 1,0**,
+   `circuit` t = 1,0, s = 0,9 para interpolar entre 0,9 y 1,0. Recomendada: la regla queda fijada
+   ahora y solo depende del espejo.
+b) Si s* < 1,0, extrapolar linealmente con el tramo 1,0–1,1 de C(s).
+c) Si s* < 1,0, tomar C(1,0) (recorte al borde) con su error.
+d) Otra.
+
+**Además (tiempo).** Este PC es ~4 veces más lento que el de referencia del kit (espejo ruidoso de
+`comprobar_entorno.py`: 40 s frente a ~10 s). Los `circuit` de A7 tardaron ~20 min; aquí pueden
+tardar bastante más. Hay ~2,3 GB de memoria disponible (comprometida 24,3/27,1 GB).

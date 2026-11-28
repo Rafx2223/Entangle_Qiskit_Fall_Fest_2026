@@ -375,3 +375,21 @@ Preguntas de la revisión en `REVISAR.md`.
   menos (s = 0,8), el espejo solo recoge alrededor del 30 % del defecto.
 - s = 0,9 **no se ejecutó** (no cabía antes de las 19:30). Sección «Comprobación 3 · normalización por
   espejo» en `INFORME.md`; A7 marcada en `AGENTE.md`.
+
+## 28/11/2026 19:40 · A8 · calibrar la escala del modelo con el espejo (encargo del integrador)
+
+- Entorno: el `.venv` dentro del repo no sirve en esta carpeta (ruta de 182 caracteres: la DLL de
+  `sspilib` queda en 272 > 260 y Windows no la carga). Entorno nuevo con Python 3.12.10 y
+  `requirements.txt` en una ruta corta; `comprobar_entorno.py`: **ENTORNO OK** (espejo ruidoso
+  FakeTorino 0,6569, 40 s). Versiones fijadas comprobadas con `pip freeze`.
+- Código: `src/slc/comprobacion_a8.py` (`ejecutar <t> <s> <elemento> [aleat] [semilla]` y
+  `analizar`) sobre el montaje de A7 (`slc.ruido_capa`, FakeKingston, `sin_ps_sin_trex`, 4096 × 1);
+  ruido verdadero = L × t, mitigación = L × s (`scale_rates`). `ejecutar` no usa el exacto; solo
+  `analizar` lo usa al final. Cola de 1 en 1 con log y memoria libre: `src/slc/a8_cola.sh`
+  (`PY=<python>` para usar el entorno de ruta corta).
+- Análisis probado con datos sintéticos: recupera s* = 1,150; σ(s*) propagada ≈ Monte Carlo (68 %).
+- **Corriendo desde las 19:39 (de 1 en 1):** los 8 espejos cortos, semillas 401–408
+  (t = 1,15: s = 1,0/1,1/1,2/1,3; t = 1,0: s = 1,0/1,1/1,2/1,3). Logs en `resultados/slc/a8/logs/`.
+- PREGUNTA en `REVISAR.md` (19:40): caso 2, s* en el borde de la rejilla.
+- Siguiente: con los espejos, s* de los dos casos aquí y después los `circuit` (caso 1: s = 1,0, 1,2,
+  1,1, 1,3; caso 2: s = 1,0 y 1,1).
