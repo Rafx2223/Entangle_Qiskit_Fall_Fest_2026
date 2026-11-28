@@ -215,5 +215,13 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
 - ~14:52 · Terminó **espejo s1235 (solo mitigado)**: SLC **1,0229 ± 0,0440** (0,52σ de 1). 4353 s.
   Dos avisos de timeout de 60 s, pero el mismo γ = 4,1157. Media de 1235 y 1236: 1,0330 ± 0,0311
   (1,06σ). Falta la semilla 1234 (va con el sin mitigar, 2 elementos).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 ~14:55 · resultados del espejo completo (semillas 1235 y 1236)
+
+- Instrucción del vigilante: «súbelos y luego subes el resto» → push ahora y otro push con cada
+  resultado que falte (`circuit` s1234 y espejo s1234).
+- `resultados/slc/15q_espejo_s1235_8192x1.json` y `15q_espejo_s1236_8192x1.json`: espejo completo,
+  15 qubits, SLC, 8192 × 1, solo mitigado: 1,0229 ± 0,0440 y 1,0430 ± 0,0440; media 1,0330 ± 0,0311.
+  A4 sigue sin cerrar.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
