@@ -61,6 +61,15 @@ def cargar_resultados(jobs):
     return trabajo_ex.result(), trabajo_nl.result()
 
 
+def variantes_de(r, circ):
+    """Variantes de un circuito en los dos formatos que hay: planas "circ/etiqueta/..." (sustitutos)
+    o anidadas r["variantes"][circ][clave] (src/slc/pipeline.py de A)."""
+    var = r.get("variantes", {}) or {}
+    if isinstance(var.get(circ), dict) and all(isinstance(v, dict) for v in var[circ].values()):
+        return sorted(var[circ].items())
+    return sorted((k[len(circ) + 1:], v) for k, v in var.items() if k.startswith(f"{circ}/"))
+
+
 def fmt(v):
     """valor ± error entre aleatorizaciones (INTERFAZ v2) [± error del Executor, si viene]."""
     texto = f"{v['valor']:+.4f} ± {v['error']:.4f}"
@@ -97,9 +106,8 @@ def main(ruta_jobs):
                 continue
             print(f"    {r.get('estrategia', nombre)}")
             print(f"      principal: {fmt(r[espejo])}")
-            for clave, v in sorted(r.get("variantes", {}).items()):
-                if clave.startswith(f"{espejo}/"):
-                    print(f"      {clave[len(espejo) + 1:]:32s} {fmt(v)}")
+            for clave, v in variantes_de(r, espejo):
+                print(f"      {clave:32s} {fmt(v)}")
     print("-" * 78)
     print("2) CIRCUIT ⟨Z6Z7⟩ (el valor que se envía; barra = desv. típica entre aleatorizaciones / "
           "√n)")
@@ -107,9 +115,8 @@ def main(ruta_jobs):
         r = salida[nombre]
         print(f"  {r.get('estrategia', nombre)}")
         print(f"    principal: {fmt(r['circuit'])}")
-        for clave, v in sorted(r.get("variantes", {}).items()):
-            if clave.startswith("circuit/"):
-                print(f"    {clave[len('circuit/'):]:32s} {fmt(v)}")
+        for clave, v in variantes_de(r, "circuit"):
+            print(f"    {clave:32s} {fmt(v)}")
     print("=" * 78)
     print("No se llama a check_result: lo hace la persona con el valor elegido.")
 

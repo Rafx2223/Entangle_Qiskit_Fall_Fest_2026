@@ -268,6 +268,20 @@ def plan_executor(program, metadatos, problema_, backend):
                 "aviso": f"plan detallado no disponible ({type(exc).__name__}: {exc})"}
 
 
+def items_y_gamma(meta):
+    """{circuito: {"mitigado": índice, "sin_mitigar": índice}} y {circuito: γ} desde los metadatos de
+    un pipeline. Admite los dos formatos que hay hoy: el de los sustitutos (meta["items"],
+    meta["gamma"]) y el de src/slc/pipeline.py de A (meta["circuitos"][c]["indice_mitigado" /
+    "indice_sin_mitigar" / "gamma"]). Si no es ninguno de los dos, KeyError (el plan da un aviso)."""
+    if "items" in meta:
+        return meta["items"], meta.get("gamma", {})
+    items, gamma = {}, {}
+    for circ, m in meta["circuitos"].items():
+        items[circ] = {"mitigado": m["indice_mitigado"], "sin_mitigar": m["indice_sin_mitigar"]}
+        gamma[circ] = m.get("gamma")
+    return items, gamma
+
+
 def _plan_executor(program, metadatos, problema_, backend):
     tb = tiempos_backend(backend)
     n2q = {n: sum(1 for i in b.data if i.operation.name == "box"
@@ -275,7 +289,8 @@ def _plan_executor(program, metadatos, problema_, backend):
            for n, b in problema_["encajonados"].items()}
     detalle, circuitos, disparos, segundos = [], 0, 0, 0.0
     for estrategia, meta in metadatos.items():
-        for circ, items in meta["items"].items():
+        items_meta, gamma_meta = items_y_gamma(meta)
+        for circ, items in items_meta.items():
             for etiqueta, indice in items.items():
                 aleat = int(np.prod(program.items[indice].shape))
                 dur = n2q[circ] * (tb["t_cz"] + 2 * tb["t_1q"]) + 2 * tb["t_medida"]
@@ -284,8 +299,7 @@ def _plan_executor(program, metadatos, problema_, backend):
                 detalle.append({"estrategia": estrategia, "circuito": circ, "elemento": etiqueta,
                                 "indice": indice, "aleatorizaciones": aleat, "disparos": dis,
                                 "segundos_por_disparo": tb["rep_delay"] + dur,
-                                "gamma": (meta.get("gamma", {}).get(circ)
-                                          if etiqueta == "mitigado" else None),
+                                "gamma": (gamma_meta.get(circ) if etiqueta == "mitigado" else None),
                                 "segundos_qpu": seg})
                 circuitos += aleat
                 disparos += dis
@@ -305,12 +319,17 @@ def tabla_tiempos(pa, pe):
     por_disparo = {}
     for it in pe["items"]:
         por_disparo[it["estrategia"]] = por_disparo.get(it["estrategia"], 0.0) + it["segundos_por_disparo"]
+    n_elementos = len(pe["items"])
     filas = []
     for s in TABLA_DISPAROS:
         for a in TABLA_ALEATORIZACIONES:
             t = {e: a * s * v for e, v in por_disparo.items()}
+            # Atajo oficial de IBM (guía «Workload usage»): 2 + 0,00035 · ejecuciones por trabajo,
+            # con ejecuciones = circuitos × disparos. Dos trabajos: aprendizaje y Executor.
+            ibm = (2 + 0.00035 * pa["disparos"]) + (2 + 0.00035 * n_elementos * a * s)
             filas.append({"disparos": s, "aleatorizaciones": a, "segundos_por_estrategia": t,
-                          "segundos_total": pa["segundos_qpu"] + sum(t.values())})
+                          "segundos_total": pa["segundos_qpu"] + sum(t.values()),
+                          "segundos_atajo_ibm": ibm})
     return {"aprendizaje_segundos": pa["segundos_qpu"],
             "elementos_por_estrategia": {e: sum(1 for it in pe["items"] if it["estrategia"] == e)
                                          for e in por_disparo},
@@ -328,18 +347,20 @@ def imprimir_tabla(tabla):
           f"{tabla['elementos_por_estrategia']}; aprendizaje de ruido: "
           f"{tabla['aprendizaje_segundos']:.0f} s (fijo)")
     cab = "  disparos/aleat. | aleat./elemento | " + " | ".join(f"{e:>9s}" for e in est) + \
-          " | total con aprendizaje"
+          " | total con aprendizaje | atajo IBM"
     print(cab)
     print("  " + "-" * (len(cab) - 2))
     for f in tabla["filas"]:
         cols = " | ".join(f"{f['segundos_por_estrategia'][e]:7.0f} s" for e in est)
         print(f"  {f['disparos']:>15d} | {f['aleatorizaciones']:>15d} | {cols} | "
-              f"{f['segundos_total']:6.0f} s ({f['segundos_total'] / 60:5.1f} min)")
-    print("  Para mezclar: aprendizaje + SLC de una fila + PNA de otra. No incluye tiempo fijo por "
-          "trabajo.")
-    print("  OJO: tampoco incluye el tiempo fijo por circuito (cada aleatorización es un circuito "
-          "distinto; valor no conocido).\n  Con pocos disparos por aleatorización y muchas "
-          "aleatorizaciones, ese término puede dominar y el tiempo real ser mucho mayor.")
+              f"{f['segundos_total']:6.0f} s ({f['segundos_total'] / 60:5.1f} min) | "
+              f"{f['segundos_atajo_ibm']:6.0f} s ({f['segundos_atajo_ibm'] / 60:5.1f} min)")
+    print("  Para mezclar: aprendizaje + SLC de una fila + PNA de otra.")
+    print("  «total»: Σ disparos·(rep_delay + T_circuito), sin tiempos fijos. «atajo IBM»: la fórmula de\n"
+          "  la guía oficial «Workload usage», 2 s por (sub)trabajo + 0,00035 s por ejecución, para\n"
+          "  los dos trabajos. Un trabajo grande puede partirse en varios sub-trabajos (+2 s cada uno; la\n"
+          "  guía no da el umbral). La guía NO documenta un tiempo fijo por circuito ni por aleatorización.\n"
+          "  El uso se cobra ahora en RU: 1 RU = 1 min de QPU (changelog, nov. 2026).")
 
 
 def imprimir_plan(backend, layout, usados, pa, pe, instancia):
@@ -432,6 +453,36 @@ def modo_qpu():
     flujo_qpu(service, instancia, NoiseLearnerV3, Executor)
 
 
+def comprobar_modelo_aprendido(modelo, problema_, backend):
+    """Comprueba el convenio de índices del modelo aprendido ANTES de enviar el Executor.
+
+    samplomatic inyecta el mapa de cada ref en el orden de los qubits del circuito exterior
+    (samplomatic/builders/get_builder.py:149-151), igual que el «physical qubit order» que documenta
+    NoiseLearnerV3Result.to_pauli_lindblad_map. Si el resultado real no siguiera ese convenio, la
+    mitigación se aplicaría a qubits equivocados sin avisar. Se comprueba: (1) cada ref del problema
+    está en el modelo; (2) el mapa tiene tantos qubits como la caja; (3) todo generador de peso 2,
+    leído con los qubits de la caja ordenados, cae en un par acoplado del backend."""
+    acoplados = {tuple(sorted(e)) for e in backend.coupling_map.get_edges()}
+    boxed = problema_["encajonados"]["circuit"]
+    for ins in problema_["unicos"]:
+        ref = ref_de(ins)
+        if ref is None:
+            continue
+        if ref not in modelo:
+            sys.exit(f"El modelo aprendido no tiene la ref {ref}. No se envía el Executor.")
+        fisicos = sorted(boxed.find_bit(q).index for q in ins.qubits)
+        if modelo[ref].num_qubits != len(fisicos):
+            sys.exit(f"Ref {ref}: el mapa aprendido tiene {modelo[ref].num_qubits} qubits y la caja "
+                     f"{len(fisicos)}. No se envía el Executor.")
+        malos = [(e, i) for e, i, _ in modelo[ref].to_sparse_list()
+                 if len(i) == 2 and tuple(sorted(fisicos[k] for k in i)) not in acoplados]
+        if malos:
+            sys.exit(f"Ref {ref}: {len(malos)} generadores de peso 2 caen en pares no acoplados con el "
+                     f"orden físico ordenado (p. ej. {malos[:3]}): el convenio de índices no es el "
+                     "esperado. No se envía el Executor.")
+    print("Modelo aprendido: refs, número de qubits y convenio de índices comprobados.")
+
+
 def comprobar_estado(trabajo, clave):
     """Un trabajo reutilizado de jobs.json que falló o se canceló no se puede reutilizar
     (hallazgo 2 de la revisión): se para con instrucciones claras, sin enviar nada."""
@@ -493,6 +544,7 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
     print("Esperando el resultado del aprendizaje...")
     resultado_nl = trabajo_nl.result()
     modelo = resultado_nl.to_dict(problema_["unicos"], require_refs=False)
+    comprobar_modelo_aprendido(modelo, problema_, backend)
 
     # --- Trabajo 2: un solo Executor con SLC y PNA
     if "executor" in jobs:

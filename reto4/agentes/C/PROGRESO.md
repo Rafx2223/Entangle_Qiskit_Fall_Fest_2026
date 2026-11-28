@@ -230,3 +230,41 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `prueba_flujo_qpu.py` pasa los 5 casos (`prueba_flujo_20261128_144347`).
 - C5 (brnzza5ia) sigue en marcha desde las 13:48, con la configuración de entonces (los dos espejos y
   el PNA de un elemento).
+
+## 2026-11-28 15:20–15:50 · Opción (b) del integrador: prueba con el SLC real
+- 15:2x, pregunta del integrador (cancelar C5 o no): respondida con datos. Sin resultados parciales;
+  progreso no medible; 4 núcleos físicos / 8 lógicos; ralentización medida en paralelo ≈ 1,8×.
+  Recomendé (b) y **el integrador la aprobó** (REVISAR.md, RESPONDIDA).
+- El `git pull` me lo denegaron los permisos; lo hizo el vigilante. Ojo: el merge de `main` quedó a
+  medias y lo cerró mi `git commit` de las 15:25, así que **`cdceac1` es el commit de merge** aunque su
+  mensaje hable de la pregunta. El contenido es correcto.
+- Adaptado a los metadatos de A (`meta["circuitos"][c]["indice_mitigado" | "indice_sin_mitigar" |
+  "gamma"]`), sin tocar su código: `items_y_gamma` en `ejecutar_qpu.py` (plan y tabla) y
+  `variantes_de` en `posprocesar.py` (variantes anidadas). A acepta `num_randomizations=` ✓.
+- El modelo de A (`resultados/comun/modelo_ruido_FakeTorino.json`) es para **la misma cadena** que
+  la de C2 ([60, 61, 62, 63, 73, 82, 81, 80, 92, 99, 100, 101, 102, 103, 93]) y tiene las mismas refs.
+- `qpu/prueba_slc_real.py` (nuevo): SLC real más PNA sustituto, `simulador_con_modelo` de A (MPS, solo el
+  modelo de A), 4 × 1, `circuit` + espejo corto, **elemento a elemento** (guarda cada uno al acabar).
+  **Resultado (`prueba_slc_real_20261128_153350`): de principio a fin sin errores**; preparación con
+  cotas de SLC 216 s + simulación 27 s (8 elementos: unos 6 s los de `circuit` y unos 0,5 s los del
+  espejo corto). Posprocesado (`posprocesado_20261128_154229.json`): espejo corto sin mitigar = 1,0000;
+  los mitigados no significan nada con 4 disparos (el espejo corto de SLC da 1,5534 = γ·1). C4 queda
+  hecho (funciona con los resultados de la prueba de C5).
+- `DRY_RUN` con `src/comun` y `src/slc` reales (`plan_20261128_154158.json`): plan y tabla correctos con
+  los metadatos de A.
+- **Índices de NoiseLearnerV3:** samplomatic inyecta el mapa de cada ref en el orden de los qubits del
+  circuito exterior (`samplomatic/builders/get_builder.py:149-151`), lo mismo que documenta
+  `NoiseLearnerV3Result.to_pauli_lindblad_map` («physical qubit order») y que usan
+  `generate_noise_model_paulis` y el modelo de A (14 qubits ordenados). Como no se puede comprobar sin
+  hardware, la rama real comprueba el modelo aprendido antes de enviar el Executor
+  (`comprobar_modelo_aprendido`: refs, número de qubits y que los generadores de peso 2 caigan en pares
+  acoplados). Pasa con el modelo de A y detecta un modelo con índices en el orden de la caja (99
+  generadores en pares no acoplados) y una ref que falta.
+- **Tiempo fijo por circuito** (guía oficial de IBM «Workload usage», changelog y «Dry-run jobs»,
+  leídos): la fórmula de IBM es 2 s por sub-trabajo + (rep_delay + duración) × ejecuciones; el atajo es
+  `2 + 0,00035·ejecuciones`. **No documenta tiempo fijo por circuito ni por aleatorización.** El
+  rep_delay por defecto sigue en 250 µs en Heron (el de 1 µs es solo de ibm_phoenix). El uso se cobra en
+  RU (1 RU = 1 min). El `dry_run` del servidor no gasta QPU, pero **no está disponible en el plan
+  Open**. La tabla del `DRY_RUN` lleva ahora también la columna «atajo IBM» (de 112 s a 843 s).
+- `INSTRUCCIONES_QPU.md`: **borrador para macOS** (pasos 0–7). Lo completo en C6.
+- En marcha: la simulación con sustitutos (brnzza5ia, desde 13:48). A las 16:30 la paro si sigue.

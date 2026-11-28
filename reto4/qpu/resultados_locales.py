@@ -43,6 +43,17 @@ def guardar_resultado_programa(resultado, carpeta):
     (carpeta / "num_items.txt").write_text(str(n), encoding="utf-8")
 
 
+def guardar_item(datum, carpeta, indice):
+    """Guarda un solo elemento (para ejecutar elemento a elemento y no perder lo ya simulado)."""
+    carpeta = Path(carpeta)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(carpeta / f"item_{indice}.npz", **{k: np.asarray(datum[k]) for k in datum.keys()})
+
+
+def cerrar_resultado_programa(carpeta, num_items):
+    (Path(carpeta) / "num_items.txt").write_text(str(num_items), encoding="utf-8")
+
+
 def cargar_resultado_programa(carpeta):
     carpeta = Path(carpeta)
     n = int((carpeta / "num_items.txt").read_text(encoding="utf-8"))

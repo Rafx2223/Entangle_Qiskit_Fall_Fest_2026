@@ -60,7 +60,22 @@ cota inferior: no incluye el tiempo fijo por trabajo. Contraste: con la configur
 SLC da ≈ 3,2 min, y el cuaderno cita ~3 min. Los elementos del Executor cambiarán cuando lleguen los
 pipelines de verdad: SLC reducirá γ y PNA puede necesitar varias bases de medida.
 
+### Tiempo fijo (guía oficial de IBM, leída el 28/11)
+
+La guía «Workload usage» da: 2 s por sub-trabajo + (rep_delay + duración del circuito) × ejecuciones;
+atajo `2 + 0,00035·ejecuciones`. No documenta tiempo fijo por circuito ni por aleatorización. Con el
+atajo, la tabla da entre 112 s (4 × 256) y 843 s (64 × 4096); el `DRY_RUN` imprime las dos columnas.
+rep_delay en Heron: 250 µs. Uso en RU: 1 RU = 1 min de QPU. `dry_run` del servidor: no disponible en el
+plan Open.
+
 ## Resultados en simulador
+
+Pruebas de cableado (C5), no de precisión: con 4 aleatorizaciones los valores mitigados no significan
+nada estadísticamente.
+
+| Estrategia | Backend falso | Valor espejo (ideal 1) | Valor `circuit` | \|error\| vs exacto | Desv. típica (semillas) | γ o sobrecoste | Disparos totales | Tiempo de QPU estimado | Notas |
+|---|---|---|---|---|---|---|---|---|---|
+| SLC real (A) + `circuit` y espejo corto | FakeTorino, cadena C2; simulador de A (MPS, solo el modelo de A) | corto, sin mitigar: 1,0000; mitigado: 1,5534 (4 × 1: = γ·1) | −0,90 ± 0,90 | sin sentido con 4 disparos | 1 semilla (1234) | γ espejo corto 1,55 (4 × 1) | 16 (SLC) + 16 (PNA sustituto) | — | `prueba_slc_real_20261128_153350`; preparación 216 s, simulación 27 s |
 
 | Estrategia | Backend falso | Valor espejo (ideal 1) | Valor `circuit` | \|error\| vs exacto | Desv. típica (semillas) | γ o sobrecoste | Disparos totales | Tiempo de QPU estimado | Notas |
 |---|---|---|---|---|---|---|---|---|---|

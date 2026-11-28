@@ -89,7 +89,25 @@ necesitan unos provisionales.
 `NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
 por elemento (64 disparos por aleatorización).
 
-## 2026-11-28 15:20 · C5 · pregunta del integrador (vía el vigilante) · **PENDIENTE**
+## 2026-11-28 15:20 · C5 · pregunta del integrador (vía el vigilante) · **RESPONDIDA**
+**Respuesta del integrador (vía el vigilante, ~15:30), copiada:** Opción (b), aprobada.
+1) No pares la simulación con sustitutos: que siga en segundo plano. Si a las 16:30 no ha terminado,
+   párala como propones y apúntalo.
+2) Tu vigilante ya ha traído main: tienes src/slc/pipeline.py y src/slc/nucleo.py de A.
+3) Confirmado: adapta TUS scripts (ejecutar_qpu.py y posprocesar.py) a los metadatos de A
+   (meta["circuitos"]). No edites el código de A. Si algo de sus metadatos no encaja con lo que
+   necesitas, pregunta.
+4) Confirmado: para la prueba con el SLC real usa simulador_con_modelo de A (MPS, modelo de
+   resultados/comun/), con 4 × 1 aleatorizaciones y solo espejo corto + circuit. Esto NO cambia la
+   decisión de las 13:05 para la simulación con sustitutos, que sigue con el ruido de FakeTorino; son
+   dos pruebas distintas.
+5) Lanza la prueba con el SLC real elemento a elemento si es fácil, para tener progreso; si no, de una
+   vez. Si tarda más de 20 min, pregunta.
+6) Mientras corren, sigue con el borrador de INSTRUCCIONES_QPU.md (para macOS) y con las
+   comprobaciones de NoiseLearnerV3 (índices) y del tiempo fijo por circuito.
+«Apunta esto como RESPONDIDA y sigue.»
+
+Pregunta original:
 ¿Cancelar la simulación de C5 con sustitutos (desde las 13:48) y empezar la prueba con el SLC real?
 Pide: (1) si hay resultados parciales y qué se perdería; (2) cuánto le queda, con progreso real;
 (3) núcleos de CPU y si se pueden lanzar las dos a la vez; (4) cuánto tardaría la prueba con el SLC

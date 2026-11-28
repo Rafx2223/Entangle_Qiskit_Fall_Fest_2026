@@ -46,7 +46,7 @@ Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y esper
       2. Justo después y en el mismo backend: **un solo** trabajo del `Executor` con los elementos de
          SLC y de PNA (espejo y `circuit`), vía `preparar_items` de cada pipeline.
       *Hecho cuando*: `DRY_RUN` imprime un plan coherente con `FakeTorino`.
-- [ ] **C4 · `qpu/posprocesar.py`.** A partir de `qpu/jobs.json`, llama a `posprocesar` de SLC y de
+- [x] **C4 · `qpu/posprocesar.py`.** A partir de `qpu/jobs.json`, llama a `posprocesar` de SLC y de
       PNA y muestra primero el espejo de cada estrategia (con post-selección `"node"` y `"edge"`),
       luego el valor de `circuit` con su barra de error. No llama a `check_result`.
       *Hecho cuando*: funciona con los resultados de la prueba de C5.
