@@ -322,5 +322,15 @@ Preguntas de la revisión en `REVISAR.md`.
 - **A6:** `INFORME.md` completo: resumen, configuración recomendada, tabla final (con el |error| de
   la fila sin mitigar de A3, calculado: espejo 0,281, `circuit` 0,079), riesgos al pasar a la QPU (8
   puntos) y lista de archivos.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 16:14 · commit `78494f0` (cierre del agente A)
+
+- A1–A6 marcadas en `AGENTE.md` (A5 en versión reducida, decidida por el vigilante).
+- Para fusionar en `main`: `src/comun/`, `src/slc/` (pipeline SLC con el contrato del integrador),
+  `resultados/comun/`, `resultados/slc/` y `agentes/A/` (informe final, progreso y decisiones).
+- Resultados clave (simulación, FakeTorino + modelo conocido): SLC `circuit` 0,6933 ± 0,0182
+  (|error| 0,0020); espejo corto 1,0122 ± 0,0075 (3 semillas); espejo completo 1,033 ± 0,031
+  (2 semillas). Recomendación para la QPU y riesgos en `agentes/A/INFORME.md`.
+- Último push de la sesión. Bucle detenido.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
