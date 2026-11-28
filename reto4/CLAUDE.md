@@ -10,8 +10,8 @@ tiempo esperando que construir sobre una suposición equivocada.
 
 ## 0. Horario (el único sitio donde se fijan las horas; cámbialas aquí si hace falta)
 
-- **Inicio del cierre (solo T9):** sábado 28/11/2026, **16:30** (hora de Madrid).
-- **Hora límite (último commit y parar):** sábado 28/11/2026, **17:00** (hora de Madrid).
+- **Inicio del cierre (solo T9):** domingo 29/11/2026, **9:00** (hora de Madrid).
+- **Hora límite (último commit y parar):** domingo 29/11/2026, **9:30** (hora de Madrid).
 
 En el resto de archivos, «hora de cierre» y «hora límite» se refieren a estas dos horas.
 
