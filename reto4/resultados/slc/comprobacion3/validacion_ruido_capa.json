@@ -1,0 +1,41 @@
+{
+ "AVISO": "Validación del inyector de ruido de capa (simulación).",
+ "fecha": "2026-11-28T18:26:27+01:00",
+ "modelo": "ibm_kingston recortado a los términos de las CZ",
+ "elemento": "espejo_corto sin mitigar",
+ "aleatorizaciones": 512,
+ "disparos_por_aleatorizacion": 16,
+ "errores_insertados_por_circuito": [
+  0
+ ],
+ "ruido_por_cz": {
+  "valor": 0.9306640625,
+  "error": 0.004193572820516037,
+  "error_executor": 0.0040423841330187015,
+  "valor_media_por_aleatorizacion": 0.9306640625,
+  "n_aleatorizaciones_usadas": 512,
+  "n_aleatorizaciones_excluidas": 0,
+  "fraccion_disparos_aceptados": 1.0,
+  "disparos_aceptados_min": 16,
+  "disparos_aceptados_max": 16,
+  "aviso_ponderar": false
+ },
+ "ruido_por_capa": {
+  "valor": 0.929443359375,
+  "error": 0.004131913181542361,
+  "error_executor": 0.00407652389716946,
+  "valor_media_por_aleatorizacion": 0.929443359375,
+  "n_aleatorizaciones_usadas": 512,
+  "n_aleatorizaciones_excluidas": 0,
+  "fraccion_disparos_aceptados": 1.0,
+  "disparos_aceptados_min": 16,
+  "disparos_aceptados_max": 16,
+  "aviso_ponderar": false
+ },
+ "diferencia": -0.001220703125,
+ "diferencia_sigmas": -0.20734976566213112,
+ "segundos": {
+  "por_cz": 38.40632653236389,
+  "por_capa": 43.0877959728241
+ }
+}

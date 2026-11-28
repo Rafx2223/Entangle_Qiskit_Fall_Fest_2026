@@ -334,3 +334,44 @@ Preguntas de la revisión en `REVISAR.md`.
 - Último push de la sesión. Bucle detenido.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
+
+## 28/11/2026 18:28 · A7 · comprobación 3 (normalización por espejo), en curso
+
+- Encargo del integrador: ruido verdadero = modelo de ibm_kingston; mitigación con el mismo modelo ×s
+  (s = 0,8; 0,9; 1,0; 1,2), SLC sin post-selección ni TREX, 4096 × 1, `circuit` y espejo corto.
+- `simulador_con_modelo` no sirve con el modelo de Kingston (diafonía en aristas sin CZ: 12–15 % de la
+  tasa). Decisión del vigilante: opción b) → `src/slc/ruido_capa.py` (ruido de capa completa, 16
+  `quantum_channel` de 14 qubits por circuito), validado (−0,21σ frente al método por CZ con el modelo
+  recortado; `resultados/slc/comprobacion3/validacion_ruido_capa.json`, la 1.ª versión cuenta mal los
+  errores insertados: pone 0; la buena es la `_v2`).
+- Escalado del modelo: `PauliLindbladMap.scale_rates(s)` (API oficial).
+- **Corriendo en segundo plano desde las 18:27:** las 8 ejecuciones (`src/slc/comprobacion3.py`,
+  semillas 301–308) y la validación v2.
+- Sin commits: falta la identidad de git (PENDIENTE en `REVISAR.md`).
+
+## 28/11/2026 18:33 · A7 · la sesión se cerró a las ~18:31 (probablemente por memoria)
+
+- Las 8 ejecuciones en paralelo murieron con la sesión. Solo terminó el espejo corto con s = 0,8
+  (`c3_espejo_corto_s0.8_4096x1_semilla304.json`); la validación v2 no llegó a guardarse.
+- Instrucciones del integrador: commit de lo hecho (identidad Rafx2223, RESPONDIDA en `REVISAR.md`),
+  relanzar solo lo que falta, **como mucho 3 procesos a la vez**, desligados de la sesión y con log,
+  mirando la memoria libre antes de cada tanda. Prioridad: s = 1,0, 0,8 y 1,2; s = 0,9 solo si sobra.
+
+## 28/11/2026 18:57 · A7 · tanda 1 terminada (3 procesos a la vez, decisión a del vigilante)
+
+- Memoria libre mínima durante la tanda: 12 MB. `circuit` tardó 1258 s de Executor (se cree que por
+  el intercambio a disco); espejo corto, 86 s.
+- s = 1,0: C 0,7026 ± 0,0205 (0,35σ del exacto); M 1,0099 ± 0,0143; C/M 0,6957 ± 0,0226 (0,02σ). Control OK.
+- s = 0,8: C 0,6415 ± 0,0190 (2,83σ); M 0,9761 ± 0,0130; C/M 0,6572 ± 0,0213 (1,78σ). «No empeora»: sí.
+- Resumen parcial: `resultados/slc/comprobacion3/resumen.json` (solo s = 1,0 y 0,8).
+- **Corriendo desde las 18:55, solo:** s = 1,2 `circuit` (semilla 305). Después, s = 1,2 espejo corto (306).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 19:17 · commit `c66bc66` (A7, comprobación 3 completa)
+
+- s = 1,2 terminó de 1 en 1: `circuit` 0,7174 ± 0,0225 (1064 s); espejo corto 1,0291 ± 0,0160 (51 s).
+- Resumen final: `resultados/slc/comprobacion3/resumen_v2.json`. Criterio «no empeora» cumplido con
+  s = 0,8 y 1,2; control s = 1 compatible. |error| de C → C/M: s = 0,8, 0,054 → 0,038; s = 1,2,
+  0,022 → 0,002. Conclusión: **la normalización ayuda (o al menos no empeora)**. Cuando se corrige de
+  menos (s = 0,8), el espejo solo recoge alrededor del 30 % del defecto.
+- s = 0,9 **no se ejecutó** (no cabía antes de las 19:30). Sección «Comprobación 3 · normalización por
+  espejo» en `INFORME.md`; A7 marcada en `AGENTE.md`.

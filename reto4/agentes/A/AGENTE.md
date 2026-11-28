@@ -38,3 +38,6 @@ B y C dependen de tu código común. **Tu primera prioridad es que `src/comun/` 
       *Hecho cuando*: hay una configuración de SLC recomendada, justificada con números.
 - [x] **A6 · Cierre (desde la hora de cierre).** `agentes/A/INFORME.md` completo: tabla,
       configuración recomendada, riesgos al pasar a la QPU. Último commit.
+- [x] **A7 · Comprobación 3 de la normalización por espejo** (encargo del integrador, 28/11 ~18:15;
+      sustituye a las anteriores). *Hecho cuando*: datos en `resultados/slc/comprobacion3/` y sección
+      en `INFORME.md` con tabla y conclusión. Hecho con s = 0,8, 1,0 y 1,2; s = 0,9 no se ejecutó por tiempo.
