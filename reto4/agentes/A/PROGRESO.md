@@ -301,5 +301,36 @@ Preguntas de la revisión en `REVISAR.md`.
   `src/slc/` (pipeline con el contrato del integrador), resultados de `resultados/comun/` y
   `resultados/slc/`, e `INFORME.md` con la configuración recomendada.
 - Siguiente: A6 a las 16:30.
+
+## 28/11/2026 16:09 · decisión del integrador: 2 semillas más del espejo corto
+
+- Opción 1 elegida: espejo corto, semillas 1235 y 1236, solo mitigado, 8192 × 1, en paralelo.
+  **Corriendo en segundo plano desde las 16:09.** Límite duro 16:30: lo que no termine se para y se
+  apunta como no disponible.
+- La 3.ª semilla del espejo completo (s1234) **se paró por decisión del integrador** (así consta en
+  `INFORME.md`).
+- Después, A6: informe final con las 3 semillas del espejo corto (media, barra combinada y dispersión
+  entre semillas), último commit, `LISTO PARA SINCRONIZAR` y push antes de las 17:00.
+
+## 28/11/2026 16:13 · espejo corto con 3 semillas y A6 hecha
+
+- Terminaron las 2 semillas a las ~16:11 (118 s y 133 s de Executor, sin otros procesos):
+  s1235 1,0160 ± 0,0130 (1,23σ); s1236 1,0062 ± 0,0131 (0,47σ).
+- `src/slc/juntar_espejo_corto.py` → `resultados/slc/15q_espejo_corto_combinado.json`: **espejo corto
+  1,0122 ± 0,0075** (barra combinada √(Σσ²)/3), dispersión entre semillas 0,0053, a 1,63σ de 1
+  (compatible a 2σ). Las 3 semillas quedan por encima de 1: no significativo, anotado como riesgo.
+- **A6:** `INFORME.md` completo: resumen, configuración recomendada, tabla final (con el |error| de
+  la fila sin mitigar de A3, calculado: espejo 0,281, `circuit` 0,079), riesgos al pasar a la QPU (8
+  puntos) y lista de archivos.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 16:14 · commit `78494f0` (cierre del agente A)
+
+- A1–A6 marcadas en `AGENTE.md` (A5 en versión reducida, decidida por el vigilante).
+- Para fusionar en `main`: `src/comun/`, `src/slc/` (pipeline SLC con el contrato del integrador),
+  `resultados/comun/`, `resultados/slc/` y `agentes/A/` (informe final, progreso y decisiones).
+- Resultados clave (simulación, FakeTorino + modelo conocido): SLC `circuit` 0,6933 ± 0,0182
+  (|error| 0,0020); espejo corto 1,0122 ± 0,0075 (3 semillas); espejo completo 1,033 ± 0,031
+  (2 semillas). Recomendación para la QPU y riesgos en `agentes/A/INFORME.md`.
+- Último push de la sesión. Bucle detenido.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
