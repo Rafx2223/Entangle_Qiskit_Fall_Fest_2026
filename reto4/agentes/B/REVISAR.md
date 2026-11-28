@@ -120,3 +120,16 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
 - **Respuesta (14:44, el vigilante):** «déjalo así, pero tenlo en cuenta para el futuro». El PDF se
   queda como está. En próximos documentos que se compilen con tectonic/XeTeX, no usar
   `\usepackage[T1]{fontenc}` ni `inputenc`.
+
+## 14:58 · B3 · traer el código de A a mi rama · PENDIENTE
+- A petición del vigilante («comprueba que el agente A ha subido algunos resultados») hice
+  `git fetch origin` (solo actualiza las refs remotas). `origin/agente-a-slc` tiene `src/comun/`
+  (`preparacion.py`, `modelo_ruido_io.py`, `modelo_ruido.py`, `referencia.py`) y
+  `resultados/comun/modelo_ruido_FakeTorino.json`, marcados `LISTO PARA SINCRONIZAR` (A2 `fb22d4c`,
+  A3 `271f71a`; último `99ea1b4`). También `src/slc/pipeline.py` y resultados de SLC.
+- Mi rama no los tiene, y la regla 7 me prohíbe `merge`/`pull`.
+- Opciones: (a) una persona hace el merge en `agente-b-pna`; (b) autorizas que yo haga
+  `git merge --no-edit origin/agente-a-slc` (trae también `src/slc/`, `resultados/slc/` y `agentes/A/`
+  de A, que solo leería); (c) autorizas que yo traiga solo las carpetas comunes con
+  `git checkout origin/agente-a-slc -- src/comun resultados/comun` (solo lo que necesito para B3; son
+  carpetas de A, así que es escribir fuera de las mías).
