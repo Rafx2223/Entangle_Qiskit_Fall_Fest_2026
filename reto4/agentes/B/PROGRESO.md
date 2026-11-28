@@ -65,4 +65,11 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   subtítulo con glifos equivocados (pregunta en `REVISAR.md`, 14:42).
 - 14:44, decisión del vigilante: el PDF se queda así; en futuros documentos para tectonic/XeTeX, sin
   `fontenc` T1 ni `inputenc`.
+
+## 14:54 · B3 sigue bloqueada
+- `origin/main` trae `INTERFAZ.md` v2 (f5273c9 y ca05978, leído con `git show`; no está aún en mi
+  rama): coincide con lo respondido a las 13:41. Novedades: en la QPU el `layout` sale de
+  `qpu/elegir_qubits.py` (C); `"error"` = desviación típica / √(aleatorizaciones), el del Executor
+  aparte como `"error_executor"`; el espejo corto se usa para elegir entre SLC y PNA.
+- `src/comun/` y `resultados/comun/` siguen sin existir en ninguna rama (tampoco en `origin/main`).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
