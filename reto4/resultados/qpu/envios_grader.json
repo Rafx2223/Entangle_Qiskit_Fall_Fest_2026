@@ -40,5 +40,12 @@
     "error_grader": 0.003012,
     "nota": 82.6,
     "que": "solo miguel_3 (ibm_kingston), SLC edge+TREX; EXCLUIDA por la regla (espejo corto 4,1σ). Envío informativo a petición, no es el valor del equipo"
+  },
+  {
+    "fecha": "2026-11-29T00:09:22+01:00",
+    "valor": 0.6849,
+    "error_grader": 0.010413,
+    "nota": 60.8,
+    "que": "VALOR DEL EQUIPO: estimacion_final.py (SLC 7 ejecuciones + PNA v1-v3 con la regla de hermanos, fijada antes de los datos): 0,6849 ± 0,0034"
   }
 ]
