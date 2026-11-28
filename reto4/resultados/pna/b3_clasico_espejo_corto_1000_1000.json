@@ -1,0 +1,56 @@
+{
+ "fecha": "2026-11-28T15:04:48+01:00",
+ "backend": "FakeTorino",
+ "elemento": "espejo_corto",
+ "layout": [
+  60,
+  61,
+  62,
+  63,
+  73,
+  82,
+  81,
+  80,
+  92,
+  99,
+  100,
+  101,
+  102,
+  103,
+  93
+ ],
+ "max_err_terms": 1000,
+ "max_obs_terms": 1000,
+ "inject_noise_before": false,
+ "num_processes": 4,
+ "terminos": 1000,
+ "norma1": 1.4420606339628856,
+ "segundos_pna": 18.16322112083435,
+ "soporte_en_layout": true,
+ "bases_por_k": {
+  "1": {
+   "bases": 1,
+   "norma1": 1.1666958899103017
+  },
+  "3": {
+   "bases": 3,
+   "norma1": 1.1935721489010105
+  },
+  "10": {
+   "bases": 6,
+   "norma1": 1.2353080833699295
+  },
+  "30": {
+   "bases": 16,
+   "norma1": 1.269085154569863
+  },
+  "100": {
+   "bases": 35,
+   "norma1": 1.3105539032149511
+  },
+  "1000": {
+   "bases": 239,
+   "norma1": 1.442060633962886
+  }
+ }
+}

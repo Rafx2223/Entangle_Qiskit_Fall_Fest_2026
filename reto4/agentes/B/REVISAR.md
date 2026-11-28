@@ -136,3 +136,16 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
 - **Respuesta (15:00, el vigilante):** «Van a fusionar A en main ya». Sigue abierto quién trae `main`
   a `agente-b-pna`: (a) una persona hace el merge en mi rama; (b) me autorizas
   `git merge --no-edit origin/main` cuando `origin/main` tenga `src/comun/`. Espero.
+- 15:02: el vigilante trajo `main` a mi rama (merge `6b6423d`). RESPONDIDA.
+
+## 15:16 · B3 · valores para la prueba del espejo corto · PENDIENTE
+- Parte clásica del espejo corto (`src/pna/b3_clasico.py`, max_err = max_obs = 1000,
+  `inject_noise_before=False`): 1000 términos, ‖O'‖₁ = 1,442, 18 s. Término mayor Z6Z7 con
+  coeficiente 1,1667 (el resto ≤ 0,015). Bases de medida según cuántos términos mayores se miden:
+  1 → 1 base (‖·‖₁ 1,167); 10 → 6 bases (1,235); 30 → 16 (1,269); 100 → 35 (1,311).
+- Un solo elemento samplex admite todas las bases (eje de bases en `basis_changes`), así que PNA
+  sigue siendo 2 elementos por circuito (mitigado con K bases y sin mitigar en Z).
+- Hay que fijar: (1) max_err_terms / max_obs_terms; (2) K = nº de términos medidos; (3)
+  aleatorizaciones × disparos por base. Coste de simulación MPS ≈ 0,1–0,12 s por disparo (A).
+- Propuesta: (1) 1000 / 1000; (2) K = 10 (6 bases); (3) 512 × 1 por base (≈ 3 000 disparos,
+  ~6 min) y sin mitigar 512 × 1 en Z. Alternativa más barata: K = 1 (solo reescala Z6Z7).
