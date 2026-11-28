@@ -1,0 +1,69 @@
+{
+ "fecha": "2026-11-28T15:36:13+01:00",
+ "backend": "FakeTorino",
+ "circuito": "circuit",
+ "timeout": 300,
+ "opciones": {
+  "evolution_max_terms": 1000,
+  "timeout": 300,
+  "eigval_max_qubits": 18,
+  "atol": 1e-08,
+  "bias_tolerance": 1e-06,
+  "num_randomizations": 128,
+  "shots_per_randomization": 64,
+  "x_pulse_type": "rx"
+ },
+ "modelo": "resultados/comun/modelo_ruido_FakeTorino.json",
+ "gamma_pec_completo": 2.7977105826470106,
+ "cotas_triviales_de_2": {
+  "backward": 1200,
+  "forward": 174,
+  "merged": 174
+ },
+ "num_terminos": 2544,
+ "segundos_backward": 25.93801188468933,
+ "segundos_forward": 20.781052827835083,
+ "barrido": [
+  {
+   "bias_tolerance": 0.0,
+   "gamma": 1.789302719660356,
+   "gamma2": 3.201604222583946,
+   "coste_compute_local_scales": 3.201604222584554,
+   "sesgo_acotado": 0.0,
+   "nada_que_mitigar": false
+  },
+  {
+   "bias_tolerance": 0.001,
+   "gamma": 1.7705536605267884,
+   "gamma2": 3.13486026480481,
+   "coste_compute_local_scales": 3.134860264805401,
+   "sesgo_acotado": 0.0009819973236167012,
+   "nada_que_mitigar": false
+  },
+  {
+   "bias_tolerance": 0.01,
+   "gamma": 1.6769381627299351,
+   "gamma2": 2.8121216016200505,
+   "coste_compute_local_scales": 2.812121601620577,
+   "sesgo_acotado": 0.009987415365965091,
+   "nada_que_mitigar": false
+  },
+  {
+   "bias_tolerance": 0.03,
+   "gamma": 1.5643399314855924,
+   "gamma2": 2.447159421240348,
+   "coste_compute_local_scales": 2.447159421240813,
+   "sesgo_acotado": 0.029857301332059216,
+   "nada_que_mitigar": false
+  },
+  {
+   "bias_tolerance": 0.1,
+   "gamma": 1.3437583514553804,
+   "gamma2": 1.8056865071060815,
+   "coste_compute_local_scales": 1.8056865071063504,
+   "sesgo_acotado": 0.09999737878158732,
+   "nada_que_mitigar": false
+  }
+ ],
+ "segundos_totales": 47.08163571357727
+}
