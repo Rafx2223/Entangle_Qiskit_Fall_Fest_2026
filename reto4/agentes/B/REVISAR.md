@@ -22,3 +22,18 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   libertad de push». Decisión: subir `agente-b-pna` con `git push origin agente-b-pna` (con solo
   `.claude/` sin seguimiento) y seguir subiéndola tras cada commit mío. Sobre el pull no hay
   autorización expresa: no hago pull (regla 7).
+
+## 13:18 · B3/B4 (bloqueadas) · PENDIENTE
+- Desde las 11:03 (más de 2 h) no llega `src/comun/` de A a ninguna rama, local ni `origin`. Quedan
+  unas 3 h 10 min hasta la hora de cierre (16:30).
+- B4 va después de B3 y AGENTE.md dice «avisa y espera»; adelantar trabajo cambiaría el orden, así
+  que pregunto.
+- Opciones:
+  (a) seguir esperando a A sin hacer nada;
+  (b) adelantar B4 sin A: barridos de `max_err_terms`/`max_obs_terms` (1 000; 10 000; 50 000) y
+      `search_step`, con tiempos de CPU, sobre el circuito no encajonado de B2 escalado a los
+      15 qubits y 8 pasos reales con el modelo sintético de B2 (ruta del quickstart, sin `encajonar`);
+      luego se repetiría lo esencial con el modelo de A;
+  (c) adelantar la parte de B3 que no depende de A: leer la API real de `QuantumProgram`/
+      samplomatic y dejar escrito `src/pna/pipeline.py` (`preparar_items`, `posprocesar`), sin poder
+      probarlo hasta que llegue `encajonar`.
