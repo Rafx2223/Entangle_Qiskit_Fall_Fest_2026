@@ -133,5 +133,52 @@
     "descripcion": "circuit + espejo corto, mitigado y sin mitigar; PNA node sin TREX: espejo corto 1,0045 ± 0,0053, circuit 0,7145 ± 0,0074",
     "commit": "e624442 (resultados en 0af656b)",
     "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna.json"
+  },
+  {
+    "job_id": "dc5j1f5hdvas73br8b60",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T20:51:24+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, PNA v2, medición del ruido en Kingston)",
+    "disparos": 598016,
+    "circuitos": 4672,
+    "opciones": {
+      "num_randomizations": 64,
+      "shots_per_randomization": 128,
+      "layer_pair_depths": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "bit_flip_checks": {
+        "post_circuit": {
+          "enable": true,
+          "strategy": "edge",
+          "x_pulse_type": "rx"
+        }
+      }
+    },
+    "descripcion": "Capas únicas de CZ de circuit + espejo corto, cadena [54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]",
+    "commit": "adb3811 (envío en 309d868)",
+    "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna_v2.json"
+  },
+  {
+    "job_id": "dc5jbrmq4uuc73aad3k0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T21:13:33+01:00",
+    "tipo": "Executor (reto 4, test de PNA v2 en la QPU)",
+    "disparos": 331776,
+    "elementos": 34,
+    "opciones": {
+      "estrategia": "PNA (Õ: max_err_terms 10 000, max_obs_terms 50 000, search_step 8; K = 30) + post-selección node/edge + TREX",
+      "shots_por_aleatorizacion": 64,
+      "aleatorizaciones": 2048,
+      "aleatorizaciones_base_extra": 32,
+      "aleatorizaciones_sin_mitigar": 64,
+      "aprendizaje": "dc5j1f5hdvas73br8b60"
+    },
+    "descripcion": "circuit + espejo corto, mitigado y sin mitigar; PNA node + TREX: espejo corto 1,0019 ± 0,0023, circuit 0,7022 ± 0,0042",
+    "commit": "adb3811 (resultados en 1895c02)",
+    "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna_v2.json"
   }
 ]
