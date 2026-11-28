@@ -53,7 +53,7 @@ def cargar_resultados(jobs):
                  "$env:IBM_INSTANCE.")
     from qiskit_ibm_runtime import QiskitRuntimeService
 
-    service = QiskitRuntimeService(instance=os.environ["IBM_INSTANCE"])
+    service = QiskitRuntimeService(instance=os.environ["IBM_INSTANCE"], name=os.environ.get("IBM_CUENTA") or None)
     trabajo_ex = service.job(jobs["executor"]["job_id"])
     trabajo_nl = service.job(jobs["aprendizaje"]["job_id"])
     print(f"Executor {trabajo_ex.job_id()}: {trabajo_ex.status()} · "

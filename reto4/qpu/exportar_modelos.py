@@ -49,7 +49,7 @@ if __name__ == "__main__":
     import os
     from qiskit_ibm_runtime import QiskitRuntimeService
 
-    service = QiskitRuntimeService(instance=os.environ.get("IBM_INSTANCE"))
+    service = QiskitRuntimeService(instance=os.environ.get("IBM_INSTANCE"), name=os.environ.get("IBM_CUENTA") or None)
     comun, _, _ = eq.cargar_modulos()
     for r in sys.argv[1:]:
         exportar(r, service, comun)

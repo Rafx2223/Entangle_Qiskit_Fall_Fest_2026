@@ -530,7 +530,8 @@ def modo_qpu():
     from qiskit_ibm_runtime import Executor, QiskitRuntimeService
     from qiskit_ibm_runtime.noise_learner_v3 import NoiseLearnerV3
 
-    service = QiskitRuntimeService(instance=instancia)
+    # IBM_CUENTA: nombre de una cuenta guardada con save_account(name=...); sin ella, la cuenta por defecto.
+    service = QiskitRuntimeService(instance=instancia, name=os.environ.get("IBM_CUENTA") or None)
     flujo_qpu(service, instancia, NoiseLearnerV3, Executor)
 
 
