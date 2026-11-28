@@ -188,4 +188,6 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   la parte X/Y crece (−0,011 → −0,021). Causa probable del sesgo: truncación de Õ + X/Y sin medir
   (explica algo más de la mitad del +0,040; sin simular). Tablas en `INFORME.md`.
 - `pipeline.py`: opción `inject_noise_before` (por defecto False; True solo como control).
+- **Corriendo desde 18:15:** `b6_torino.py simular 1234 circuit 10000 10 10000` (max_err = max_obs =
+  10 000, K = 10; estimado ~30 min). Sigue sin commit `CLAUDE.md` (bloquea el push).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

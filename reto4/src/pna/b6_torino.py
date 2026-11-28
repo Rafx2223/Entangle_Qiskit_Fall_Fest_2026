@@ -5,7 +5,7 @@ Uso:
       Parte clásica (espejo corto y circuit): coef. de Z6Z7 y ‖Õ_Z‖₁ con max_err_terms 1000 / 10 000
       (max_obs_terms = 1000) y, como control, inject_noise_before=True con 1000.
       Salida: resultados/pna/b6_torino_clasico.json
-  .venv\\Scripts\\python.exe src\\pna\\b6_torino.py simular <semilla> <elemento> <max_err> [K]
+  .venv\\Scripts\\python.exe src\\pna\\b6_torino.py simular <semilla> <elemento> <max_err> [K] [max_obs]
       Como b3_prueba.py pero con max_err_terms y K. Salida: resultados/pna/b6_torino_<elem>_e<max_err>_K<K>_s<sem>.json
 """
 
@@ -70,14 +70,14 @@ def clasico():
     print("guardado:", ruta.relative_to(RAIZ), flush=True)
 
 
-def simular(semilla, elemento, max_err, K):
+def simular(semilla, elemento, max_err, K, max_obs=1000):
     t0 = time.time()
     backend, obs, modelo, meta_modelo, layout, boxed = preparar()
     program = QuantumProgram(shots=1, noise_maps=modelo)
     kw = {"boxed_espejo_corto": boxed["espejo_corto"]}
     meta = preparar_items(program, boxed["circuit"], observable_isa(obs, layout, backend.num_qubits), modelo,
                           backend, layout=layout, observable=obs, elementos=(elemento,),
-                          max_err_terms=max_err, K=K, **kw)
+                          max_err_terms=max_err, max_obs_terms=max_obs, K=K, **kw)
     meta = json.loads(json.dumps(meta))
     s = meta["circuitos"][elemento]["pna"]
     print(f"RES {elemento} err={max_err} K={K}: {s['bases']} bases, sin medir {s['fraccion_norma1_sin_medir']:.1%}, "
@@ -95,10 +95,11 @@ def simular(semilla, elemento, max_err, K):
           f"sin mitigar {sm['valor']:.4f} ± {sm['error']:.4f}; Executor {t_exec:.0f} s", flush=True)
     datos = {"AVISO": "Simulación con el modelo de A3 inyectado; el exacto es solo para calibrar.",
              "fecha": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-             "backend": "FakeTorino", "elemento": elemento, "semilla": semilla, "max_err_terms": max_err, "K": K,
+             "backend": "FakeTorino", "elemento": elemento, "semilla": semilla, "max_err_terms": max_err,
+             "max_obs_terms": max_obs, "K": K,
              "exacto_calibracion": exacto, "metadatos": meta, "principal": p,
              "variantes": salida["variantes"][elemento], "segundos_executor": t_exec}
-    ruta = RAIZ / "resultados" / "pna" / f"b6_torino_{elemento}_e{max_err}_K{K}_s{semilla}.json"
+    ruta = RAIZ / "resultados" / "pna" / f"b6_torino_{elemento}_e{max_err}_o{max_obs}_K{K}_s{semilla}.json"
     ruta.write_text(json.dumps(datos, indent=1, ensure_ascii=False), encoding="utf-8")
     print("guardado:", ruta.relative_to(RAIZ), f"({time.time() - t0:.0f} s)", flush=True)
 
@@ -109,4 +110,5 @@ if __name__ == "__main__":
         clasico()
     else:
         simular(int(sys.argv[2]), sys.argv[3], int(sys.argv[4]),
-                int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5] != "None" else None)
+                int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5] != "None" else None,
+                int(sys.argv[6]) if len(sys.argv) > 6 else 1000)

@@ -177,7 +177,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 18:11 · B6 · ¿simular `circuit` con max_obs = 10 000 y K = 30? · PENDIENTE
+## 18:11 · B6 · ¿simular `circuit` con max_obs = 10 000 y K = 30? · RESPONDIDA (18:14, el vigilante: K = 10, «venga lánzalo»)
 - Tras el análisis en FakeTorino (INFORME, «B6 · ¿De dónde sale el sesgo?»): la causa probable es la
   truncación de Õ (`max_obs_terms`) + X/Y sin medir. Confirmarlo: simular `circuit` (semilla 1234) con
   `max_err_terms` = `max_obs_terms` = 10 000 y K = 30 (~16 bases, ~13 000 disparos, ~1 h de MPS).
