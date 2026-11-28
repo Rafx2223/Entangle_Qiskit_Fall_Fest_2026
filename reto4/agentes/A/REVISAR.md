@@ -365,7 +365,7 @@ la cola (empezarían dentro de > 1 h); se pueden quitar si se decide b) o c).
 la opción c ni más `circuit`); el caso 2 se informa como no concluyente (pendiente compatible con 0 con
 4096 aleatorizaciones). Resumen en `INFORME.md`, sección A8.
 
-## 28/11/2026 20:48 · A9 · pasos 1–4 ya subidos · **PENDIENTE**
+## 28/11/2026 20:48 · A9 · pasos 1–4 ya subidos · **RESPONDIDA**
 
 **Qué pasa.** El cambio del integrador (20:44) dice no hacer commit de lo de los pasos 1–4, pero ya
 estaba commiteado y subido a `origin/agente-a-slc` a las 20:39 (commit `7c0a52e`): `src/slc/hermanos.py`
@@ -378,3 +378,6 @@ a) Dejarlo como está, marcado en `PROGRESO.md` como sustituido por el integrado
    no estorba (no lo importa nada de `qpu/` ni del paso 5).
 b) `git rm` de esos archivos en un commit nuevo (sin reescribir el historial).
 c) Otra.
+
+**Respuesta (vigilante, 20:50): RESPONDIDA → a)** Se dejan como están, marcados en `PROGRESO.md` como
+sustituidos por el integrador (no usar). No se borran ni se vuelven a tocar.
