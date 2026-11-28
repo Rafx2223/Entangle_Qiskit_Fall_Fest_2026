@@ -264,6 +264,9 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 ## LISTO PARA SINCRONIZAR · 21:28 · PNA v2 en hardware posprocesada
 - **node + TREX: espejo corto 1,0019 ± 0,0023; `circuit` 0,7022 ± 0,0042** (mejor variante según el espejo).
   Compatible con v1 (0,7145 ± 0,0074, 1,4 σ) y con SLC en Kingston (≈ 0,70 ± 0,011, < 1 σ). Tabla en INFORME.
+- 21:40 · Figura `resultados/pna/figuras/b6_curva_hw_v1_v2.png` (`src/pna/b6_figura_hw_v2.py`) y LaTeX
+  `pna_b2_b3.tex` actualizado: tabla de v1 con TREX corregido, sección del fallo de TREX y parte «PNA v2».
+  9 páginas.
 - Datos en bruto, mapa de medida y posprocesado en `resultados/pna/qpu/`. Pendiente de la persona: IDs en
   `results/jobs.json` de la raíz.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
