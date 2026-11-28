@@ -72,19 +72,48 @@ Los índices de `qubits` y de `generadores` son los del circuito transpilado (f�
 
 ## 4. Contrato de los pipelines (lo usa C en `qpu/ejecutar_qpu.py`)
 
-`src/slc/pipeline.py` (dueño A) y `src/pna/pipeline.py` (dueño B) exponen las mismas dos funciones:
+*Versión 2, aprobada por el integrador el 28/11 a las 13:40.*
+
+`src/slc/pipeline.py` (dueño A) y `src/pna/pipeline.py` (dueño B) exponen las mismas dos funciones,
+con la misma firma y los mismos nombres de opciones:
 
 ```python
 def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **opciones) -> dict:
-    """Añade al QuantumProgram los elementos de esta estrategia (espejo y circuit, mitigado y
-    sin mitigar) y devuelve metadatos JSON-serializables: índices de los elementos en el
-    programa, gamma, bases de medida, inversores, opciones usadas."""
+    """Añade al QuantumProgram los elementos de esta estrategia y devuelve metadatos
+    JSON-serializables: índices de los elementos en el programa, gamma, bases de medida,
+    inversores, opciones usadas y qué circuitos se han incluido."""
 
 def posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict:
-    """Devuelve {"espejo": {"valor", "error"}, "circuit": {"valor", "error"},
-    "variantes": {...}} (por ejemplo, post-selección "node" y "edge", con y sin TREX)."""
+    """Devuelve {"espejo_corto": {"valor", "error"} | None,
+                 "espejo": {"valor", "error"} | None,
+                 "circuit": {"valor", "error"},
+                 "variantes": {...}}
+    (variantes: por ejemplo, post-selección "node" y "edge", con y sin TREX)."""
 ```
 
+**Opciones de `preparar_items`:**
+
+| Opción | ¿Obligatoria? | Qué es |
+|---|---|---|
+| `layout=` | Sí | Lista de qubits físicos de la cadena (de `elegir_layout`). Si falta: error claro. |
+| `observable=` | Sí | Z₆Z₇ virtual (sin layout), tal como sale de `src/problema.py`. Si falta: error claro. |
+| `boxed_espejo=` | No | Espejo completo (8 pasos adelante + 8 atrás, ideal 1), encajonado. Si es `None`, no se añade y su clave vale `None`. |
+| `boxed_espejo_corto=` | No | Espejo corto (4 pasos adelante + 4 atrás, ideal 1, misma profundidad que `circuit`), encajonado. Si es `None`, no se añade y su clave vale `None`. |
+
+**Reglas:**
+
+- Cada circuito incluido (`circuit`, espejo, espejo corto) lleva **dos elementos**: mitigado y sin
+  mitigar.
+- Los tres circuitos se transpilan con `src/comun/` sobre **el mismo `layout`** y se miden con **el
+  mismo `observable_isa`** (Z₆Z₇). Si la disposición final de alguno no coincide con `layout`, se
+  lanza un error claro: no se corrige por cuenta propia.
+- El espejo corto se construye en el código del agente (como `construct_ising_circuit` con 4 pasos
+  más su inversa). **`src/problema.py` no se toca.** Debe tener las mismas capas únicas que
+  `circuit`, así que no hace falta aprender ruido otra vez.
+- **Para elegir entre SLC y PNA en la QPU se usa el espejo corto.** El espejo completo de SLC tiene
+  γ² ≈ 17 y una barra de error de ~±0,35 con 128 aleatorizaciones.
+- Barra de error: `"error"` es la de por aleatorización (desviación típica / √(aleatorizaciones
+  usadas)). La del Executor puede ir aparte como `"error_executor"`.
 - Ligar **todas** las refs de `noise_scales`: −1 para los elementos mitigados de SLC, 0 para PNA y
   para los elementos sin mitigar.
 - Hasta que existan los de verdad, C trabaja con sustitutos en `qpu/_sustitutos.py` que cumplen
