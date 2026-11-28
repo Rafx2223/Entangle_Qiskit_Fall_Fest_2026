@@ -138,7 +138,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   `git merge --no-edit origin/main` cuando `origin/main` tenga `src/comun/`. Espero.
 - 15:02: el vigilante trajo `main` a mi rama (merge `6b6423d`). RESPONDIDA.
 
-## 15:16 · B3 · valores para la prueba del espejo corto · PENDIENTE
+## 15:05 · B3 · valores para la prueba del espejo corto · PENDIENTE
 - Parte clásica del espejo corto (`src/pna/b3_clasico.py`, max_err = max_obs = 1000,
   `inject_noise_before=False`): 1000 términos, ‖O'‖₁ = 1,442, 18 s. Término mayor Z6Z7 con
   coeficiente 1,1667 (el resto ≤ 0,015). Bases de medida según cuántos términos mayores se miden:
