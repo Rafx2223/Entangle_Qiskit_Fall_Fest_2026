@@ -180,5 +180,8 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
     calibración: C debe llamar a `elegir_layout` **una sola vez** y reutilizar ese layout.
   - `nucleo.agregar_item` usaba solo `bases[0]` sin comprobarlo: añadido un ValueError si el
     observable necesita más de una base (Z6Z7 necesita 1; Z6Z7 + X6X7 necesitaría 2).
+- 14:42 · Vigilante: «vale, espera hasta las 15:30». Si a las 15:30 no han terminado, preguntar qué
+  hacer (opciones: pararlas y relanzar el espejo con menos aleatorizaciones, o quedarse con el espejo
+  corto) antes de tocar nada.
 - **Revisión, pendiente de las simulaciones:** comparar los valores sin mitigar del `Executor`
   (ruido por CZ) con los de A3 (circuito compacto: espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021).
