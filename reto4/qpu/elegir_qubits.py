@@ -19,6 +19,7 @@ Funciona con cualquier backend cuyo `target` tenga las operaciones "cz" y "measu
 
 import json
 import math
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +33,9 @@ import guardia_qpu  # noqa: F401,E402
 NUM_QUBITS_CADENA = 15
 PESO_CZ = 8
 UMBRAL = 0.5
+# QPU_EXCLUIR_QUBITS="88,93": qubits físicos que no pueden entrar en la cadena (p. ej. un caso extremo
+# de la foto de calibración). Sin la variable no se excluye nada.
+EXCLUIDOS = {int(q) for q in os.environ.get("QPU_EXCLUIR_QUBITS", "").replace(" ", "").split(",") if q}
 
 
 def _coste_error(e):
@@ -43,7 +47,7 @@ def datos_error(backend, umbral=UMBRAL):
     target = backend.target
     e_lect = {}
     for (q,), props in target["measure"].items():
-        if props is not None and props.error is not None and props.error < umbral:
+        if props is not None and props.error is not None and props.error < umbral and q not in EXCLUIDOS:
             e_lect[q] = props.error
     e_cz = {}
     for (a, b), props in target["cz"].items():
