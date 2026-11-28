@@ -177,6 +177,22 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
+## 17:58 · B6 · `simulador_con_modelo` no admite los modelos reales · PENDIENTE
+- `b6_prueba.py kingston 1234 espejo_corto 10/30` falla en `slc/nucleo.py`:
+  `RuntimeError: El par (90, 91) tiene modelos distintos en dos capas`.
+- Causa (comprobada con los JSON): los modelos reales tienen términos de peso 1 en los 14 qubits y de
+  peso 2 en las 13 aristas de la cadena **en las dos capas**, con tasas distintas por capa (crosstalk en
+  aristas sin CZ). Kingston: Σ|λ| 0,019 y 0,023 por capa, 12 pares en las dos capas; Fez: 0,058 y 0,062
+  (≈ 3× Kingston). El de FakeTorino (A3) solo tenía ruido en los pares de CZ de su capa, por eso
+  `simulador_con_modelo` (ruido pegado a cada CZ, igual en las dos capas) funcionaba.
+- B6 dice «simula con simulador_con_modelo», que no se puede tal cual, y no puedo tocar `src/slc/`.
+- Opciones: (a) simulador propio en `src/pna/`: tras cada capa de CZ de la plantilla, un
+  `PauliLindbladError` de 14 qubits con el modelo COMPLETO de esa capa (las capas se identifican por el
+  orden de las cajas con InjectNoise); es el modelo real tal cual; (b) que A adapte
+  `simulador_con_modelo`; (c) aproximación: quedarse solo con los términos de los pares de CZ de cada capa
+  e inyectar y mitigar con ese modelo recortado (prueba el código, no el modelo real).
+- Recomendación: (a).
+
 ## 17:42 · B6 · la regla del 5 % choca con K = 10 y K = 30 · RESPONDIDA (17:45, el vigilante: «(b)+(d) Umbral como aviso»)
 - Parte clásica con el modelo de Kingston (`src/pna/b6_clasico.py`, FakeKingston, layout del archivo,
   max_err = max_obs = 1000; `resultados/pna/b6_clasico_kingston.json`). Fracción de ‖Õ‖₁ SIN medir:
