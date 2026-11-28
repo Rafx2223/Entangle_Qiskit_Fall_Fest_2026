@@ -17,15 +17,42 @@ from combinar import VENTANA_ESPEJO, cargar  # noqa: E402
 from estimacion_final import _variantes, efectos_aleatorios, media_inflada  # noqa: E402
 
 V_SLC, V_PNA = "edge_trex", "node_sin_trex"
-LOTE_NUEVO = "confirmacion_1"
+LOTE_NUEVO = "confirmacion_"  # confirmacion_1, confirmacion_2
 JOBS_PNA_NUEVO = RAIZ / "resultados" / "pna" / "qpu" / "jobs_pna_v4.json"
 H = ("hermano_3pi16", "hermano_5pi16")
 
 
+def puntos_hermanos(herm, var):
+    """[(θ en unidades de π, exacto, sesgo, σ)] de los hermanos que tengan la variante."""
+    return sorted((h["rx_en_pi"], h["exacto"], h["variantes"][var]["valor"] - h["exacto"], h["variantes"][var]["error"])
+                  for h in herm.values() if var in h["variantes"])
+
+
 def interpolado(herm, var):
-    b = [herm[h]["variantes"][var]["valor"] - herm[h]["exacto"] for h in H]
-    s = [herm[h]["variantes"][var]["error"] for h in H]
-    return (b[0] + b[1]) / 2, math.hypot(*s) / 2, b
+    """Sesgo en θ = π/4 con un ajuste lineal ponderado (1/σ²) de sesgo frente a θ. Con 2 hermanos simétricos
+    respecto a π/4 da exactamente el punto medio, como la regla anterior. Error con la covarianza del ajuste."""
+    pts = puntos_hermanos(herm, var)
+    x = [p[0] - 0.25 for p in pts]
+    w = [1 / p[3] ** 2 for p in pts]
+    y = [p[2] for p in pts]
+    sw, sx, sxx = sum(w), sum(wi * xi for wi, xi in zip(w, x)), sum(wi * xi * xi for wi, xi in zip(w, x))
+    sy, sxy = sum(wi * yi for wi, yi in zip(w, y)), sum(wi * xi * yi for wi, xi, yi in zip(w, x, y))
+    det = sw * sxx - sx * sx
+    a = (sxx * sy - sx * sxy) / det          # ordenada en θ = π/4
+    return a, math.sqrt(sxx / det), [round(p[2], 4) for p in pts]
+
+
+def forma_del_sesgo(herm, var):
+    """Descriptivo (no decide nada): χ² de sesgo = constante frente a sesgo = k·exacto (proporcional)."""
+    pts = puntos_hermanos(herm, var)
+    if len(pts) < 3:
+        return None
+    w = [1 / p[3] ** 2 for p in pts]
+    c = sum(wi * p[2] for wi, p in zip(w, pts)) / sum(w)
+    k = sum(wi * p[1] * p[2] for wi, p in zip(w, pts)) / sum(wi * p[1] ** 2 for wi, p in zip(w, pts))
+    chi_c = sum(wi * (p[2] - c) ** 2 for wi, p in zip(w, pts))
+    chi_k = sum(wi * (p[2] - k * p[1]) ** 2 for wi, p in zip(w, pts))
+    return {"constante": c, "chi2_constante": chi_c, "k_relativo": k, "chi2_proporcional": chi_k, "n": len(pts)}
 
 
 def main():
@@ -39,8 +66,9 @@ def main():
             slc_pts.append((c["valor"], c["error"]))
             if d["resultados"].get("HERMANOS"):
                 b, s, bs = interpolado(d["resultados"]["HERMANOS"], V_SLC)
-                sesgos.append({"metodo": "SLC", "id": jid, "nueva": ruta.parent.name == LOTE_NUEVO,
-                               "b": b, "s": s, "por_hermano": bs})
+                sesgos.append({"metodo": "SLC", "id": jid, "nueva": ruta.parent.name.startswith(LOTE_NUEVO),
+                               "b": b, "s": s, "por_hermano": bs,
+                               "forma": forma_del_sesgo(d["resultados"]["HERMANOS"], V_SLC)})
     por_id = {}
     for ruta in sorted((RAIZ / "resultados" / "pna" / "qpu").glob("posprocesado_*.json")):
         d = json.loads(ruta.read_text(encoding="utf-8"))
@@ -60,7 +88,7 @@ def main():
     print("=" * 88)
     for x in sesgos:
         print(f"  {x['metodo']} {x['id']}{' [NUEVA]' if x['nueva'] else ''}: sesgos "
-              f"{x['por_hermano'][0]:+.4f}, {x['por_hermano'][1]:+.4f} → interpolado {x['b']:+.4f} ± {x['s']:.4f}")
+              + ", ".join(f"{v:+.4f}" for v in x["por_hermano"]) + f" → en π/4 {x['b']:+.4f} ± {x['s']:.4f}")
     bt, st, chi, n = media_inflada([(x["b"], x["s"]) for x in sesgos])
     corrige = abs(bt) > 2 * st
     s_m, s_s, s_chi, s_n = media_inflada(slc_pts)
@@ -69,6 +97,11 @@ def main():
     valor, err = ea["valor"], ea["sigma"]
     if corrige:
         valor, err = valor - bt, math.hypot(err, st)
+    for x in sesgos:
+        if x.get("forma"):
+            f = x["forma"]
+            print(f"  forma {x['id']}: constante {f['constante']:+.4f} (χ² {f['chi2_constante']:.1f}) · proporcional "
+                  f"{100 * f['k_relativo']:+.2f} % (χ² {f['chi2_proporcional']:.1f}), n = {f['n']}")
     print(f"Sesgo conjunto (todas): {bt:+.4f} ± {st:.4f} (n = {n}, χ²/gl = {chi:.2f}) → "
           + ("SE CORRIGE (> 2σ)" if corrige else "no se corrige"))
     print(f"SLC {V_SLC}: {s_m:.4f} ± {s_s:.4f} (n = {s_n}) · PNA {V_PNA}: {p_m:.4f} ± {p_s:.4f} (n = {p_n}) · "

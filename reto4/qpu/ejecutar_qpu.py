@@ -81,8 +81,12 @@ PASOS_ESPEJO_CORTO = 4
 # HERMANOS (integrador, 28/11 ~20:30; regla en qpu/REGLA_HERMANOS.md): el mismo circuito con otro ángulo
 # de rx (mismas capas → mismo modelo de ruido), cuyo exacto sí se conoce. Solo si QPU_HERMANOS=si.
 # Cada hermano lleva las MISMAS aleatorizaciones que `circuit` (solo el elemento mitigado).
-INCLUIR_HERMANOS = os.environ.get("QPU_HERMANOS", "").strip().lower() in ("si", "sí")
+_H = os.environ.get("QPU_HERMANOS", "").strip().lower()
+INCLUIR_HERMANOS = _H in ("si", "sí", "4")
 HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16}  # ángulo de rx en unidades de π
+if _H == "4":  # confirmación (REGLA_HERMANOS.md, 29/11 ~00:50): 4 ángulos, la mitad de aleatorizaciones cada uno
+    HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_7pi32": 7 / 32, "hermano_9pi32": 9 / 32, "hermano_5pi16": 5 / 16}
+FRACCION_ALEAT_HERMANOS = 0.5 if _H == "4" else 1.0
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"
@@ -236,7 +240,7 @@ def construir_programa(problema_, modelo, backend, pipelines):
         metadatos[clave] = pipelines["SLC"].preparar_items(
             program, enc[nombre], problema_["observable_isa"], modelo, backend,
             layout=problema_["layout"], observable=problema_["observable"], elementos=("circuit",),
-            **{**OPCIONES_SLC, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_SLC})
+            **{**OPCIONES_SLC, OPCION_ALEATORIZACIONES: max(1, int(NUM_RANDOMIZATIONS_SLC * FRACCION_ALEAT_HERMANOS))})
         metadatos[clave]["_items_programa"] = list(range(antes, len(program.items)))
         metadatos[clave]["hermano"] = {"nombre": nombre, "rx_en_pi": fraccion,
                                        "exacto": exacto_hermano(fraccion)}

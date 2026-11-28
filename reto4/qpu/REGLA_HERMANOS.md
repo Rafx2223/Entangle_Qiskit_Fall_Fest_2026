@@ -105,6 +105,16 @@ Si C1 y C2 se cumplen, la corrección queda confirmada. Si C1 falla, no es repro
 valor defendible es el de la regla sin corrección. Evaluación final (solo informativa, después): |valor − exacto|.
 No se envía nada al grader sin decisión explícita del equipo.
 
+## Cambio ANTES de la confirmación (29/11 ~00:50, sin datos nuevos todavía)
+- La confirmación pasa a ser 2 ejecuciones SOLO de SLC (lotes confirmacion_1 y confirmacion_2), cada una con
+  aprendizaje nuevo y en una cadena distinta de todas las anteriores, y 4 hermanos: rx = 3π/16, 7π/32, 9π/32
+  y 5π/16 (QPU_HERMANOS=4; la mitad de aleatorizaciones cada uno). Motivo: el valor final pesa 80 % SLC y el
+  sesgo corregido salía 80 % de PNA; esto mide el sesgo de SLC por sí solo, en 2 cadenas nuevas.
+- Sesgo en π/4 de cada ejecución: ajuste lineal ponderado (1/σ²) del sesgo frente a θ, evaluado en π/4
+  (con 2 hermanos simétricos es el punto medio, idéntico a la regla v3).
+- C1, C2 y la regla v3 no cambian: «nueva» = lotes confirmacion_*.
+- Descriptivo (no decide nada): con ≥ 3 hermanos se compara sesgo constante frente a proporcional al valor.
+
 ## Lo que NO se hará
 - Mirar el exacto del objetivo para elegir, ni el grader.
 - Añadir candidatas, cambiar el orden o el umbral después de ver los hermanos.
