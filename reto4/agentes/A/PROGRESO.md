@@ -401,7 +401,7 @@ Preguntas de la revisión en `REVISAR.md`.
 - Memoria: el primer espejo corto llega a ~4,8 GB de conjunto de trabajo (6,5 GB de memoria privada)
   en la parte clásica de SLC; quedan < 1 GB disponibles. Vigilado en `resultados/slc/a8/logs/memoria.log`.
 
-## 28/11/2026 19:57 · A8 · INSTRUCCIÓN DEL INTEGRADOR: recorte del caso 2
+## 28/11/2026 19:56 · A8 · INSTRUCCIÓN DEL INTEGRADOR: recorte del caso 2
 
 - Caso 2 (control, t = 1,0): de `circuit` SOLO s = 1,0 y s = 1,1; **no** s = 1,2 ni 1,3. Los 4 espejos
   cortos del caso 2 se mantienen. Caso 1 (t = 1,15): sin cambios, `circuit` con s = 1,0/1,1/1,2/1,3.
@@ -414,3 +414,25 @@ Preguntas de la revisión en `REVISAR.md`.
 - `comprobacion_a8.py analizar`: el ajuste de M(s) usa solo s = 1,0–1,3; en el caso 2 extrapola por
   debajo de 1,0 y lo marca (`"extrapolado": true`); en el caso 1 añade el ajuste lineal de C(s)
   (residuos, χ²/gl, p). Probado de punta a punta con archivos sintéticos.
+
+## 28/11/2026 20:03 · A8 · espejos cortos hechos: s* de los dos casos (antes de los `circuit`)
+
+- 8 espejos cortos (19:39–20:00, de 1 en 1, todos código 0; ~2,5 min cada uno). Pico de memoria de un
+  proceso 4,9 GB (6,5 GB privada; mínimo disponible 0,4 GB, en el primero). `resultados/slc/a8/`,
+  análisis en `resultados/slc/a8/resumen.json`.
+
+| t | s = 1,0 | s = 1,1 | s = 1,2 | s = 1,3 |
+|---|---|---|---|---|
+| 1,15 (caso 1) | 0,9899 ± 0,0146 | 1,0053 ± 0,0154 | 1,0008 ± 0,0164 | 1,0221 ± 0,0171 |
+| 1,0 (caso 2) | 1,0152 ± 0,0142 | 1,0011 ± 0,0154 | 1,0114 ± 0,0162 | 1,0162 ± 0,0172 |
+| γ_M (γ²) | 1,363 (1,859) | 1,406 (1,978) | 1,451 (2,104) | 1,496 (2,239) |
+
+- **Caso 1:** M = 0,900 + 0,091·s (pendiente ± 0,071); residuos (σ) −0,07 / 0,34 / −0,51 / 0,22;
+  χ²/gl 0,43/2 (p 0,81): lineal. **s* = 1,100 ± 0,091.**
+- **Caso 2:** M = 1,002 + 0,008·s (pendiente ± 0,070); residuos (σ) 0,38 / −0,61 / 0,00 / 0,23;
+  χ²/gl 0,57/2 (p 0,75). **s* = −0,19 ± 11,4: no determinado** (pendiente compatible con 0).
+- Lectura: las dos pendientes son compatibles entre sí (0,9σ) y con A7 (~0,13 entre s = 0,8 y 1,2),
+  pero con 4096 × 1 y la rejilla 1,0–1,3 la pendiente de M(s) solo se mide a ~1,3σ en el mejor caso.
+  PREGUNTA en `REVISAR.md` (20:03) sobre el caso 2.
+- **Lanzados (20:03, de 1 en 1):** `circuit` caso 1, s = 1,0 / 1,2 / 1,1 / 1,3 (semillas 411–414), y
+  después caso 2, s = 1,0 / 1,1 (415–416). Los del caso 2 se pueden quitar antes de que empiecen.

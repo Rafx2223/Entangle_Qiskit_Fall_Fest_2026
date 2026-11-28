@@ -337,3 +337,26 @@ tardar bastante más. Hay ~2,3 GB de memoria disponible (comprometida 24,3/27,1 
 **Respuesta (vigilante, 19:42): RESPONDIDA → a)** Se añade a la cola el espejo corto t = 1,0, s = 0,9
 (semilla 409) detrás de los 8. Regla fijada antes de ver los espejos: `circuit` t = 1,0, s = 0,9
 **solo si s* del caso 2 < 1,0**, para interpolar entre 0,9 y 1,0.
+
+## 28/11/2026 20:03 · A8 · caso 2: s* no determinado · **PENDIENTE**
+
+**Qué pasa.** Con los 4 espejos del caso 2 (t = 1,0) la pendiente del ajuste es 0,008 ± 0,070
+(compatible con 0) y **s* = −0,19 ± 11,4**. Con la instrucción de las 19:56 habría que extrapolar
+C(s) desde el tramo 1,0–1,1 hasta s* = −0,19: C* tendría un error enorme (∝ 11,4·dC/ds) y las dos
+condiciones del caso 2 (|s* − 1| ≤ 2σ y |C* − ex| ≤ 2σ) se cumplirían **en vacío**, sin que el control
+compruebe nada. En el caso 1, s* = 1,100 ± 0,091 (pendiente 0,091 ± 0,071, solo ~1,3σ). Las dos
+pendientes son compatibles entre sí y con A7 (~0,13): el problema es de estadística, no de linealidad.
+Para medir s* a ± 0,05 con pendiente ~0,1 haría falta σ_M ≈ 0,005 (unas 9 veces más aleatorizaciones)
+o una rejilla más ancha.
+
+**Opciones.**
+a) Seguir tal cual y, en el caso 2, declarar «s* no determinado; control no concluyente» (no se da
+   por cumplido): el método no puede aprobarse con estos datos. Sin coste extra.
+b) Más estadística en los espejos (p. ej. 16 384 aleatorizaciones: ~8–10 min cada uno, σ_M ≈ 0,0075,
+   pendiente a ~2,6σ si vale ~0,1), en el caso 2 o en los dos. Retrasa los `circuit`.
+c) Ensanchar la rejilla de espejos (p. ej. añadir s = 0,7 y 1,6 en cada caso, ~2,5 min cada uno):
+   más brazo de palanca, pero hay que suponer que M(s) sigue siendo lineal en ese rango.
+d) Otra.
+
+Mientras tanto corren los `circuit` del caso 1 (no dependen de esto). Los del caso 2 están al final de
+la cola (empezarían dentro de > 1 h); se pueden quitar si se decide b) o c).

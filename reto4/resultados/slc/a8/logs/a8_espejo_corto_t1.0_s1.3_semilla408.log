@@ -1,0 +1,4 @@
+Optimal spacetime partitioning not implemented! Just partitioning list of noisy boxes.
+t=1.0 s=1.3 espejo_corto: γ = 1.4962 (γ² 2.239), sesgo acotado 1.67e-16, parte clásica 33 s
+  sin_ps_sin_trex: 1.01621 ± 0.01716 | Executor 104 s
+guardado: resultados\slc\a8\a8_espejo_corto_t1.00_s1.30_4096x1_semilla408.json (136 s)

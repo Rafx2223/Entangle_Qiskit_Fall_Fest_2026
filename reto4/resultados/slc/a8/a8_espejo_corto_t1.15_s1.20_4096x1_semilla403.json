@@ -1,0 +1,340 @@
+{
+ "AVISO": "Simulación (ruido de ibm_kingston × t inyectado). El exacto NO se usa aquí (regla 3).",
+ "tarea": "A8 · calibrar la escala del modelo con el espejo corto",
+ "fecha": "2026-11-28T19:47:31+01:00",
+ "backend": "FakeKingston",
+ "modelo_aprendido": "resultados\\comun\\modelo_ruido_ibm_kingston_20261128.json",
+ "factor_t_ruido_verdadero": 1.15,
+ "factor_s_modelo_mitigacion": 1.2,
+ "elemento": "espejo_corto",
+ "semilla_simulador": 403,
+ "aleatorizaciones": 4096,
+ "disparos_por_aleatorizacion": 1,
+ "opciones_pipeline": {
+  "incluir_sin_mitigar": false,
+  "num_randomizations": 4096
+ },
+ "aer": "matrix_product_state sin truncamiento; único ruido: el modelo aprendido × t de capa completa (14 qubits, con diafonía) tras las CZ de cada caja (slc.ruido_capa)",
+ "errores_de_capa_por_circuito": [
+  16
+ ],
+ "variante": "sin_ps_sin_trex",
+ "valor": {
+  "valor": 1.000779700333548,
+  "error": 0.016408052426484233,
+  "error_executor": 0.016406049368132575,
+  "valor_media_por_aleatorizacion": 1.0007797003335481,
+  "n_aleatorizaciones_usadas": 4096,
+  "n_aleatorizaciones_excluidas": 0,
+  "fraccion_disparos_aceptados": 1.0,
+  "disparos_aceptados_min": 1,
+  "disparos_aceptados_max": 1,
+  "aviso_ponderar": false
+ },
+ "metadatos": {
+  "estrategia": "SLC",
+  "layout": [
+   50,
+   51,
+   58,
+   71,
+   70,
+   69,
+   78,
+   89,
+   90,
+   91,
+   98,
+   111,
+   110,
+   109,
+   108
+  ],
+  "opciones": {
+   "evolution_max_terms": 1000,
+   "timeout": 60,
+   "eigval_max_qubits": 18,
+   "atol": 1e-08,
+   "bias_tolerance": 1e-06,
+   "num_randomizations": 4096,
+   "shots_per_randomization": 1,
+   "x_pulse_type": "rx"
+  },
+  "circuitos": {
+   "espejo_corto": {
+    "indice_mitigado": 0,
+    "indice_sin_mitigar": null,
+    "gamma": 1.45052853947849,
+    "gamma_pec_completo": 2.2566648652696046,
+    "sesgo_acotado": 4.440892098500626e-16,
+    "coste_muestreo": 2.1040330438415036,
+    "reverser_meas": {
+     "IIIIIIIZZIIIIII": [
+      [
+       [
+        "IIIIIIIZZIIIIII",
+        [
+         1.0,
+         0.0
+        ]
+       ]
+      ]
+     ]
+    },
+    "reverser_canon": {
+     "IIIIIIIZZIIIIII": [
+      [
+       [
+        "IIIIIIIZZIIIIII",
+        [
+         1.0,
+         0.0
+        ]
+       ]
+      ]
+     ]
+    },
+    "post_selector": {
+     "primary_cregs": [
+      "meas",
+      "spec"
+     ],
+     "measure_map": {
+      "50": [
+       "meas",
+       0
+      ],
+      "51": [
+       "meas",
+       1
+      ],
+      "58": [
+       "meas",
+       2
+      ],
+      "71": [
+       "meas",
+       3
+      ],
+      "70": [
+       "meas",
+       4
+      ],
+      "69": [
+       "meas",
+       5
+      ],
+      "78": [
+       "meas",
+       6
+      ],
+      "89": [
+       "meas",
+       7
+      ],
+      "90": [
+       "meas",
+       8
+      ],
+      "91": [
+       "meas",
+       9
+      ],
+      "98": [
+       "meas",
+       10
+      ],
+      "111": [
+       "meas",
+       11
+      ],
+      "110": [
+       "meas",
+       12
+      ],
+      "109": [
+       "meas",
+       13
+      ],
+      "108": [
+       "meas",
+       14
+      ],
+      "49": [
+       "spec",
+       0
+      ],
+      "52": [
+       "spec",
+       1
+      ],
+      "68": [
+       "spec",
+       2
+      ],
+      "72": [
+       "spec",
+       3
+      ],
+      "88": [
+       "spec",
+       4
+      ],
+      "92": [
+       "spec",
+       5
+      ],
+      "107": [
+       "spec",
+       6
+      ],
+      "112": [
+       "spec",
+       7
+      ],
+      "118": [
+       "spec",
+       8
+      ]
+     },
+     "edges": [
+      [
+       49,
+       50
+      ],
+      [
+       50,
+       51
+      ],
+      [
+       51,
+       52
+      ],
+      [
+       51,
+       58
+      ],
+      [
+       58,
+       71
+      ],
+      [
+       68,
+       69
+      ],
+      [
+       69,
+       70
+      ],
+      [
+       69,
+       78
+      ],
+      [
+       70,
+       71
+      ],
+      [
+       71,
+       72
+      ],
+      [
+       78,
+       89
+      ],
+      [
+       88,
+       89
+      ],
+      [
+       89,
+       90
+      ],
+      [
+       90,
+       91
+      ],
+      [
+       91,
+       92
+      ],
+      [
+       91,
+       98
+      ],
+      [
+       98,
+       111
+      ],
+      [
+       107,
+       108
+      ],
+      [
+       108,
+       109
+      ],
+      [
+       109,
+       110
+      ],
+      [
+       109,
+       118
+      ],
+      [
+       110,
+       111
+      ],
+      [
+       111,
+       112
+      ]
+     ],
+     "post_selection_suffix": "_ps"
+    },
+    "num_capas_unicas_cz": 2
+   }
+  }
+ },
+ "variantes": {
+  "sin_ps_sin_trex": {
+   "valor": 1.000779700333548,
+   "error": 0.016408052426484233,
+   "error_executor": 0.016406049368132575,
+   "valor_media_por_aleatorizacion": 1.0007797003335481,
+   "n_aleatorizaciones_usadas": 4096,
+   "n_aleatorizaciones_excluidas": 0,
+   "fraccion_disparos_aceptados": 1.0,
+   "disparos_aceptados_min": 1,
+   "disparos_aceptados_max": 1,
+   "aviso_ponderar": false
+  },
+  "node_sin_trex": {
+   "valor": 1.000779700333548,
+   "error": 0.016408052426484233,
+   "error_executor": 0.016406049368132575,
+   "valor_media_por_aleatorizacion": 1.0007797003335481,
+   "n_aleatorizaciones_usadas": 4096,
+   "n_aleatorizaciones_excluidas": 0,
+   "fraccion_disparos_aceptados": 1.0,
+   "disparos_aceptados_min": 1,
+   "disparos_aceptados_max": 1,
+   "aviso_ponderar": false
+  },
+  "edge_sin_trex": {
+   "valor": 1.000779700333548,
+   "error": 0.016408052426484233,
+   "error_executor": 0.016406049368132575,
+   "valor_media_por_aleatorizacion": 1.0007797003335481,
+   "n_aleatorizaciones_usadas": 4096,
+   "n_aleatorizaciones_excluidas": 0,
+   "fraccion_disparos_aceptados": 1.0,
+   "disparos_aceptados_min": 1,
+   "disparos_aceptados_max": 1,
+   "aviso_ponderar": false
+  }
+ },
+ "segundos_clasico": 38.37959146499634,
+ "segundos_executor": 120.36918234825134
+}
