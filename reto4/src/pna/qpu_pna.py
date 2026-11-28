@@ -42,11 +42,25 @@ from slc.pipeline import espejo_corto  # noqa: E402
 
 BACKEND = "ibm_kingston"
 SHOTS = 16
-OPCIONES = dict(max_err_terms=10_000, max_obs_terms=10_000, K=300, num_randomizations=4096,
-                num_randomizations_base_extra=39, num_randomizations_sin_mitigar=32)
 MODELO_GUARDADO = RAIZ / "resultados" / "comun" / "modelo_ruido_ibm_kingston_20261128.json"
 CARPETA = RAIZ / "resultados" / "pna" / "qpu"
-RUTA_JOBS = CARPETA / "jobs_pna.json"
+# Versión: $env:PNA_VERSION="v2" para la segunda ejecución (28/11 ~20:50). v1 = la ya lanzada.
+VERSION = os.environ.get("PNA_VERSION", "v1").strip().lower()
+if VERSION == "v2":
+    # Lo aprendido en v1 (curva K' converge desde 30; TREX corregido) y en el tutorial de PNA de IBM
+    # (64 aleatorizaciones en el aprendizaje; cadena de menor error según la calibración del momento).
+    OPCIONES = dict(max_err_terms=10_000, max_obs_terms=10_000, K=30, num_randomizations=4096,
+                    num_randomizations_base_extra=128, num_randomizations_sin_mitigar=128,
+                    variantes_K=(1, 10, 30))
+    RUTA_JOBS = CARPETA / "jobs_pna_v2.json"
+    ALEAT_APRENDIZAJE = 64
+    CADENA_NUEVA = True  # elegir_cadena de C (qpu/elegir_qubits.py) con la calibración del momento
+else:
+    OPCIONES = dict(max_err_terms=10_000, max_obs_terms=10_000, K=300, num_randomizations=4096,
+                    num_randomizations_base_extra=39, num_randomizations_sin_mitigar=32)
+    RUTA_JOBS = CARPETA / "jobs_pna.json"
+    ALEAT_APRENDIZAJE = None  # las de C
+    CADENA_NUEVA = False
 
 
 def ahora():
@@ -137,8 +151,14 @@ def imprimir_plan(pe, pa=None):
 def modo_plan():
     from qiskit_ibm_runtime.fake_provider import FakeKingston
 
+    import ejecutar_qpu
     from ejecutar_qpu import plan_aprendizaje
 
+    if ALEAT_APRENDIZAJE:
+        ejecutar_qpu.OPCIONES_APRENDIZAJE = {**ejecutar_qpu.OPCIONES_APRENDIZAJE,
+                                             "num_randomizations": ALEAT_APRENDIZAJE}
+    print(f"Versión {VERSION}. (En el plan, cadena y modelo del archivo guardado; en 'enviar' v2 la cadena "
+          "se elige con la calibración del momento.)")
     backend = FakeKingston()
     modelo, meta_m = cargar_modelo(MODELO_GUARDADO)
     layout = [int(q) for q in meta_m["layout"]]
@@ -163,12 +183,27 @@ def modo_enviar():
     from qiskit_ibm_runtime import Executor
     from qiskit_ibm_runtime.noise_learner_v3 import NoiseLearnerV3
 
-    from ejecutar_qpu import OPCIONES_APRENDIZAJE, comprobar_modelo_aprendido, plan_aprendizaje
+    import ejecutar_qpu
+    from ejecutar_qpu import comprobar_modelo_aprendido, plan_aprendizaje
 
+    OPCIONES_APRENDIZAJE = dict(ejecutar_qpu.OPCIONES_APRENDIZAJE)
+    if ALEAT_APRENDIZAJE:
+        OPCIONES_APRENDIZAJE["num_randomizations"] = ALEAT_APRENDIZAJE
+        ejecutar_qpu.OPCIONES_APRENDIZAJE = OPCIONES_APRENDIZAJE  # para que plan_aprendizaje lo cuente
     service = servicio()
     jobs = cargar_jobs()
     backend = service.backend(BACKEND, use_fractional_gates=True)
-    layout = jobs.get("aprendizaje", {}).get("layout") or [int(q) for q in cargar_modelo(MODELO_GUARDADO)[1]["layout"]]
+    if jobs.get("aprendizaje", {}).get("layout"):
+        layout = jobs["aprendizaje"]["layout"]
+    elif CADENA_NUEVA:
+        from elegir_qubits import elegir_cadena
+
+        eleccion = elegir_cadena(backend)
+        layout = [int(q) for q in eleccion["cadena"]]
+        print(f"Cadena elegida con la calibración actual: {layout} "
+              f"(fidelidad estimada {eleccion['fidelidad_estimada']:.3f})")
+    else:
+        layout = [int(q) for q in cargar_modelo(MODELO_GUARDADO)[1]["layout"]]
     prob = problema(backend, layout)
     pa = plan_aprendizaje(prob, backend)
 
@@ -223,6 +258,7 @@ def modo_posprocesar():
         sys.exit("No hay Executor en jobs_pna.json.")
     meta = json.loads((RAIZ / jobs["executor"]["metadatos"]).read_text(encoding="utf-8"))
     res_nl = service.job(jobs["aprendizaje"]["job_id"]).result()
+    _guardar_medida(res_nl, jobs["aprendizaje"]["job_id"])  # para poder reposprocesar sin conexión
     trabajo_ex = service.job(jobs["executor"]["job_id"])
     print(f"Executor {trabajo_ex.job_id()}: estado {trabajo_ex.status()}; descargando...")
     res = trabajo_ex.result()
@@ -253,6 +289,66 @@ def modo_posprocesar():
     print("Guardado:", ruta.relative_to(RAIZ))
 
 
+def modo_exportar_medida():
+    """(Persona; lee de IBM, no gasta QPU.) Guarda el mapa de ruido de MEDIDA aprendido (el de TREX) en
+    resultados/pna/qpu/medida_<job_aprendizaje>.json, para reposprocesar sin conexión."""
+    service = servicio()
+    jobs = cargar_jobs()
+    _guardar_medida(service.job(jobs["aprendizaje"]["job_id"]).result(), jobs["aprendizaje"]["job_id"])
+
+
+def _guardar_medida(res_nl, job_id):
+    mapa = res_nl[-1].to_pauli_lindblad_map()
+    ruta = CARPETA / f"medida_{job_id}.json"
+    ruta.write_text(json.dumps({"job_id": job_id, "num_qubits": mapa.num_qubits,
+                                "terminos": [[e, [int(i) for i in q], float(r)] for e, q, r in mapa.to_sparse_list()]},
+                               indent=1), encoding="utf-8")
+    print("Mapa de medida guardado en", ruta.relative_to(RAIZ))
+
+
+def _datos_desde_npz(ruta):
+    z = np.load(ruta)
+    items = {}
+    for clave in z.files:
+        i, k = clave.split("__", 1)
+        items.setdefault(int(i[4:]), {})[k] = z[clave]
+    return [items[i] for i in sorted(items)]
+
+
+def modo_reposprocesar():
+    """(Sin conexión.) Repite el posprocesado con los datos en bruto guardados y el pipeline actual
+    (corrección del alineamiento de TREX, 28/11 ~20:45). Con el mapa de medida exportado, también TREX."""
+    from qiskit.quantum_info import PauliLindbladMap
+
+    jobs = cargar_jobs()
+    jid = jobs["executor"]["job_id"]
+    meta = json.loads((RAIZ / jobs["executor"]["metadatos"]).read_text(encoding="utf-8"))
+    res = _datos_desde_npz(CARPETA / f"crudo_{jid}.npz")
+    ruta_m = CARPETA / f"medida_{jobs['aprendizaje']['job_id']}.json"
+    mapa = None
+    if ruta_m.exists():
+        d = json.loads(ruta_m.read_text(encoding="utf-8"))
+        mapa = PauliLindbladMap.from_sparse_list([(e, q, r) for e, q, r in d["terminos"]], num_qubits=d["num_qubits"])
+    salida = {"sin_trex": posprocesar(res, meta, None)}
+    if mapa is not None:
+        salida["con_trex"] = posprocesar(res, meta, mapa)
+    ruta = CARPETA / f"posprocesado_{jid}_v2.json"
+    ruta.write_text(json.dumps({"fecha": ahora(), "jobs": jobs, "resultado": salida,
+                                "nota": "v2: TREX alineado término a término (ver pna/pipeline._prep_alineado)",
+                                "AVISO": "Valores de hardware. El exacto local NO se usa para elegir nada (regla 3)."},
+                               indent=1, ensure_ascii=False), encoding="utf-8")
+    for modo, r in salida.items():
+        for circ in ("espejo_corto", "circuit"):
+            v = r["variantes"][circ]
+            txt = "; ".join(f"{k} {v[k]['valor']:.4f} ± {v[k]['error']:.4f}" for k in v
+                            if k not in ("por_K", "sin_mitigar"))
+            print(f"[{modo}] {circ}: {txt}")
+            for Kp, dd in v["por_K"].items():
+                print(f"    K'={Kp}: " + "; ".join(f"{k} {x['valor']:.4f} ± {x['error']:.4f}" for k, x in dd.items()))
+    print("Guardado:", ruta.relative_to(RAIZ))
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    {"plan": modo_plan, "enviar": modo_enviar, "posprocesar": modo_posprocesar}[sys.argv[1]]()
+    {"plan": modo_plan, "enviar": modo_enviar, "posprocesar": modo_posprocesar,
+     "exportar_medida": modo_exportar_medida, "reposprocesar": modo_reposprocesar}[sys.argv[1]]()

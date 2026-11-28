@@ -207,6 +207,18 @@ Lectura (criterio del equipo: el espejo corto decide; el exacto local NO se usa 
 - Barra: ± 0,0074 en `circuit` con ~133 000 disparos, frente a ± 0,0107 de SLC (edge+TREX, Kingston,
   262 144 disparos).
 
+**Corrección (20:45): la sobrecorrección de TREX era un fallo de implementación nuestro.**
+`executor_expectation_values` aplica los factores de TREX **por posición** a los términos del reverser
+virtual, pero los calculábamos (`trex_factors`) sobre el observable canónico de
+`map_observable_virtual_to_canonical` + `get_measurement_bases`, que ordena los términos de otra forma:
+solo 5 de 38 (espejo corto) y 1 de 42 (`circuit`) quedaban en su sitio. Cada término recibía el factor de
+otro (p. ej. Z6Z7, que pesa ~1,15, recibía el de un término de peso 8). Con un solo término (SLC, Z6Z7) no
+pasa. Arreglado en `pna/pipeline._prep_alineado` (canónico con `apply_layout`, que conserva el orden).
+Prueba unitaria con un mapa de medida sintético: ahora cada término recibe su factor (antes, error de
+hasta 0,64 en el factor). El reprocesado sin conexión (`qpu_pna.py reposprocesar`) reproduce exactamente
+los valores sin TREX; para los de TREX falta el mapa de medida del aprendizaje (lo exporta la persona).
+Los valores «+ TREX» de la tabla de arriba **no son válidos**.
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

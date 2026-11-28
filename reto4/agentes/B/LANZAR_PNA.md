@@ -1,4 +1,42 @@
-# Lanzar la ejecución única de PNA en ibm_kingston (la lanza una PERSONA)
+# Lanzar PNA en ibm_kingston (la lanza una PERSONA)
+
+## NUEVO (28/11 ~20:50) · TREX corregido y versión v2
+
+**A. Recuperar TREX de la ejecución v1 (sin gastar QPU).** Había un fallo: los factores de TREX se
+aplicaban a términos equivocados de Õ (ver `agentes/B/INFORME.md`). Ya está corregido en el pipeline.
+Para recalcular con los datos ya medidos hace falta el mapa de medida del aprendizaje v1:
+
+```powershell
+$env:QPU_PERMITIDO="si"; $env:IBM_INSTANCE="<nombre real de la instancia>"; .venv\Scripts\python.exe src\pna\qpu_pna.py exportar_medida
+```
+
+(Solo lee el resultado del trabajo `dc5i605hdvas73br6vv0`; crea `resultados/pna/qpu/medida_dc5i605hdvas73br6vv0.json`.)
+Después avisar a B, que ejecuta sin conexión `qpu_pna.py reposprocesar`.
+
+**B. Segunda ejecución (v2), solo si el equipo lo decide.** K = 30 (la curva converge ahí), 14–17 bases,
+4096 × 16 en la base principal y 128 × 16 en cada extra; aprendizaje con 64 aleatorizaciones (tutorial
+de IBM); cadena nueva elegida con la calibración del momento (`qpu/elegir_qubits.py` de C); TREX ya
+corregido. Plan: aprendizaje ≥ 153 s + Executor ≈ 70 s (≈ 225 s; cota inferior). IDs en
+`resultados/pna/qpu/jobs_pna_v2.json` (no reutiliza los de v1).
+
+```powershell
+$env:PNA_VERSION="v2"; .venv\Scripts\python.exe src\pna\qpu_pna.py plan
+```
+
+```powershell
+$env:PNA_VERSION="v2"; $env:QPU_PERMITIDO="si"; $env:IBM_INSTANCE="<nombre real de la instancia>"; .venv\Scripts\python.exe src\pna\qpu_pna.py enviar
+```
+
+```powershell
+$env:PNA_VERSION="v2"; $env:QPU_PERMITIDO="si"; $env:IBM_INSTANCE="<nombre real de la instancia>"; .venv\Scripts\python.exe src\pna\qpu_pna.py posprocesar
+```
+
+(El modo `posprocesar` ya guarda también el mapa de medida.) Al terminar: `Remove-Item Env:QPU_PERMITIDO`
+y `Remove-Item Env:PNA_VERSION`.
+
+---
+
+# Ejecución v1 (ya lanzada)
 
 Script: `src/pna/qpu_pna.py` (agente B). Coste estimado: ≈ 170 s de QPU (aprendizaje ≥ 76 s +
 Executor ≈ 94 s; cota inferior, sin compilación ni tiempo fijo por trabajo). Todo desde la carpeta

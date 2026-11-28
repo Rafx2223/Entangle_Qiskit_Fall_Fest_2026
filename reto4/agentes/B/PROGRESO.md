@@ -230,4 +230,15 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   0,696 ± 0,011, node sin TREX 0,699 ± 0,012; espejo corto 0,992 / 0,988). Sin exacto (datos de hardware).
 - `agentes/B/pna_tex/pna_b2_b3.tex`: sección B6 (qué se lanzó, tabla, figura, lectura). Compilado: 7 páginas.
 - `results/jobs.json` (raíz) sigue modificado sin commit por la persona → no puedo hacer push.
+
+## 20:30–20:55 · TREX: fallo de implementación encontrado y corregido; v2 preparada
+- Tutorial de PNA de IBM leído (resumen en el chat): PNA + post-selección + TREX casi llega al ideal.
+- Diagnóstico con los datos de v1: con TREX, los términos «libres» (‖·‖₁ = 0,017) aportaban +0,118 en el
+  espejo corto. Causa: factores de TREX aplicados por posición a términos en otro orden (canónico ≠
+  virtual; 5/38 y 1/42 en su sitio). Corregido en `pipeline._prep_alineado`; prueba unitaria con mapa
+  sintético: OK (antes, error de hasta 0,64 en el factor).
+- `qpu_pna.py`: modos `exportar_medida` (persona) y `reposprocesar` (sin conexión; reproduce exacto los
+  valores sin TREX → `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`); versión v2 (`PNA_VERSION=v2`: K = 30,
+  extras 128 × 16, aprendizaje con 64 aleatorizaciones, cadena nueva con `elegir_qubits` de C). Plan v2:
+  aprendizaje ≥ 153 s + Executor ≈ 70 s, 33 elementos, 194 560 disparos. Instrucciones en `LANZAR_PNA.md`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
