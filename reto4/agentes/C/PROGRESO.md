@@ -48,7 +48,9 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Decisiones del vigilante (REVISAR.md): `bit_flip_checks.post_circuit` (edge, rx) en lugar de
   `post_selection`; contrato con `boxed_circuit = {"espejo", "circuit"}`; cadena de `elegir_cadena`
   (C2); sustitutos con 128 aleatorizaciones × 64 disparos (provisional).
-- `AGENTE.md` cambió: ahora subo la rama después de cada commit y hay un PR abierto,
+- `AGENTE.md` cambió (decisión del vigilante, commit 7e42734): ahora subo la rama con
+  `git push origin agente-c-qpu` después de cada commit (nunca otra rama, upstream ni --force; pull,
+  merge y rebase siguen prohibidos; nunca fusionar ni cerrar el PR) y hay un PR abierto,
   https://github.com/Rafx2223/Entangle_Qiskit_Fall_Fest_2026/pull/1. `gh` no está en el PATH de
   Git Bash; lo uso con su ruta completa (`C:\Program Files\GitHub CLI\gh.exe`), con la sesión ya iniciada.
 - Comprobado en local: el espejo y `circuit` comparten las mismas capas únicas (refs `rcbaA` y `r1eaA`,
