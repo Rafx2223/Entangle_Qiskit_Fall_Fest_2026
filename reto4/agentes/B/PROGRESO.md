@@ -37,3 +37,14 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   seguir trabajando con libertad de push». Subo `agente-b-pna` con `git push origin agente-b-pna`
   tras cada commit mío. No hago pull (sin autorización expresa; regla 7).
 - Siguiente: B3 en cuanto llegue `src/comun/`.
+
+## 13:27 · Documento LaTeX de B2
+- Por orden del vigilante, guardado su LaTeX en `agentes/B/pna_tex/pna_b2.tex` (commit 26a30cc,
+  subido). Sin compilar: no hay LaTeX en el PC (pregunta en `REVISAR.md`).
+
+## 13:32 · Ampliación del contrato de `preparar_items` (del integrador, vía el vigilante)
+- La firma de `preparar_items` (INTERFAZ §4) no cambia, pero en `**opciones` recibe:
+  `boxed_espejo=`, `boxed_espejo_corto=` (4 pasos adelante + 4 atrás, ideal 1), `layout=` y
+  `observable=` (virtual). Usar esos mismos nombres en `src/pna/pipeline.py` y añadir también el
+  espejo corto como elemento. `INTERFAZ.md` de esta rama aún no lo recoge.
+- Aplica a B3, que sigue esperando a `src/comun/`. Dudas de detalle en `REVISAR.md`.

@@ -49,3 +49,13 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
 - Opciones: (a) lo compila una persona (Overleaf o su PC; necesita `quantikz` reciente para
   `quantikz2`) y deja el PDF en `agentes/B/pna_tex/`; (b) autorizas instalar un compilador, diciendo
   cuál y dónde (p. ej. MiKTeX o `tectonic`); (c) se queda solo el `.tex`.
+
+## 13:32 · B3 · ampliación del contrato · PENDIENTE
+- Recibido del integrador: `preparar_items` recibe en `**opciones` `boxed_espejo=`,
+  `boxed_espejo_corto=` (4+4 pasos, ideal 1), `layout=` y `observable=` (virtual); añadir el espejo
+  corto como elemento.
+- Dudas: (1) ¿el espejo corto va, como espejo y `circuit`, en versión mitigada y sin mitigar, y
+  `posprocesar` devuelve una clave más `"espejo_corto": {"valor", "error"}`? (2) ¿Los tres circuitos
+  (`boxed_circuit`, `boxed_espejo`, `boxed_espejo_corto`) se miden con el mismo `observable_isa`
+  (Z6Z7 en el mismo layout)? (3) ¿Las cuatro opciones son obligatorias o pueden faltar (p. ej.
+  `boxed_espejo_corto=None` → no se añade)?
