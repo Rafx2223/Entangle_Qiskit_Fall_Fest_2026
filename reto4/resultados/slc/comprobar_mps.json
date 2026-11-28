@@ -1,0 +1,66 @@
+{
+ "fecha": "2026-11-28T13:33:44+01:00",
+ "caso": "espejo 6 qubits, 2 pasos, FakeTorino, modelo de A3, 128 × 64",
+ "semilla": 1234,
+ "mps_opciones": {
+  "max_bond_dimension": null,
+  "truncation_threshold": 1e-16
+ },
+ "bits_identicos": true,
+ "resultados": {
+  "mitigado": {
+   "statevector": {
+    "valor": 1.0211871565775357,
+    "error": 0.03247510641212949,
+    "error_executor": 0.007450557249730929,
+    "valor_media_por_aleatorizacion": 1.021187156577536,
+    "n_aleatorizaciones_usadas": 128,
+    "n_aleatorizaciones_excluidas": 0,
+    "disparos_aceptados_min": 64,
+    "disparos_aceptados_max": 64,
+    "aviso_ponderar": false
+   },
+   "mps": {
+    "valor": 1.0211871565775357,
+    "error": 0.03247510641212949,
+    "error_executor": 0.007450557249730929,
+    "valor_media_por_aleatorizacion": 1.021187156577536,
+    "n_aleatorizaciones_usadas": 128,
+    "n_aleatorizaciones_excluidas": 0,
+    "disparos_aceptados_min": 64,
+    "disparos_aceptados_max": 64,
+    "aviso_ponderar": false
+   },
+   "diferencia_sigmas": 0.0
+  },
+  "sin_mitigar": {
+   "statevector": {
+    "valor": 0.919677734375,
+    "error": 0.004672141960303632,
+    "error_executor": 0.004338475677353359,
+    "valor_media_por_aleatorizacion": 0.919677734375,
+    "n_aleatorizaciones_usadas": 128,
+    "n_aleatorizaciones_excluidas": 0,
+    "disparos_aceptados_min": 64,
+    "disparos_aceptados_max": 64,
+    "aviso_ponderar": false
+   },
+   "mps": {
+    "valor": 0.919677734375,
+    "error": 0.004672141960303632,
+    "error_executor": 0.004338475677353359,
+    "valor_media_por_aleatorizacion": 0.919677734375,
+    "n_aleatorizaciones_usadas": 128,
+    "n_aleatorizaciones_excluidas": 0,
+    "disparos_aceptados_min": 64,
+    "disparos_aceptados_max": 64,
+    "aviso_ponderar": false
+   },
+   "diferencia_sigmas": 0.0
+  }
+ },
+ "segundos": {
+  "statevector": 20.834224224090576,
+  "matrix_product_state": 27.016306400299072
+ }
+}
