@@ -159,3 +159,14 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   (5) Primero el espejo corto y luego `circuit`, Aer MPS sin truncamiento.
 - Decisión sobre (4): el contrato v2 dice «cada circuito incluido lleva dos elementos: mitigado y
   sin mitigar», así que uso un elemento sin mitigar aparte de 512 × 1 en Z.
+
+## 15:40 · B3 y B4 hechas, B5 a las 16:30 · PENDIENTE
+- No queda tarea hasta la hora de cierre (CLAUDE.md §4.6: no elijo yo la siguiente mejora).
+- Opciones (tiempos medidos en B3):
+  (a) 2 semillas más de `circuit` (~11 min cada una, en paralelo) para ver si el 2,0 σ es estadístico;
+  (b) `circuit` con K = 10 (bases extra 512 × 1) para medir el sesgo de no medir los términos X/Y
+      (14 % de ‖Õ‖₁) — cambia el pipeline (más de 2 elementos o bases en el mismo elemento);
+  (c) 2 semillas más del espejo corto (~1 min cada una);
+  (d) PNA del espejo completo (no lo pide el contrato para decidir; ~20+ min);
+  (e) compilar otra cosa de LaTeX / nada y esperar a B5.
+- Recomendación: (a) + (c), que no tocan el pipeline.
