@@ -1,0 +1,82 @@
+{
+ "espejo_corto": {
+  "exacto_O": 0.9999999999999967,
+  "Otilde_ideal": 1.15782234534871,
+  "Otilde_Z_ideal": 1.1578223453487098,
+  "Otilde_XY_ideal": 1.9797856595088447e-18,
+  "n_xy": 967,
+  "norma1_xy": 0.26181021959451317,
+  "por_K": [
+   {
+    "K_xy": 0,
+    "bases": 1,
+    "sin_medir_ideal": 1.9797856595088447e-18,
+    "norma1_sin_medir": 0.26181021959451317
+   },
+   {
+    "K_xy": 10,
+    "bases": 7,
+    "sin_medir_ideal": 6.472454706300032e-19,
+    "norma1_sin_medir": 0.18918020511750258
+   },
+   {
+    "K_xy": 30,
+    "bases": 18,
+    "sin_medir_ideal": -2.8875364720471787e-19,
+    "norma1_sin_medir": 0.1614670321082796
+   },
+   {
+    "K_xy": 100,
+    "bases": 38,
+    "sin_medir_ideal": -5.845844919662972e-20,
+    "norma1_sin_medir": 0.12299986543287744
+   },
+   {
+    "K_xy": 967,
+    "bases": 239,
+    "sin_medir_ideal": 0.0,
+    "norma1_sin_medir": 0.0
+   }
+  ]
+ },
+ "circuit": {
+  "exacto_O": 0.6953124999999962,
+  "Otilde_ideal": 0.827309716326466,
+  "Otilde_Z_ideal": 0.8380299769980656,
+  "Otilde_XY_ideal": -0.010720260671599542,
+  "n_xy": 981,
+  "norma1_xy": 0.20021467612776123,
+  "por_K": [
+   {
+    "K_xy": 0,
+    "bases": 1,
+    "sin_medir_ideal": -0.010720260671599542,
+    "norma1_sin_medir": 0.20021467612776123
+   },
+   {
+    "K_xy": 10,
+    "bases": 8,
+    "sin_medir_ideal": -0.0007491592964648389,
+    "norma1_sin_medir": 0.14198517139059266
+   },
+   {
+    "K_xy": 30,
+    "bases": 18,
+    "sin_medir_ideal": -5.5478218651800956e-05,
+    "norma1_sin_medir": 0.11796370296766776
+   },
+   {
+    "K_xy": 100,
+    "bases": 40,
+    "sin_medir_ideal": 0.00013031322794536875,
+    "norma1_sin_medir": 0.08564298840687665
+   },
+   {
+    "K_xy": 981,
+    "bases": 296,
+    "sin_medir_ideal": 0.0,
+    "norma1_sin_medir": 0.0
+   }
+  ]
+ }
+}

@@ -86,5 +86,88 @@
     "circuitos": 16384,
     "commit": "2b1210f",
     "registro_detallado": "reto4/resultados/qpu/lote/rafa_3/jobs.json"
+  },
+  {
+    "job_id": "dc5gqnuq4uuc73aa93og",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T18:20:33.439073+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, lote v2 miguel_1)",
+    "registro_detallado": "reto4/resultados/qpu/lote/miguel_1/jobs.json"
+  },
+  {
+    "job_id": "dc5gsamq4uuc73aa95r0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T18:23:56.182778+01:00",
+    "tipo": "Executor (SLC) (reto 4, lote v2 miguel_1)",
+    "registro_detallado": "reto4/resultados/qpu/lote/miguel_1/jobs.json"
+  },
+  {
+    "job_id": "dc5h3amq4uuc73aa9em0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T18:38:52.383104+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, lote v2 miguel_2)",
+    "registro_detallado": "reto4/resultados/qpu/lote/miguel_2/jobs.json"
+  },
+  {
+    "job_id": "dc5h57ts2omc738gotlg",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T18:42:56.993039+01:00",
+    "tipo": "Executor (SLC) (reto 4, lote v2 miguel_2)",
+    "registro_detallado": "reto4/resultados/qpu/lote/miguel_2/jobs.json"
+  },
+  {
+    "job_id": "dc5hsp5s2omc738gpr90",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T19:33:09.699550+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, lote v2 miguel_3)",
+    "registro_detallado": "reto4/resultados/qpu/lote/miguel_3/jobs.json"
+  },
+  {
+    "job_id": "dc5hu02nj2vs73dlho60",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T19:35:45.614565+01:00",
+    "tipo": "Executor (SLC) (reto 4, lote v2 miguel_3)",
+    "registro_detallado": "reto4/resultados/qpu/lote/miguel_3/jobs.json"
+  },
+  {
+    "job_id": "dc5i605hdvas73br6vv0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T19:52:47+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, PNA B6, lanzado por Dani)",
+    "opciones": {
+      "num_randomizations": 32,
+      "shots_per_randomization": 128,
+      "layer_pair_depths": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "bit_flip_checks": {
+        "post_circuit": {
+          "enable": true,
+          "strategy": "edge",
+          "x_pulse_type": "rx"
+        }
+      }
+    },
+    "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna.json"
+  },
+  {
+    "job_id": "dc5i7sanj2vs73dlie1g",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T19:56:50+01:00",
+    "tipo": "Executor (reto 4, PNA B6, lanzado por Dani)",
+    "disparos": 266256,
+    "elementos": 219,
+    "opciones": {
+      "max_err_terms": 10000,
+      "max_obs_terms": 10000,
+      "K": 300,
+      "num_randomizations": 4096,
+      "num_randomizations_base_extra": 39,
+      "num_randomizations_sin_mitigar": 32
+    },
+    "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna.json"
   }
 ]

@@ -32,5 +32,18 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
       `search_step`, y cuántos términos se miden (10, 30, 100). Ojo: la precisión no siempre mejora
       al subirlos. Tiempo de CPU de cada configuración. Gráficas en `resultados/pna/figuras/`.
       *Hecho cuando*: hay una configuración de PNA recomendada, justificada con números.
-- [ ] **B5 · Cierre (desde la hora de cierre).** `agentes/B/INFORME.md` completo: tabla,
+- [x] **B6 · PNA con bases extra (integrador, 28/11 ~17:15; sustituye a las anteriores, hechas).**
+      Con el modelo real `resultados/comun/modelo_ruido_ibm_fez_20261128.json` (su layout), FakeFez y
+      `simulador_con_modelo` (MPS sin truncamiento): opción K en `src/pna/pipeline.py` (mide todos los
+      términos del top K de Õ, agrupados con `get_measurement_bases`, un elemento por base; contrato
+      v2; `posprocesar` combina las bases); error si la fracción de ‖Õ‖₁ NO medida supera el 5 %.
+      Validar el espejo corto (1–2 σ) con K = 10 y K = 30 y apuntar las bases. Comparar con SLC a igual
+      coste (~262 000 disparos, γ² SLC = 7,5): σ de PNA en `circuit`, K y reparto de disparos.
+      *Hecho cuando*: pipeline probado, tabla en INFORME, recomendación (lanzar PNA o no) y
+      **LISTO PARA SINCRONIZAR** con push.
+      *Actualización (17:35):* modelo PRINCIPAL `modelo_ruido_ibm_kingston_20261128.json` con
+      FakeKingston; comprobación con el de Fez (FakeFez). Referencia SLC en Kingston: Executor
+      `dc5funthdvas73br3q30`, edge+TREX ± 0,0107 en `circuit` con 262 144 disparos (4 × 4096 × 16),
+      γ² = 2,2. `posprocesar` debe seguir dando node/edge y con/sin TREX.
+- [x] **B5 · Cierre (desde la hora de cierre).** `agentes/B/INFORME.md` completo: tabla,
       configuración recomendada, riesgos al pasar a la QPU. Último commit.

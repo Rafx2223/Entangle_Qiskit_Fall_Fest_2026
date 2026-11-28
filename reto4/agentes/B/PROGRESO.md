@@ -142,4 +142,85 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   (dispersión 0,0023); exacto 0,6953 → **3,3 σ**: sesgo sistemático. Causa probable y corrección
   recomendada (sin cambiar el pipeline) en `INFORME.md`: términos X/Y de Õ no medidos (14,2 % de ‖Õ‖₁).
 - `src/pna/b3_semillas.py` → `resultados/pna/b3_semillas.json`.
+
+## 16:17 · Documento LaTeX de B2 + B3 (petición del vigilante)
+- `agentes/B/pna_tex/pna_b2_b3.tex` (B2 tal cual + B3: montaje, pipeline, Õ, 3 semillas, sesgo y cómo
+  reducirlo), sin `inputenc`/`fontenc` T1 (lección del PDF de B2). Compilado con tectonic →
+  `pna_b2_b3.pdf`, 4 páginas, comillas bien. `pna_b2.tex` y su PDF no se tocan.
+- 16:22: añadido B4 al final (tabla del barrido, figura `b4_max_obs.png` y configuración recomendada),
+  a petición del vigilante. 5 páginas.
+
+## 16:33 · B5 · Cierre (hecho)
+- `INFORME.md` completo: tabla (B2, B3 con 1 y 3 semillas), configuración recomendada (B4: 1000/1000,
+  base Z, 2048 × 1 + 512 × 1) y 8 riesgos al pasar a la QPU (modelo aprendido ≠ real, lectura/TREX,
+  sesgo X/Y, convención de índices sin comprobar, `inject_noise_before`, paradas del pipeline,
+  varianza, tiempos). B5 marcada. Último commit y push antes de las 17:00.
+
+## 16:56 · Diagnóstico del sesgo (petición del vigilante: LaTeX del sesgo)
+- `src/pna/b6_sesgo.py`: en el estado ideal, los términos X/Y de Õ en `circuit` aportan −0,0107 → solo
+  ~¼ del sesgo de +0,040. Indicio de sobrecorrección (coef. Z6Z7 1,208 frente a 1,128 efectivo). En
+  `INFORME.md`. LaTeX `agentes/B/pna_tex/pna_sesgo.tex` → `pna_sesgo.pdf` (1 página, compilado y
+  revisado): síntoma, hipótesis X/Y (~¼ del sesgo), sobrecorrección y qué hacer.
+- Último commit del bucle (hora límite 17:00).
+
+## 17:15–17:50 · B6 · PNA con bases extra (en curso)
+- 17:20: `CLAUDE.md` con las horas nuevas (29/11 9:00 y 9:30) por orden del vigilante; sin commit
+  (fuera de mis rutas; pendiente de quién lo commitea).
+- 17:35: el vigilante trajo `main` (`b7302c8`): modelos de Kingston y Fez. Tarea B6 del integrador
+  (Kingston principal, Fez comprobación), apuntada en `AGENTE.md`.
+- `src/pna/b6_clasico.py` (Kingston): con K = 10 / 30 queda sin medir 11,4 % / 8,7 % (espejo corto) y
+  9,2 % / 7,5 % (`circuit`) de ‖Õ‖₁; el 5 % pide K ≈ 100–150 (40–56 bases). Pregunta → (b)+(d): umbral
+  configurable como aviso y aprovechar los términos libres.
+- `src/pna/pipeline.py`: opción `K` (top K agrupados con get_measurement_bases + términos libres; un
+  elemento por base; base principal 2048, extras 512, sin mitigar 512), aviso si la fracción sin medir
+  > `umbral_sin_medir` (0,05; `umbral_como_error` lo vuelve error), `posprocesar` combina bases (barras en
+  cuadratura) con node/edge y TREX; `indice_mitigado` (base principal) + `indices_mitigado`.
+  `src/pna/b6_prueba.py`. En seco (Kingston, espejo corto, K = 10): 7 bases, 13 términos, 8 elementos.
+- **Corriendo (17:50):** espejo corto Kingston K = 10 y K = 30, semilla 1234.
+
+## 17:55–18:10 · B6 · modelos reales no simulables y vuelta a FakeTorino
+- Las simulaciones de Kingston fallan en `simulador_con_modelo` (A): el modelo real tiene ruido en las
+  13 aristas y los 14 qubits en las dos capas con tasas distintas. Pregunta (REVISAR 17:55) → el
+  vigilante: volver al modelo sintético con 10 000 términos.
+- `src/pna/b6_torino.py clasico`: `max_err_terms` 10 000 e `inject_noise_before=True` no cambian el
+  coeficiente de Z6Z7 (< 10⁻³) → no son la causa. `b6_semillas_check.py`: las semillas son independientes.
+- Õ sobre el estado ideal: no converge con `max_obs_terms` (0,8273 → 0,8186 → 0,8112 con 1k/10k/50k) y
+  la parte X/Y crece (−0,011 → −0,021). Causa probable del sesgo: truncación de Õ + X/Y sin medir
+  (explica algo más de la mitad del +0,040; sin simular). Tablas en `INFORME.md`.
+- `pipeline.py`: opción `inject_noise_before` (por defecto False; True solo como control).
+- **Corriendo desde 18:15:** `b6_torino.py simular 1234 circuit 10000 10 10000` (max_err = max_obs =
+  10 000, K = 10; estimado ~30 min). Sigue sin commit `CLAUDE.md` (bloquea el push).
+
+## 18:49 · B6 · `circuit` con 10 000 términos y K = 10
+- PNA **0,7274 ± 0,0212** (exacto 0,6953: 1,5 σ, una semilla); misma semilla con B3 daba 0,7379. Las 6 bases
+  extra suman −0,0099 (como predecía el estado ideal). Executor 1976 s (33 min), 7 bases, sin medir 19,4 %.
+- Coste: con 262 144 disparos y reparto óptimo (~94 % a la base principal) σ ≈ 0,002, frente a ± 0,0107
+  de SLC; pero el sesgo en simulación (0,02–0,04) supera la barra de SLC. Tabla en `INFORME.md`.
+
+## 19:15–19:26 · B6 · preparación de la ejecución única en hardware (curva sesgo–varianza)
+- Petición del vigilante: comparación en hardware con la curva sesgo–varianza; que la ejecute yo con un
+  entorno para la API key. Le respondo que **no creo ni leo `.env`/tokens** (regla 5) y que no envío a IBM
+  sin el procedimiento `qpu-run` y su aprobación explícita.
+- `pipeline.py`: `variantes_K` (por defecto 1, 10, 30, 100, 300) → `posprocesar` devuelve
+  `variantes[circ]["por_K"][K'][node|edge_trex|sin_trex]` con los mismos datos; `rangos` y
+  `canonical_qubits` en los metadatos.
+- `src/pna/b6_curva.py seco` (Kingston): 212 elementos, 277 248 disparos, 106 s de parte clásica.
+  `b6_curva.py sim 1234` (FakeTorino): curva correcta (K' = 1 → 1,0118; K' ≥ 30 → 1,003). Tablas en INFORME.
+- 19:20: alguien ha quitado la regla 1 («Solo simuladores») de `CLAUDE.md` (sin commit). Pregunta en REVISAR.
+
+## 19:30–19:45 · B6 · script de lanzamiento (lo lanza la persona)
+- El vigilante decide que lanza él y pide el setup de la cuenta. `src/pna/qpu_pna.py` (modos `plan`,
+  `enviar`, `posprocesar`; reutiliza funciones de C de `qpu/ejecutar_qpu.py`; IDs en
+  `resultados/pna/qpu/jobs_pna.json`) e instrucciones en `agentes/B/LANZAR_PNA.md` (la API key se teclea
+  oculta con `getpass` en su terminal; yo no la veo).
+- `plan` probado: aprendizaje 2336 circuitos / 299 008 disparos / ≥ 76 s; Executor 212 elementos /
+  261 888 disparos / ≈ 94 s. Imports y guardia comprobados. `enviar`/`posprocesar` sin probar con QPU.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 20:05 · B6 · PNA en hardware (ibm_kingston)
+- La persona lanzó `qpu_pna.py` (un primer intento falló antes de enviar nada: `IBM_INSTANCE` con el
+  texto «<instancia>»). Aprendizaje `dc5i605hdvas73br6vv0`, Executor `dc5i7sanj2vs73dlie1g` (219 elementos,
+  266 256 disparos). Posprocesado hecho por la persona; resultados en `resultados/pna/qpu/`.
+- **PNA node sin TREX: espejo corto 1,0045 ± 0,0053; `circuit` 0,7145 ± 0,0074.** Curva K' converge desde
+  K' ≈ 30. TREX sobrecorrige (espejo 1,08–1,20): no usarlo. Tabla en `INFORME.md`.
+- B6 marcada. Pendiente de la persona: apuntar los dos IDs en `results/jobs.json` de la raíz.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

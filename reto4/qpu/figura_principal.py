@@ -64,7 +64,15 @@ def main():
     plt.rcParams.update({"font.size": 12})
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 7), gridspec_kw={"width_ratios": [3, 2]})
 
-    etiquetas = ["sim. ruido\n(FakeTorino)"] + [f"{e['nombre']}\n({e['backend'].replace('ibm_', '')})" for e in ejec] + ["COMBINADO"]
+    # PNA en hardware (agente B, otro método): variante elegida por B (node sin TREX); no entra en el combinado
+    pna = []
+    for ruta in sorted((RES / "pna" / "qpu").glob("posprocesado_*.json")):
+        d = leer(ruta)
+        r = d["resultado"]["sin_trex"]
+        pna.append({"id": d["jobs"]["executor"]["job_id"], "backend": d["jobs"]["executor"]["backend"],
+                    "C": r["circuit"], "M": r["espejo_corto"], "variante": r["circuit"]["variante"]})
+    etiquetas = ["sim. ruido\n(FakeTorino)"] + [f"{e['nombre']}\n({e['backend'].replace('ibm_', '')})" for e in ejec] + \
+        [f"PNA\n({p['backend'].replace('ibm_', '')})" for p in pna] + ["COMBINADO\n(SLC)"]
     xs = list(range(len(etiquetas)))
 
     # --- panel izquierdo: <Z6Z7> del circuito ---
@@ -91,6 +99,9 @@ def main():
             ax.errorbar(i + 0.2, m["valor"], m["error"], fmt="o", mfc="white", color="tab:blue", capsize=4,
                         label="SLC edge+TREX (excluida por el espejo)" if primero["excl"] else None)
             primero["excl"] = False
+    for k, p in enumerate(pna):
+        ax.errorbar(len(ejec) + 1 + k, p["C"]["valor"], p["C"]["error"], fmt="P", ms=8, color="tab:brown",
+                    capsize=4, label="PNA node sin TREX (otro método, fuera del combinado)" if k == 0 else None)
     ax.errorbar(xs[-1], comb["valor"], comb["error"], fmt="D", ms=8, color="tab:green", capsize=5,
                 label=f"combinado = {comb['valor']:.4f} ± {comb['error']:.4f}")
     ax.set_xticks(xs, etiquetas, fontsize=9, rotation=30, ha="right")
@@ -99,7 +110,9 @@ def main():
     ax.grid(axis="y", alpha=0.3)
 
     # --- panel derecho: espejo corto (ideal 1), criterio de validez ---
-    et2 = ["sim. ruido"] + [e["nombre"] for e in ejec]
+    et2 = ["sim. ruido"] + [e["nombre"] for e in ejec] + ["PNA"] * len(pna)
+    for k, p in enumerate(pna):
+        ax2.errorbar(len(ejec) + 1 + k, p["M"]["valor"], p["M"]["error"], fmt="P", ms=8, color="tab:brown", capsize=4)
     ax2.axhline(1, color="k", lw=1.5, label="ideal = 1")
     ax2.errorbar(0, sim_espejo["media"], sim_espejo["barra_combinada"], fmt="o", color="tab:purple", capsize=4)
     for i, e in enumerate(ejec, start=1):
@@ -134,6 +147,10 @@ def main():
                      f"{v['sin_ps_trex']['valor']:.4f} ± {v['sin_ps_trex']['error']:.4f} | "
                      f"{v[VARIANTE]['valor']:.4f} ± {v[VARIANTE]['error']:.4f} | {abs(v[VARIANTE]['valor']-exacto):.4f} | "
                      f"{m['valor']:.4f} ({e['z']:.1f}σ) | {'sí' if e['valida'] else 'no'} |")
+    for p in pna:
+        filas.append(f"| PNA (`{p['id']}`, otro método, fuera del combinado) | {p['backend']} | — | — | "
+                     f"{p['C']['valor']:.4f} ± {p['C']['error']:.4f} ({p['variante']}) | {abs(p['C']['valor']-exacto):.4f} | "
+                     f"{p['M']['valor']:.4f} | — |")
     filas.append(f"| **COMBINADO** | — | — | — | **{comb['valor']:.4f} ± {comb['error']:.4f}** | "
                  f"**{abs(comb['valor']-exacto):.4f}** | χ²/gl = {comb['chi2_gl']:.2f} | {comb['n_validas']} válidas |")
     texto = ("# Resumen de resultados (generado por qpu/figura_principal.py)\n\n"

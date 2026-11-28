@@ -177,6 +177,94 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
+## 19:26 · B6 · ejecución en hardware: quién la lanza y cómo · PENDIENTE
+- La ejecución única está preparada y probada en local (INFORME, «Ejecución única propuesta»).
+- `CLAUDE.md` tiene, sin commit y no hecho por mí, la regla 1 («Solo simuladores») borrada. Siguen en pie
+  la regla 5 (no leer/crear `.env`, `~/.qiskit` ni tokens) y el `CLAUDE.md` del equipo (preguntar siempre
+  antes de enviar a hardware, con `qpu-run`). `guardia_qpu` sigue bloqueando.
+- Preguntas: (1) ¿El borrado de la regla 1 es vuestro y debo commitearlo? Mientras esté sin commit no
+  puedo hacer push. (2) ¿Quién lanza? (a) C con `qpu/ejecutar_qpu.py` (hay que adaptarlo a
+  `indices_mitigado` y a las opciones K/variantes_K), o (b) yo: la cuenta tiene que estar ya guardada por
+  vosotros con `QiskitRuntimeService.save_account` (yo no toco credenciales), activar `QPU_PERMITIDO`
+  lo decidís vosotros, y antes de enviar os enseño el resumen de `qpu-run` (backend, circuitos,
+  disparos, mitigación, segundos de QPU) y espero un «sí» explícito.
+- **Respuesta a (1) (19:28, el vigilante):** «Sí, es nuestro» → commiteo el borrado de la regla 1.
+  Sigue abierta la (2): quién lanza y cómo.
+- **Respuesta a (2) (19:32, el vigilante):** lo lanza él; yo preparo el setup de la cuenta y el script.
+  Decisiones tomadas en el script (las recomendadas, que el vigilante no cambió): layout del modelo de
+  Kingston, 16 disparos por aleatorización, 4096/39/32 aleatorizaciones. El registro en
+  `results/jobs.json` de la raíz lo hace la persona (fuera de mis carpetas).
+
+## 19:10 · B6 · cómo seguir · RESPONDIDA (19:15: preparar la ejecución única en hardware)
+- Hecho: pipeline con K, análisis del sesgo y `circuit` con 10 000 términos y K = 10 (0,7274 ± 0,0212).
+  Falta la validación del punto 3 con el modelo real (Kingston), que `simulador_con_modelo` no admite;
+  sin ella, B6 no lleva LISTO PARA SINCRONIZAR.
+- Opciones: (a) simulador propio en `src/pna/` (PauliLindbladError de 14 qubits por capa) y validar
+  Kingston con K = 10 y 30, luego Fez; (b) cerrar B6 sin esa validación, con la recomendación de no
+  lanzar PNA en hardware; (c) preparar y probar en local la «prueba atrevida» (K = 1000, todo Õ con
+  1000 términos, reparto de disparos por peso) para que C la lance.
+- Recomendación: (b) (o (a) si se quiere la validación formal).
+
+## 18:11 · B6 · ¿simular `circuit` con max_obs = 10 000 y K = 30? · RESPONDIDA (18:14, el vigilante: K = 10, «venga lánzalo»)
+- Tras el análisis en FakeTorino (INFORME, «B6 · ¿De dónde sale el sesgo?»): la causa probable es la
+  truncación de Õ (`max_obs_terms`) + X/Y sin medir. Confirmarlo: simular `circuit` (semilla 1234) con
+  `max_err_terms` = `max_obs_terms` = 10 000 y K = 30 (~16 bases, ~13 000 disparos, ~1 h de MPS).
+- Opciones: (a) sí, lanzarlo; (b) no, basta con el análisis clásico.
+- Sigue abierto también quién commitea `CLAUDE.md` (bloquea el push). → RESPONDIDA (18:52, el
+  vigilante: «Sí, commitéalo»): commit `7611493`.
+
+## 17:55 · B6 · `simulador_con_modelo` no admite los modelos reales · RESPONDIDA (18:00, el vigilante)
+- **Respuesta:** «Vamos a volver de momento al ruido simulado del principio subiendo el número de
+  términos a 10000 como habíamos dicho». Lo interpreto como la prueba propuesta a las 16:45:
+  `max_err_terms` = 10 000 (`max_obs_terms` sigue en 1000) con el modelo de A3 en FakeTorino.
+- `b6_prueba.py kingston 1234 espejo_corto 10/30` falla en `slc/nucleo.py`:
+  `RuntimeError: El par (90, 91) tiene modelos distintos en dos capas`.
+- Causa (comprobada con los JSON): los modelos reales tienen términos de peso 1 en los 14 qubits y de
+  peso 2 en las 13 aristas de la cadena **en las dos capas**, con tasas distintas por capa (crosstalk en
+  aristas sin CZ). Kingston: Σ|λ| 0,019 y 0,023 por capa, 12 pares en las dos capas; Fez: 0,058 y 0,062
+  (≈ 3× Kingston). El de FakeTorino (A3) solo tenía ruido en los pares de CZ de su capa, por eso
+  `simulador_con_modelo` (ruido pegado a cada CZ, igual en las dos capas) funcionaba.
+- B6 dice «simula con simulador_con_modelo», que no se puede tal cual, y no puedo tocar `src/slc/`.
+- Opciones: (a) simulador propio en `src/pna/`: tras cada capa de CZ de la plantilla, un
+  `PauliLindbladError` de 14 qubits con el modelo COMPLETO de esa capa (las capas se identifican por el
+  orden de las cajas con InjectNoise); es el modelo real tal cual; (b) que A adapte
+  `simulador_con_modelo`; (c) aproximación: quedarse solo con los términos de los pares de CZ de cada capa
+  e inyectar y mitigar con ese modelo recortado (prueba el código, no el modelo real).
+- Recomendación: (a).
+
+## 17:42 · B6 · la regla del 5 % choca con K = 10 y K = 30 · RESPONDIDA (17:45, el vigilante: «(b)+(d) Umbral como aviso»)
+- Parte clásica con el modelo de Kingston (`src/pna/b6_clasico.py`, FakeKingston, layout del archivo,
+  max_err = max_obs = 1000; `resultados/pna/b6_clasico_kingston.json`). Fracción de ‖Õ‖₁ SIN medir:
+
+  | K | espejo corto: bases / sin medir (solo top K / + libres) | `circuit`: bases / sin medir |
+  |---|---|---|
+  | 10 | 7 / 11,5 % / 11,4 % | 8 / 9,3 % / 9,2 % |
+  | 30 | 17 / 9,2 % / 8,7 % | 16 / 7,7 % / 7,5 % |
+  | 100 | 40 / 6,6 % / 5,8 % | 40 / 5,5 % / 4,9 % |
+  | 150 | 48 / 5,5 % / 4,5 % | 56 / 4,7 % / 4,0 % |
+  | 200 | 59 / 4,7 % / 3,6 % | 74 / 4,0 % / 3,3 % |
+
+  («+ libres» = además, los términos de Õ diagonales en alguna de esas bases, sin coste extra.)
+- Con la regla nueva (error si > 5 % sin medir), K = 10 y K = 30 dan error en los dos circuitos: el
+  punto 2 y el punto 3 de B6 no se pueden cumplir a la vez.
+- Opciones: (a) mantener el 5 % y validar con el K mínimo que lo cumple (espejo corto ~150 con libres,
+  48 bases; `circuit` ~100 con libres, 40 bases); (b) umbral configurable: validar K = 10 y 30 con la
+  comprobación desactivada o solo como aviso, apuntando la fracción, y que el espejo corto decida;
+  (c) subir el umbral (p. ej. 12 %). Y: (d) ¿aprovecho los términos «libres»? (recomiendo sí).
+- Recomendación: (b) + (d). La cota de ‖·‖₁ es el peor caso; en el estado ideal la cola de términos
+  pequeños aportaba ~0 (B3, `b6_sesgo.json`).
+
+## 17:20 · B6 · falta el modelo de ibm_fez y el commit de CLAUDE.md · RESPONDIDA a medias
+- 17:35: el vigilante hizo merge de `main` (`b7302c8`): ya tengo los modelos de Kingston y Fez.
+  Sigue abierto: el commit de `CLAUDE.md` (bloquea el push).
+- B6 pide `resultados/comun/modelo_ruido_ibm_fez_20261128.json`. No existe en mi rama (que ya tiene
+  `9a6362c` por el merge `366e07c`) ni en `origin/main`; los `resultados/qpu/plan_*.json` no guardan
+  las tasas (solo resúmenes del aprendizaje `dc5fdluq4uuc73aa7ae0`). No puedo leerlo de IBM (regla 1).
+- `CLAUDE.md` (horas nuevas, 29/11 9:00 y 9:30) está modificado sin commit: fuera de mis rutas, y con
+  él `git status` no queda limpio para el push.
+- Necesito: (1) que alguien suba ese JSON (con su layout) y me diga cuándo está en `main`/mi rama;
+  (2) si commiteo yo `CLAUDE.md` o lo hace una persona.
+
 ## 16:11 · Push del pipeline a `main` · RESPONDIDA (16:12, el vigilante: «Lo fusiona el integrador»)
 - El vigilante pide: «pushea todo el pipeline a main».
 - Conflicto: CLAUDE.md regla 7 y el prompt del bucle prohíben cualquier push que no sea
