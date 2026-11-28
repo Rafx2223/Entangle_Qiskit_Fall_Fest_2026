@@ -241,7 +241,7 @@ la persona; `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`):**
   (1,0045, 0,8 σ) → `circuit` 0,7145 ± 0,0074; a continuación, **TREX sin post-selección** (0,9834, 1,7 % por
   debajo) → `circuit` 0,7021 ± 0,0044.
 
-### B6 · PNA v2 en HARDWARE (ibm_kingston, configuración del tutorial adaptada; 28/11 20:51–21:40)
+### B6 · PNA v2 en HARDWARE (ibm_kingston, configuración del tutorial adaptada; 28/11 20:51–21:28)
 
 Lanzada por la persona (`qpu_pna.py`, `PNA_VERSION=v2`). Aprendizaje **`dc5j1f5hdvas73br8b60`** (64 × 128),
 Executor **`dc5jbrmq4uuc73aad3k0`** (34 elementos, 331 776 disparos, 64 por aleatorización), cadena nueva de
