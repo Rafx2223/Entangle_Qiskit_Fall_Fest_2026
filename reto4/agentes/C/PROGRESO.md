@@ -191,3 +191,24 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   (`prueba_local_20261128_131930/ABORTADA.txt`). **Relanzada con el contrato nuevo:** tarea brnzza5ia,
   desde 13:48 (9 elementos × 4 × 64 = 2304 disparos; previsiblemente hasta ~15:30).
 - Fin del bucle de revisión (13:50): dudas en REVISAR.md (PENDIENTE, 13:50).
+
+## 2026-11-28 13:50–14:18 · Seguir el bucle (decisión del vigilante) y aplicar INTERFAZ v2
+- ~13:50 el vigilante: «continue what you were doing». Sigo; Q1, Q3 y Q4 abiertas con valores
+  provisionales (REVISAR.md).
+- 14:10 `git fetch` (solo lectura): `origin/main` trae `INTERFAZ.md` v2 (f5273c9), que responde a Q2.
+  Aplicado:
+  - PNA sustituto con **dos elementos** por circuito (mitigado y sin mitigar).
+  - `"error"` = desv. típica entre aleatorizaciones / √(usadas), con `"error_executor"` aparte.
+    Comprobado a mano: con 2 aleatorizaciones reales, _valor da 0,6562 ± 0,0937, igual que el cálculo
+    directo.
+  - `posprocesar.py` muestra primero el **espejo corto**, marcado como «elección de estrategia».
+  - Nueva duda Q5: INTERFAZ v2 dice que `layout=` sale «de `elegir_layout`», y P2 a dice
+    `elegir_cadena`. Mantengo P2 a.
+- `DRY_RUN` (`plan_20261128_141258.json`): 12 elementos, 1536 circuitos, 98 304 disparos, ≥ 25 s; total
+  ≥ 101 s.
+- Depuración sin ruido con v2 (`depuracion_20261128_141319`, `posprocesado_20261128_141716.json`):
+  funciona de principio a fin; espejos sin mitigar = 1,0000. La barra entre aleatorizaciones sale `nan`
+  con 1 aleatorización (esperado).
+- La prueba C5 en curso (brnzza5ia, desde 13:48) es anterior a v2: tiene el PNA de un solo
+  elemento. El nuevo posprocesado la lee igual (recorre los elementos de los metadatos). Cuando
+  termine la posproceso y lo dejo dicho.

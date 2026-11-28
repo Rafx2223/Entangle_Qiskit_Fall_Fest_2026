@@ -7,9 +7,10 @@ Uso (desde la raíz de reto4):
 Con la QPU real necesita `$env:QPU_PERMITIDO="si"` e `$env:IBM_INSTANCE` (solo para descargar los
 resultados de los trabajos ya hechos; no envía nada nuevo).
 
-Muestra primero los espejos (ideal 1; el completo y el corto, si se lanzaron) de cada estrategia,
-con post-selección "node" y "edge", y después el valor de ⟨Z6Z7⟩ en `circuit` con su barra de error
-(1 σ de disparos). Guarda todo en
+Muestra primero los espejos (ideal 1): el corto, con el que se elige entre SLC y PNA (INTERFAZ
+v2), y después el completo, si se lanzaron, con post-selección "node" y "edge". Luego muestra el
+valor de ⟨Z6Z7⟩ en `circuit`. Barra de error: desviación típica entre aleatorizaciones /
+√(aleatorizaciones), con la del Executor entre paréntesis. Guarda todo en
 `resultados/qpu/posprocesado_<fecha>.json`. La elección de estrategia se hace con el espejo de la QPU.
 """
 
@@ -61,7 +62,11 @@ def cargar_resultados(jobs):
 
 
 def fmt(v):
-    return f"{v['valor']:+.4f} ± {v['error']:.4f}"
+    """valor ± error entre aleatorizaciones (INTERFAZ v2) [± error del Executor, si viene]."""
+    texto = f"{v['valor']:+.4f} ± {v['error']:.4f}"
+    if v.get("error_executor") is not None:
+        texto += f"  (Executor ± {v['error_executor']:.4f})"
+    return texto
 
 
 def main(ruta_jobs):
@@ -80,9 +85,11 @@ def main(ruta_jobs):
     print("=" * 78)
     print(f"Resultados · {origen} · Executor {jobs['executor']['job_id']}")
     print("=" * 78)
-    print("1) ESPEJOS (ideal = 1): elegir la estrategia con esto")
-    for espejo in ("espejo", "espejo_corto"):
-        print(f"  · {espejo}")
+    print("1) ESPEJOS (ideal = 1). La estrategia (SLC o PNA) se elige con el ESPEJO CORTO "
+          "(INTERFAZ v2)")
+    for espejo in ("espejo_corto", "espejo"):
+        marca = "  ← elección de estrategia" if espejo == "espejo_corto" else ""
+        print(f"  · {espejo}{marca}")
         for nombre in ESTRATEGIAS:
             r = salida[nombre]
             if r.get(espejo) is None:
@@ -94,7 +101,8 @@ def main(ruta_jobs):
                 if clave.startswith(f"{espejo}/"):
                     print(f"      {clave[len(espejo) + 1:]:32s} {fmt(v)}")
     print("-" * 78)
-    print("2) CIRCUIT ⟨Z6Z7⟩ (el valor que se envía; barra = 1 σ de disparos)")
+    print("2) CIRCUIT ⟨Z6Z7⟩ (el valor que se envía; barra = desv. típica entre aleatorizaciones / "
+          "√n)")
     for nombre in ESTRATEGIAS:
         r = salida[nombre]
         print(f"  {r.get('estrategia', nombre)}")

@@ -12,6 +12,9 @@ al dict de la decisión P1 a de las 12:45):
     posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict
         {"circuit": {"valor", "error"}, "espejo": {...} | None, "espejo_corto": {...} | None,
          "variantes": {...}}
+INTERFAZ.md v2 (main, f5273c9) lo confirma y añade: dos elementos (mitigado y sin mitigar) por
+circuito incluido, también en PNA; "error" = desv. típica entre aleatorizaciones / √(usadas), con la
+del Executor aparte en "error_executor"; la elección SLC/PNA se hace con el espejo corto.
 
 Qué hacen estos sustitutos (no son las estrategias de verdad):
 - SLC sustituto  = PEC completo: todas las `noise_scales` a −1, γ de `gamma_from_noisy_boxes`.
@@ -300,16 +303,32 @@ def _preparar(nombre, escalas, program, boxed_circuit, observable_isa_, modelo, 
     return meta
 
 
-def _valor(datum, rev_v, mascara, trex, gamma):
-    val = executor_expectation_values(
-        datum["meas"], rev_v, None, avg_axis=0,
-        measurement_flips=datum["measurement_flips.meas"],
-        pauli_signs=datum.get("pauli_signs", None),
-        postselect_mask=mascara,
+def _llamar(datum, rev_v, mascara, trex, gamma, rebanada=slice(None)):
+    signos = datum.get("pauli_signs", None)
+    return executor_expectation_values(
+        datum["meas"][rebanada], rev_v, None, avg_axis=0,
+        measurement_flips=datum["measurement_flips.meas"][rebanada],
+        pauli_signs=None if signos is None else signos[rebanada],
+        postselect_mask=None if mascara is None else mascara[rebanada],
         rescale_factors=trex,
         gamma_factor=gamma,
-    )
-    return {"valor": float(np.real(val[0][0])), "error": float(np.sqrt(np.real(val[0][1])))}
+    )[0]
+
+
+def _valor(datum, rev_v, mascara, trex, gamma):
+    """INTERFAZ v2: "valor" con todas las aleatorizaciones; "error" = desviación típica entre
+    aleatorizaciones / √(aleatorizaciones usadas); "error_executor" = la de executor_expectation_values."""
+    media, varianza = _llamar(datum, rev_v, mascara, trex, gamma)
+    n = datum["meas"].shape[0]
+    por_aleat = []
+    for r in range(n):
+        v = float(np.real(_llamar(datum, rev_v, mascara, trex, gamma, slice(r, r + 1))[0]))
+        if np.isfinite(v):
+            por_aleat.append(v)
+    usadas = len(por_aleat)
+    error = float(np.std(por_aleat, ddof=1) / np.sqrt(usadas)) if usadas >= 2 else float("nan")
+    return {"valor": float(np.real(media)), "error": error,
+            "error_executor": float(np.sqrt(np.real(varianza))), "aleatorizaciones_usadas": usadas}
 
 
 def _posprocesar(resultado_programa, metadatos, resultado_aprendizaje, etiqueta_principal):
@@ -371,15 +390,17 @@ class SLCSustituto:
 
 
 class PNASustituto:
-    """Sin PNA real: noise_scales a 0 y observable original (solo prueba el cableado)."""
+    """Sin PNA real: noise_scales a 0 y observable original (solo prueba el cableado). Dos elementos
+    por circuito, «mitigado» y «sin_mitigar», como pide INTERFAZ v2 (aquí son iguales)."""
 
     NOMBRE = "PNA (SUSTITUTO: sin mitigar de compuerta)"
     PRINCIPAL = "mitigado/node/trex"
 
     @staticmethod
     def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **opciones):
-        return _preparar(PNASustituto.NOMBRE, {"mitigado": 0.0}, program, boxed_circuit,
-                         observable_isa, modelo, backend, con_gamma=False, **opciones)
+        return _preparar(PNASustituto.NOMBRE, {"mitigado": 0.0, "sin_mitigar": 0.0}, program,
+                         boxed_circuit, observable_isa, modelo, backend, con_gamma=False,
+                         **opciones)
 
     @staticmethod
     def posprocesar(resultado_programa, metadatos, resultado_aprendizaje):

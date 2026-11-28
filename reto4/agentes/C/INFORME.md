@@ -20,11 +20,12 @@ En la QPU real se recalcula con las calibraciones del día.
 | Trabajo | Circuitos | Disparos | Tiempo de QPU estimado |
 |---|---|---|---|
 | NoiseLearnerV3 (32 aleat. × 128 disparos, profundidades [1, 2, 4, 8], post_circuit edge/rx; 2 capas + TREX) | 2336 | 299 008 | ≥ 76 s |
-| Executor (9 elementos × 128 aleat. × 64 disparos: SLC y PNA sustitutos sobre circuit, espejo y espejo corto) | 1152 | 73 728 | ≥ 19 s |
-| **Total** | 3488 | 372 736 | **≥ 95 s (1,6 min)** |
+| Executor (12 elementos × 128 aleat. × 64 disparos: SLC y PNA sustitutos, mitigado y sin mitigar, sobre circuit, espejo y espejo corto; INTERFAZ v2) | 1536 | 98 304 | ≥ 25 s |
+| **Total** | 3872 | 397 312 | **≥ 101 s (1,7 min)** |
 
-Sin espejos (`INCLUIR_ESPEJO = INCLUIR_ESPEJO_CORTO = False`) el Executor baja a 3 elementos y el
-total a ≥ 83 s. Cada espejo añade 3 elementos (≈ 6,3 s).
+Sin espejos (`INCLUIR_ESPEJO = INCLUIR_ESPEJO_CORTO = False`) el Executor baja a 4 elementos y el
+total a ≥ 84 s. Cada espejo añade 4 elementos (≈ 8,4 s). La elección SLC/PNA se hace con el espejo
+corto (INTERFAZ v2).
 
 Fórmula: `t ≈ Σ disparos · (rep_delay + T_circuito)`, con rep_delay = 250 µs y T_circuito sacado de
 las duraciones medianas de CZ, SX y medida del backend (detalle en `qpu/ejecutar_qpu.py`). Es una

@@ -111,6 +111,16 @@ decidido y he dejado provisional lo que preguntan Q1 y Q2.
   finish». Decisión: seguir con el bucle (C5 en curso → C4/C5). **Q1–Q4 siguen abiertas**, con los
   valores provisionales del código. Para Q4 sigo la regla literal (a): no subo hasta que mis carpetas
   estén limpias.
+- 14:12 **Q2 respondida por `INTERFAZ.md` v2** (en `origin/main`, commit f5273c9, «aprobada por el
+  integrador el 28/11 a las 13:40»): dos elementos (mitigado y sin mitigar) por circuito incluido;
+  mismo `layout` y mismo `observable_isa`; `None` → no se añade y la clave vale `None`; el espejo corto
+  lo construye el agente; **la elección SLC/PNA se hace con el espejo corto**; `"error"` = desv. típica
+  entre aleatorizaciones / √(usadas) (la del Executor aparte, `"error_executor"`). Lo aplico. Q1, Q3 y
+  Q4 siguen abiertas.
+- **Q5 (nueva, 14:12) · ¿De dónde sale `layout=` en la QPU?** La tabla de INTERFAZ v2 dice «Lista de
+  qubits físicos de la cadena (de `elegir_layout`)», pero tu decisión P2 a (12:46) fue usar
+  `qpu/elegir_qubits.elegir_cadena` (coste 8·Σ−ln(1−e_CZ)+Σ−ln(1−e_lect)). Mantengo P2 a mientras no
+  digas otra cosa. ¿Sigue valiendo P2 a, o paso a `comun.elegir_layout` (transpilador, nivel 3)?
 
 **Pregunta:** C5 dice «ejecutar el Executor en local sobre el backend falso», pero así **no se puede**:
 - `Executor(mode=FakeTorino())` y `Executor(mode=AerSimulator.from_backend(FakeTorino()))` fallan con
