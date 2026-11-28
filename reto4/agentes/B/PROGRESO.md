@@ -11,7 +11,7 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - `src/comun/` aún no existe en la rama → sigo con B2.
 - Siguiente: B2 (PNA en pequeño, 6 qubits, 2 pasos, modelo sintético).
 
-## ~11:15 · B2 · PNA en pequeño (hecho)
+## 11:03 · B2 · PNA en pequeño (hecho)
 - Firma real (qiskit-addon-pna 0.2.0): `generate_noise_mitigating_observable(noisy_circuit,
   observable, refs_to_noise_model_map=None, *, max_err_terms, max_obs_terms, search_step=4,
   num_processes=1, print_progress=False, atol=1e-8, batch_size=1, inject_noise_before=True,
