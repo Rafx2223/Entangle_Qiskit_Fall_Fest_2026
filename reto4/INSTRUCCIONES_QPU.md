@@ -52,7 +52,11 @@ Con `DRY_RUN = True` (valor por defecto) usa FakeTorino, imprime el plan y la **
 QPU**, y la guarda en `resultados/qpu/plan_<fecha>.json`. Comprueba:
 
 1. `Módulos:` sin `SUSTITUTO` (paso 0).
-2. La tabla «disparos × aleatorizaciones». La elige **el integrador** y se fija en `qpu/ejecutar_qpu.py`:
+2. La tabla «disparos × aleatorizaciones». Las filas que caben en **450 s en total** (aprendizaje de
+   ruido incluido, con la columna mayor) llevan «✓ cabe», y una lleva «← RECOMENDADA». Con FakeTorino
+   es **16 disparos × 4096 aleatorizaciones** (292 s con el atajo de IBM, 158 s de margen): la que más
+   ejecuciones da dentro del presupuesto y, a igualdad, la de más aleatorizaciones. La decide **el
+   integrador**, y se fija en `qpu/ejecutar_qpu.py`:
    - `SHOTS_POR_ALEATORIZACION`: disparos por aleatorización, compartidos por SLC y PNA.
    - `NUM_RANDOMIZATIONS_SLC` y `NUM_RANDOMIZATIONS_PNA`.
    - `INCLUIR_ESPEJO_COMPLETO`: `False` por defecto. Ponlo a `True` solo si sobra presupuesto; añade 4
@@ -104,10 +108,21 @@ entre aleatorizaciones / √n; entre paréntesis, la del Executor). Lo guarda en
 
 ## 6. Elegir la estrategia y enviar
 
-- **Se elige con el espejo corto de la QPU** (INTERFAZ v2): la estrategia cuyo espejo corto quede más
-  cerca de 1 en relación con su barra de error. *Criterio exacto: pendiente de que lo fije el
-  integrador.*
-- El valor que se envía es el **principal de `circuit` de esa estrategia**, no el del espejo.
+`posprocesar.py` aplica el **criterio del integrador** y lo imprime en el bloque «3) ELECCIÓN DE
+ESTRATEGIA». Para cada método (SLC, PNA) y variante de post-selección (node, edge), con el **espejo
+corto** M ± σ (σ: desviación típica entre aleatorizaciones / √n):
+
+- **válido** si |M − 1| ≤ 2σ;
+- **puntuación** = √((M − 1)² + σ²);
+- se elige el **válido con menor puntuación**, y **su valor de `circuit`** (mismo método, misma
+  variante, con TREX) es el que se envía. El script lo imprime en la línea «ELEGIDO: …».
+- Si **ninguno es válido**, imprime el de menor puntuación con un **AVISO** bien visible: entonces
+  **decide el integrador** (por ejemplo, plan B con la línea base del Estimator). No envíes nada sin su
+  decisión.
+
+La tabla completa (método, variante, M, σ, z = |M−1|/σ, puntuación, si es válido, fracción de disparos
+aceptados por la post-selección y circuit ± error) se imprime siempre y se guarda en el JSON del
+posprocesado (clave `eleccion`).
 - En `.venv/bin/python`, con `QPU_PERMITIDO="si"` todavía en el entorno:
 
 ```python

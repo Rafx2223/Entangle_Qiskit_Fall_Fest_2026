@@ -70,6 +70,103 @@ def variantes_de(r, circ):
     return sorted((k[len(circ) + 1:], v) for k, v in var.items() if k.startswith(f"{circ}/"))
 
 
+def valor_variante(r, circ, ps):
+    """Valor del elemento MITIGADO de `circ` con post-selección `ps` ("node" o "edge"), con TREX si lo
+    hay. Formatos: anidado de A y B (variantes[circ]["node_trex"]) o plano de los sustitutos."""
+    var = r.get("variantes", {}) or {}
+    if isinstance(var.get(circ), dict):
+        return var[circ].get(f"{ps}_trex") or var[circ].get(f"{ps}_sin_trex")
+    return var.get(f"{circ}/mitigado/{ps}/trex") or var.get(f"{circ}/mitigado/{ps}/sin_trex")
+
+
+def fraccion_aceptada(resultado_programa, meta, circ, ps):
+    """Fracción de disparos que acepta la post-selección `ps` en el elemento mitigado de `circ`."""
+    import numpy as np
+    from qiskit_addon_utils.noise_management.post_selection import PostSelector
+
+    try:
+        if "items" in meta:  # sustitutos de C (también tienen "circuitos", pero como lista)
+            import _sustitutos as sus
+
+            selector = PostSelector.from_circuit(circuit=sus.texto_a_circuito(meta["plantillas"][circ]),
+                                                 coupling_map=meta["aristas"])
+            indice = meta["items"][circ]["mitigado"]
+        else:  # formato de A y B: meta["circuitos"][c]["post_selector"]
+            from slc.pipeline import _resumen_ps_de_json  # se usa tal cual, sin editarlo
+
+            m = meta["circuitos"][circ]
+            selector, indice = _resumen_ps_de_json(m["post_selector"]), m["indice_mitigado"]
+        return float(np.mean(selector.compute_mask(resultado_programa[indice], strategy=ps)))
+    except Exception:  # noqa: BLE001 (dato informativo: si no se puede, «n/d»)
+        return None
+
+
+def elegir_estrategia(salida, resultado_programa, metadatos):
+    """Criterio del integrador (REVISAR.md, ~15:52), con el espejo corto M ± σ de cada método y
+    variante de post-selección: válido si |M − 1| ≤ 2σ; puntuación = sqrt((M − 1)² + σ²); se elige el
+    válido de menor puntuación y se envía SU valor de circuit; si ninguno es válido, el de menor
+    puntuación con un AVISO (decide el integrador; plan B: línea base del Estimator)."""
+    import math
+
+    filas = []
+    for metodo in ESTRATEGIAS:
+        r = salida[metodo]
+        for ps in ("node", "edge"):
+            m, c = valor_variante(r, "espejo_corto", ps), valor_variante(r, "circuit", ps)
+            if m is None or c is None:
+                filas.append({"metodo": metodo, "variante": ps, "falta": True})
+                continue
+            M, s = m["valor"], m["error"]
+            # Regla literal; solo un σ no finito (p. ej. 1 aleatorización) impide evaluarla.
+            ok_s = s is not None and math.isfinite(s) and s >= 0
+            if not ok_s:
+                z = float("nan")
+            elif s > 0:
+                z = abs(M - 1) / s
+            else:
+                z = 0.0 if M == 1 else float("inf")
+            punt = math.sqrt((M - 1) ** 2 + s ** 2) if ok_s else float("inf")
+            filas.append({"metodo": metodo, "variante": ps, "M": M, "sigma": s, "z": z,
+                          "puntuacion": punt, "valido": ok_s and abs(M - 1) <= 2 * s,
+                          "fraccion_aceptada": fraccion_aceptada(resultado_programa, metadatos[metodo],
+                                                                 "espejo_corto", ps),
+                          "circuit": c["valor"], "circuit_error": c["error"]})
+    candidatas = [f for f in filas if not f.get("falta")]
+    validas = [f for f in candidatas if f["valido"]]
+    elegida = min(validas or candidatas, key=lambda f: f["puntuacion"]) if candidatas else None
+    return {"filas": filas, "elegida": elegida, "hay_validas": bool(validas)}
+
+
+def imprimir_eleccion(eleccion):
+    print("3) ELECCIÓN DE ESTRATEGIA (criterio del integrador, con el espejo corto)")
+    print("   válido si |M−1| ≤ 2σ; puntuación = sqrt((M−1)² + σ²); se envía el circuit del válido con "
+          "menor puntuación")
+    print(f"   {'método':6s} {'var.':5s} {'M':>8s} {'σ':>7s} {'z':>6s} {'punt.':>7s} {'válido':>6s} "
+          f"{'acept.':>7s}   circuit ± error")
+    for f in eleccion["filas"]:
+        if f.get("falta"):
+            print(f"   {f['metodo']:6s} {f['variante']:5s}   (falta el espejo corto o la variante)")
+            continue
+        acept = f"{f['fraccion_aceptada']:.3f}" if f["fraccion_aceptada"] is not None else "n/d"
+        print(f"   {f['metodo']:6s} {f['variante']:5s} {f['M']:+8.4f} {f['sigma']:7.4f} {f['z']:6.2f} "
+              f"{f['puntuacion']:7.4f} {'sí' if f['valido'] else 'no':>6s} {acept:>7s}   "
+              f"{f['circuit']:+.4f} ± {f['circuit_error']:.4f}")
+    e = eleccion["elegida"]
+    if e is None:
+        print("   " + "!" * 74)
+        print("   AVISO: no hay ningún método con espejo corto: no se puede aplicar el criterio.")
+        print("   " + "!" * 74)
+        return
+    if not eleccion["hay_validas"]:
+        print("   " + "!" * 74)
+        print("   AVISO: NINGÚN método cumple |M−1| ≤ 2σ. Se muestra el de menor puntuación, pero")
+        print("   DEBE DECIDIR EL INTEGRADOR (por ejemplo, plan B con la línea base del Estimator).")
+        print("   " + "!" * 74)
+    print(f"   ELEGIDO: {e['metodo']} con post-selección {e['variante']} → valor a enviar (circuit): "
+          f"{e['circuit']:+.4f} ± {e['circuit_error']:.4f}"
+          + ("" if eleccion["hay_validas"] else "   (PROVISIONAL: decide el integrador)"))
+
+
 def fmt(v):
     """valor ± error entre aleatorizaciones (INTERFAZ v2) [± error del Executor, si viene]."""
     texto = f"{v['valor']:+.4f} ± {v['error']:.4f}"
@@ -117,13 +214,17 @@ def main(ruta_jobs):
         print(f"    principal: {fmt(r['circuit'])}")
         for clave, v in variantes_de(r, "circuit"):
             print(f"    {clave:32s} {fmt(v)}")
+    print("-" * 78)
+    eleccion = elegir_estrategia(salida, resultado_programa, metadatos)
+    imprimir_eleccion(eleccion)
     print("=" * 78)
     print("No se llama a check_result: lo hace la persona con el valor elegido.")
 
     DIR_RESULTADOS.mkdir(parents=True, exist_ok=True)
     marca = datetime.now().astimezone()
     ruta = DIR_RESULTADOS / f"posprocesado_{marca.strftime('%Y%m%d_%H%M%S')}.json"
-    ruta.write_text(json.dumps({"fecha": marca.isoformat(), "jobs": jobs, "resultados": salida},
+    ruta.write_text(json.dumps({"fecha": marca.isoformat(), "jobs": jobs, "resultados": salida,
+                                "eleccion": eleccion},
                                indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     print(f"Guardado en {ruta.relative_to(RAIZ)}")
     return salida

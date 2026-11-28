@@ -89,6 +89,19 @@ necesitan unos provisionales.
 `NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
 por elemento (64 disparos por aleatorización).
 
+## 2026-11-28 ~15:52 · Instrucciones del integrador (vía el vigilante) · **RESPONDIDA**
+Copiadas: (1) **Criterio SLC/PNA** (en posprocesar.py e INSTRUCCIONES_QPU.md): para cada método
+(SLC, PNA) y variante de post-selección (node, edge), con el espejo corto M ± σ: válido si
+|M − 1| ≤ 2σ; puntuación = sqrt((M − 1)² + σ²); se elige el válido con menor puntuación y su valor de
+circuit es el que se envía; si ninguno es válido, el de menor puntuación con un AVISO bien visible de
+que decide el integrador (plan B: línea base del Estimator). Imprimir siempre la tabla completa:
+método, variante, M, σ, z = |M−1|/σ, puntuación, fracción de disparos aceptados y circuit ± error.
+(2) **Tiempo de QPU:** presupuesto ~10 min por cuenta; marcar en la tabla del DRY_RUN las filas que
+caben en 450 s en total (con el aprendizaje) y recomendar una, explicando por qué. (3) **PNA:** B lo
+subirá (B3 y B4 hechas); cuando esté en main el vigilante hará pull y lo conecto (mismo contrato,
+num_randomizations=); preparar para que sea un cambio mínimo. (4) Si la simulación con sustitutos
+no ha terminado a las 16:30, pararla y apuntarlo. «Apunta esto como RESPONDIDA y sigue.»
+
 ## 2026-11-28 15:20 · C5 · pregunta del integrador (vía el vigilante) · **RESPONDIDA**
 **Respuesta del integrador (vía el vigilante, ~15:30), copiada:** Opción (b), aprobada.
 1) No pares la simulación con sustitutos: que siga en segundo plano. Si a las 16:30 no ha terminado,

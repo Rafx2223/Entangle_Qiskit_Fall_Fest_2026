@@ -60,6 +60,7 @@ NUM_RANDOMIZATIONS_PNA = 128    # aleatorizaciones de cada elemento de PNA
 OPCION_ALEATORIZACIONES = "num_randomizations"  # nombre de la opción en preparar_items
 TABLA_DISPAROS = [4, 16, 64]
 TABLA_ALEATORIZACIONES = [256, 1024, 4096]
+PRESUPUESTO_QPU_S = 450  # tope total (aprendizaje incluido) de la decisión del integrador (~15:52)
 
 # Espejos de control en el trabajo del Executor (contrato v2; decisión del vigilante, 14:20, Q1).
 # Cada uno añade elementos (y tiempo de QPU) a SLC y a PNA. `circuit` va siempre.
@@ -350,11 +351,34 @@ def imprimir_tabla(tabla):
           " | total con aprendizaje | atajo IBM"
     print(cab)
     print("  " + "-" * (len(cab) - 2))
+    # Caben en el presupuesto: con la columna MAYOR (atajo IBM), para ir del lado seguro.
+    caben = [f for f in tabla["filas"]
+             if max(f["segundos_atajo_ibm"], f["segundos_total"]) <= PRESUPUESTO_QPU_S]
+    # Recomendada: entre las que caben, la de más ejecuciones (más estadística); a igualdad, la de más
+    # aleatorizaciones (la barra de error se estima entre aleatorizaciones, y A recomienda muchas
+    # aleatorizaciones con pocos disparos cada una: agentes/A/PROGRESO.md).
+    reco = max(caben, key=lambda f: (f["disparos"] * f["aleatorizaciones"], f["aleatorizaciones"]),
+               default=None)
     for f in tabla["filas"]:
         cols = " | ".join(f"{f['segundos_por_estrategia'][e]:7.0f} s" for e in est)
+        marca = " ← RECOMENDADA" if f is reco else (" ✓ cabe" if f in caben else "")
         print(f"  {f['disparos']:>15d} | {f['aleatorizaciones']:>15d} | {cols} | "
               f"{f['segundos_total']:6.0f} s ({f['segundos_total'] / 60:5.1f} min) | "
-              f"{f['segundos_atajo_ibm']:6.0f} s ({f['segundos_atajo_ibm'] / 60:5.1f} min)")
+              f"{f['segundos_atajo_ibm']:6.0f} s ({f['segundos_atajo_ibm'] / 60:5.1f} min){marca}")
+    print(f"  ✓ = cabe en {PRESUPUESTO_QPU_S} s en total (aprendizaje incluido), con la columna mayor.")
+    if reco is not None:
+        print(f"  RECOMENDADA: {reco['disparos']} disparos × {reco['aleatorizaciones']} aleatorizaciones "
+              f"({reco['segundos_atajo_ibm']:.0f} s con el atajo IBM; margen "
+              f"{PRESUPUESTO_QPU_S - reco['segundos_atajo_ibm']:.0f} s). Es la que más ejecuciones da dentro "
+              "del presupuesto,\n  y a igualdad de ejecuciones la de más aleatorizaciones: la barra de error "
+              "se estima entre aleatorizaciones\n  y el muestreo de PEC/SLC mejora con más aleatorizaciones "
+              "(A: «muchas aleatorizaciones con pocos disparos»).\n  El margen cubre posibles sub-trabajos "
+              "extra (+2 s cada uno) y la diferencia entre las duraciones de FakeTorino y del backend real.")
+    else:
+        print(f"  AVISO: ninguna combinación cabe en {PRESUPUESTO_QPU_S} s.")
+    tabla["presupuesto_s"] = PRESUPUESTO_QPU_S
+    tabla["caben"] = [(f["disparos"], f["aleatorizaciones"]) for f in caben]
+    tabla["recomendada"] = (reco["disparos"], reco["aleatorizaciones"]) if reco else None
     print("  Para mezclar: aprendizaje + SLC de una fila + PNA de otra.")
     print("  «total»: Σ disparos·(rep_delay + T_circuito), sin tiempos fijos. «atajo IBM»: la fórmula de\n"
           "  la guía oficial «Workload usage», 2 s por (sub)trabajo + 0,00035 s por ejecución, para\n"
@@ -435,7 +459,7 @@ def modo_dry_run():
     pe = plan_executor(program, metadatos, problema_, backend)
     imprimir_plan(backend, layout, usados, pa, pe, instancia)
     pe["tabla"] = tabla_tiempos(pa, pe)
-    imprimir_tabla(pe["tabla"])
+    imprimir_tabla(pe["tabla"])  # añade a la tabla las filas que caben y la recomendada
     print(f"Plan guardado en {guardar_plan(backend, layout, usados, pa, pe, metadatos).relative_to(RAIZ)}")
 
 

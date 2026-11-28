@@ -268,3 +268,29 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   Open**. La tabla del `DRY_RUN` lleva ahora también la columna «atajo IBM» (de 112 s a 843 s).
 - `INSTRUCCIONES_QPU.md`: **borrador para macOS** (pasos 0–7). Lo completo en C6.
 - En marcha: la simulación con sustitutos (brnzza5ia, desde 13:48). A las 16:30 la paro si sigue.
+
+## 2026-11-28 15:52–16:12 · Criterio SLC/PNA, presupuesto de 450 s y PNA de B
+- Instrucciones del integrador (REVISAR.md, RESPONDIDA).
+- **Criterio en `posprocesar.py`** (`elegir_estrategia` + `imprimir_eleccion`): con el espejo corto,
+  para SLC/PNA × node/edge: válido si |M−1| ≤ 2σ, puntuación √((M−1)² + σ²), se elige el válido de
+  menor puntuación y se envía su circuit; si ninguno es válido, AVISO grande («decide el integrador»).
+  Tabla completa con M, σ, z, puntuación, válido, fracción aceptada y circuit ± error, guardada en el
+  JSON (`eleccion`). Regla aplicada literalmente: σ = 0 con M = 1 cuenta como válido; solo un σ no
+  finito queda inválido. Corregido al probar: mis metadatos sustitutos también tienen la clave
+  "circuitos" (como lista), así que la fracción aceptada mira primero "items". Probado con
+  `prueba_slc_real_20261128_153350` (`posprocesado_20261128_160411.json`): funciona; los valores no
+  significan nada con 4 × 1.
+- **Tabla del DRY_RUN:** marca «✓ cabe» las filas con total ≤ 450 s (aprendizaje incluido, con la
+  columna mayor) y recomienda **16 disparos × 4096 aleatorizaciones** (292 s con el atajo IBM, 158 s de
+  margen): la que más ejecuciones da dentro del presupuesto y, a igualdad, la de más aleatorizaciones
+  (barra entre aleatorizaciones; A recomienda muchas aleatorizaciones con pocos disparos).
+  `plan_20261128_160807.json`.
+- **PNA de B** (leído en `origin/agente-b-pna`, solo lectura): mismo formato que A
+  (`meta["circuitos"][c]["indice_mitigado" | "indice_sin_mitigar" | "post_selector"]`, variantes
+  `node_trex`…), así que plan, posprocesado y criterio lo leen sin cambios; se conectará solo cuando
+  exista `src/pna/pipeline.py` en la rama (pull del vigilante). **Para el integrador:** B tiene además
+  `num_randomizations_sin_mitigar` (512 por defecto) para su elemento sin mitigar; mi script solo pasa
+  `num_randomizations`. Se puede fijar con `OPCIONES_PNA = {"num_randomizations_sin_mitigar": N}`. El
+  plan usa las formas reales del programa, pero la tabla escala todos los elementos con las mismas
+  aleatorizaciones.
+- `INSTRUCCIONES_QPU.md`: criterio de elección y presupuesto (450 s, recomendada) añadidos.
