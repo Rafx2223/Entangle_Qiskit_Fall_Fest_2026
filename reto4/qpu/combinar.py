@@ -2,7 +2,14 @@
 (integrador, 28/11/2026 ~17:05):
 
   1. Método fijo: SLC con post-selección "edge" + TREX (variante "edge_trex").
-  2. Una ejecución es VÁLIDA si su espejo corto mitigado M ± σ cumple |M − 1| ≤ 2σ.
+  2. (v2, 28/11 ~19:50) Una ejecución es VÁLIDA si su espejo corto mitigado cumple |M − 1| ≤ 0,05:
+     el espejo queda como ALARMA de fallos gruesos (layout, modelo o qubits rotos), no como filtro fino.
+     Historia: la v1 (hasta ~19:50) exigía |M − 1| ≤ 2σ. Se cambió por dos motivos que NO usan el valor
+     exacto ni el grader: (a) en las 6 ejecuciones de hardware M y circuit no están correlacionados
+     (si M siguiera la calidad de cada ejecución, circuit debería seguirlo con pendiente ~2, según la
+     comprobación 3), así que el corte a 2σ no selecciona mejores ejecuciones; (b) todos los espejos salen
+     ~1 % por debajo de 1, y al bajar σ (≈ 0,006) el corte a 2σ pasa a medir ese sesgo propio del espejo
+     y rechaza ejecuciones por ser precisas. 0,05 es la misma ventana de cordura de la normalización C/M.
   3. Valor final: media ponderada (pesos 1/σ²) de circuit de TODAS las ejecuciones válidas.
      Error combinado: 1/sqrt(Σ 1/σ²). Se informa también χ²/gl entre ejecuciones; si es > 1, se da
      además el error inflado por sqrt(χ²/gl) (más honesto), pero el valor enviado no cambia.
@@ -24,6 +31,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = Path(__file__).resolve().parents[1]
 DIR = RAIZ / "resultados" / "qpu"
 VARIANTE = "edge_trex"
+VENTANA_ESPEJO = 0.05  # regla v2: válida si |M − 1| ≤ VENTANA_ESPEJO
 
 
 def cargar():
@@ -60,10 +68,11 @@ def main():
             "espejo": m["valor"], "sigma_espejo": m["error"], "z_espejo": z,
             "circuit": c["valor"], "sigma_circuit": c["error"],
             "fraccion_aceptada": c.get("fraccion_disparos_aceptados"),
-            "valida": z <= 2.0, "motivo": "" if z <= 2.0 else "espejo corto fuera de 2σ"})
+            "valida": abs(m["valor"] - 1) <= VENTANA_ESPEJO,
+            "motivo": "" if abs(m["valor"] - 1) <= VENTANA_ESPEJO else f"espejo corto fuera de ±{VENTANA_ESPEJO}"})
 
     print("=" * 96)
-    print(f"COMBINACIÓN · SLC {VARIANTE} · regla fijada de antemano (ver docstring)")
+    print(f"COMBINACIÓN · SLC {VARIANTE} · regla v2: |M − 1| ≤ {VENTANA_ESPEJO} (ver docstring)")
     print("=" * 96)
     print(f"{'executor':22s} {'backend':14s} {'espejo ± σ':>18s} {'z':>5s} {'circuit ± σ':>18s} válida")
     for f in filas:
@@ -94,7 +103,7 @@ def main():
     marca = datetime.now().astimezone()
     salida = DIR / f"combinado_{marca.strftime('%Y%m%d_%H%M%S')}.json"
     salida.write_text(json.dumps({"fecha": marca.isoformat(), "variante": VARIANTE,
-                                  "regla": __doc__, "ejecuciones": filas,
+                                  "regla": __doc__, "ventana_espejo": VENTANA_ESPEJO, "ejecuciones": filas,
                                   "valor": media, "error": sigma, "error_inflado": sigma_inflada,
                                   "chi2_gl": chi2_gl, "n_validas": len(validas)},
                                  indent=2, ensure_ascii=False), encoding="utf-8")

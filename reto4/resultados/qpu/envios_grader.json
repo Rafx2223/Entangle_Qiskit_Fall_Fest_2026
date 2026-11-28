@@ -33,5 +33,12 @@
     "error_grader": 0.003513,
     "nota": 80.0,
     "que": "combinado (regla edge+TREX, 2σ): fez + rafa_2 + miguel_1 válidas; rafa_3 excluida. Se reenvía al final para que el último envío sea el valor del equipo"
+  },
+  {
+    "fecha": "2026-11-28T19:45:36+01:00",
+    "valor": 0.6923,
+    "error_grader": 0.003012,
+    "nota": 82.6,
+    "que": "solo miguel_3 (ibm_kingston), SLC edge+TREX; EXCLUIDA por la regla (espejo corto 4,1σ). Envío informativo a petición, no es el valor del equipo"
   }
 ]

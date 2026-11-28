@@ -47,21 +47,24 @@ def main():
     sim_espejo = leer(RES / "slc" / "15q_espejo_corto_combinado.json")
     ultimo_comb = sorted((RES / "qpu").glob("combinado_*.json"))[-1]
     comb = leer(ultimo_comb)
-    validas = {f["executor"]: f["valida"] for f in comb.get("filas", [])} if "filas" in comb else None
+    validas = {f["executor"]: f["valida"] for f in comb.get("ejecuciones", [])} or None
+    ventana = comb.get("ventana_espejo")
 
     ejec = ejecuciones_hardware()
     # validez: la de combinar.py (si el JSON no trae filas, se recalcula con la misma regla 2σ)
     for e in ejec:
         m = e["var"]["espejo_corto"][VARIANTE]
         e["z"] = abs(m["valor"] - 1) / m["error"]
-        e["valida"] = validas.get(e["id"], e["z"] <= 2) if validas else e["z"] <= 2
+        if not validas or e["id"] not in validas:
+            raise SystemExit(f"{e['id']} no está en {ultimo_comb.name}: ejecuta antes qpu/combinar.py")
+        e["valida"] = validas[e["id"]]
     ejec.sort(key=lambda e: e["var"]["circuit"][VARIANTE].get("valor"))  # orden estable cualquiera
     ejec.sort(key=lambda e: e["nombre"])
 
     plt.rcParams.update({"font.size": 12})
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(13, 6.6), gridspec_kw={"width_ratios": [3, 2]})
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 7), gridspec_kw={"width_ratios": [3, 2]})
 
-    etiquetas = ["sim. ruido\n(FakeTorino)"] + [f"{e['nombre']}\n{e['backend']}" for e in ejec] + ["COMBINADO\n(regla 2σ)"]
+    etiquetas = ["sim. ruido\n(FakeTorino)"] + [f"{e['nombre']}\n({e['backend'].replace('ibm_', '')})" for e in ejec] + ["COMBINADO"]
     xs = list(range(len(etiquetas)))
 
     # --- panel izquierdo: <Z6Z7> del circuito ---
@@ -86,11 +89,11 @@ def main():
             primero["slc"] = False
         else:
             ax.errorbar(i + 0.2, m["valor"], m["error"], fmt="o", mfc="white", color="tab:blue", capsize=4,
-                        label="SLC edge+TREX (excluida: espejo > 2σ)" if primero["excl"] else None)
+                        label="SLC edge+TREX (excluida por el espejo)" if primero["excl"] else None)
             primero["excl"] = False
     ax.errorbar(xs[-1], comb["valor"], comb["error"], fmt="D", ms=8, color="tab:green", capsize=5,
                 label=f"combinado = {comb['valor']:.4f} ± {comb['error']:.4f}")
-    ax.set_xticks(xs, etiquetas, fontsize=10)
+    ax.set_xticks(xs, etiquetas, fontsize=9, rotation=30, ha="right")
     ax.set_ylabel(r"$\langle Z_6 Z_7\rangle$ (adimensional)")
     ax.legend(fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False)
     ax.grid(axis="y", alpha=0.3)
@@ -107,7 +110,10 @@ def main():
     ax2.set_xlim(-0.5, len(et2) - 0.3)
     ax2.set_xticks(range(len(et2)), et2, fontsize=10, rotation=20)
     ax2.set_ylabel("espejo corto mitigado (adimensional)")
-    ax2.set_title("validez: |M − 1| ≤ 2σ (banda clara = 2σ)", fontsize=11)
+    if ventana:
+        ax2.axhspan(1 - ventana, 1 + ventana, color="tab:green", alpha=0.08, label=f"válida: |M − 1| ≤ {ventana}")
+        ax2.legend(fontsize=9, loc="lower left")
+    ax2.set_title("espejo corto (banda azul = 2σ de cada ejecución)", fontsize=11)
     ax2.grid(axis="y", alpha=0.3)
 
     fig.tight_layout()
