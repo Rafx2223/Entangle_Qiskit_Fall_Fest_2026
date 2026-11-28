@@ -182,7 +182,8 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   truncación de Õ (`max_obs_terms`) + X/Y sin medir. Confirmarlo: simular `circuit` (semilla 1234) con
   `max_err_terms` = `max_obs_terms` = 10 000 y K = 30 (~16 bases, ~13 000 disparos, ~1 h de MPS).
 - Opciones: (a) sí, lanzarlo; (b) no, basta con el análisis clásico.
-- Sigue abierto también quién commitea `CLAUDE.md` (bloquea el push).
+- Sigue abierto también quién commitea `CLAUDE.md` (bloquea el push). → RESPONDIDA (18:52, el
+  vigilante: «Sí, commitéalo»): commit `7611493`.
 
 ## 17:55 · B6 · `simulador_con_modelo` no admite los modelos reales · RESPONDIDA (18:00, el vigilante)
 - **Respuesta:** «Vamos a volver de momento al ruido simulado del principio subiendo el número de
