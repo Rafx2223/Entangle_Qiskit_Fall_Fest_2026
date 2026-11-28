@@ -80,7 +80,7 @@ PASOS_ESPEJO_CORTO = 4
 
 # HERMANOS (integrador, 28/11 ~20:30; regla en qpu/REGLA_HERMANOS.md): el mismo circuito con otro ángulo
 # de rx (mismas capas → mismo modelo de ruido), cuyo exacto sí se conoce. Solo si QPU_HERMANOS=si.
-# Cada hermano lleva la mitad de aleatorizaciones que `circuit` (solo el elemento mitigado).
+# Cada hermano lleva las MISMAS aleatorizaciones que `circuit` (solo el elemento mitigado).
 INCLUIR_HERMANOS = os.environ.get("QPU_HERMANOS", "").strip().lower() in ("si", "sí")
 HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16}  # ángulo de rx en unidades de π
 
@@ -236,7 +236,7 @@ def construir_programa(problema_, modelo, backend, pipelines):
         metadatos[clave] = pipelines["SLC"].preparar_items(
             program, enc[nombre], problema_["observable_isa"], modelo, backend,
             layout=problema_["layout"], observable=problema_["observable"], elementos=("circuit",),
-            **{**OPCIONES_SLC, OPCION_ALEATORIZACIONES: max(1, NUM_RANDOMIZATIONS_SLC // 2)})
+            **{**OPCIONES_SLC, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_SLC})
         metadatos[clave]["_items_programa"] = list(range(antes, len(program.items)))
         metadatos[clave]["hermano"] = {"nombre": nombre, "rx_en_pi": fraccion,
                                        "exacto": exacto_hermano(fraccion)}

@@ -57,6 +57,9 @@ corrección). Sin improvisar.
   respecto a π/4, así que la interpolación del sesgo es más fiable. Calculados con Statevector; ningún
   dato de hardware ni de simulación con ruido de los hermanos existía aún.
 - Cada hermano lleva la mitad de aleatorizaciones que `circuit` (solo el elemento mitigado).
+- 28/11 ~23:02: los hermanos pasan a llevar las MISMAS aleatorizaciones que `circuit` (~30 % más precisos,
+  ~+35 s de QPU por ejecución). Motivo: menos ejecuciones para la misma precisión. Sin datos de hermanos en
+  hardware todavía (solo la simulación de A9, que no se usa para elegir nada).
 - Implementación: qpu/ejecutar_qpu.py (QPU_HERMANOS=si), qpu/posprocesar.py y qpu/evaluar_hermanos.py.
 
 ## Lo que NO se hará
