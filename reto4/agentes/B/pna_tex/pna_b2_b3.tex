@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+% Compilado con tectonic (XeTeX): sin inputenc ni fontenc T1, para que «», · y similares salgan bien.
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\Lt}{\tilde{\Lambda}}
+
+\title{PNA: de 6 a 15 qubits\\[2pt]
+\large Reto 4 «Noise Busters» · agente B · tareas B2 y B3}
+\date{28/11/2026}
+\begin{document}
+\maketitle
+
+\part*{B2 · PNA en pequeño: 6 qubits, 2 pasos de Trotter}
+
+\section{Circuito y modelo de ruido}
+
+Circuito de Ising del reto reducido a $n=6$ qubits y 2 pasos de Trotter:
+$R_X(\pi/4)$ en todos los qubits y luego $S^\dagger\otimes S^\dagger$ + CZ sobre las aristas
+$(0,1),(2,3),(4,5)$ y después $(1,2),(3,4)$. Observable $O=Z_2Z_3$ (regla $\text{mid}=n/2$).
+Antes de cada CZ se inyecta un canal de Pauli--Lindblad propio de esa arista:
+\[
+\Lambda_e=\exp(\mathcal{L}_e),\qquad
+\mathcal{L}_e(\rho)=\sum_{k=1}^{15}\lambda_{e,k}\,\bigl(P_k\rho P_k-\rho\bigr),\qquad
+\lambda_{e,k}\sim\mathcal{U}[0,\,2\cdot10^{-3}),
+\]
+con los 15 Paulis no triviales de 2 qubits (receta del quickstart de PNA, semilla $1234+j$ para la
+arista $j$). En total: 4 capas de CZ, 10 CZ y 10 canales de ruido.
+
+\begin{figure}[h]
+\centering
+\begin{quantikz}[row sep=0.25cm, column sep=0.3cm]
+\lstick{$q_0$} & \gate{R_X(\frac{\pi}{4})}\gategroup[6,steps=7,style={dashed,rounded corners,inner xsep=3pt},background]{paso de Trotter (se repite $\times 2$)} & \gate{S^\dagger} & \gate[2,style={fill=red!20}]{\Lambda_{01}} & \ctrl{1} & \qw & \qw & \qw & \qw \\
+\lstick{$q_1$} & \gate{R_X(\frac{\pi}{4})} & \gate{S^\dagger} & \qw & \control{} & \gate{S^\dagger} & \gate[2,style={fill=red!20}]{\Lambda_{12}} & \ctrl{1} & \qw \\
+\lstick{$q_2$} & \gate{R_X(\frac{\pi}{4})} & \gate{S^\dagger} & \gate[2,style={fill=red!20}]{\Lambda_{23}} & \ctrl{1} & \gate{S^\dagger} & \qw & \control{} & \meter{} \\
+\lstick{$q_3$} & \gate{R_X(\frac{\pi}{4})} & \gate{S^\dagger} & \qw & \control{} & \gate{S^\dagger} & \gate[2,style={fill=red!20}]{\Lambda_{34}} & \ctrl{1} & \meter{} \\
+\lstick{$q_4$} & \gate{R_X(\frac{\pi}{4})} & \gate{S^\dagger} & \gate[2,style={fill=red!20}]{\Lambda_{45}} & \ctrl{1} & \gate{S^\dagger} & \qw & \control{} & \qw \\
+\lstick{$q_5$} & \gate{R_X(\frac{\pi}{4})} & \gate{S^\dagger} & \qw & \control{} & \qw & \qw & \qw & \qw
+\end{quantikz}
+\caption{Un paso de Trotter con el ruido (en rojo) justo antes de cada CZ. Tras los 2 pasos se mide
+$O=Z_2Z_3$.}
+\end{figure}
+
+\section{Cómo corrige PNA el error}
+
+Llamamos $\U_l$ a la capa $l$ ideal (la CZ y todo lo que hay hasta la siguiente capa de ruido) y
+$\Lambda_l$ al ruido que la precede. El circuito ruidoso es
+\[
+\mathcal{C}_{\text{ruid}}=\U_L\Lambda_L\cdots\U_1\Lambda_1 .
+\]
+\textbf{Paso 1: llevar el ruido al final.} Con $\U_{L:l}=\U_L\cdots\U_l$ se define el ruido
+\emph{propagado} $\Lt_l=\U_{L:l}\,\Lambda_l\,\U_{L:l}^{-1}$. Por inducción,
+\[
+\mathcal{C}_{\text{ruid}}=\underbrace{\Lt_L\cdots\Lt_1}_{\mathcal{N}}\circ\,\U ,\qquad
+\Lt_l=\exp\Bigl(\sum_k\lambda_{l,k}\bigl(\tilde P_k\,\cdot\,\tilde P_k^\dagger-\cdot\bigr)\Bigr),\quad
+\tilde P_k=U_{L:l}\,P_k\,U_{L:l}^\dagger .
+\]
+\textbf{Paso 2: absorber la inversa en el observable.} Como $\U=\mathcal{N}^{-1}\circ\mathcal{C}_{\text{ruid}}$,
+\[
+\langle O\rangle_{\text{ideal}}
+=\operatorname{Tr}\!\bigl[O\,\mathcal{N}^{-1}(\rho_{\text{ruid}})\bigr]
+=\operatorname{Tr}\!\bigl[O'\,\rho_{\text{ruid}}\bigr],\qquad
+O'=(\Lt_L^{-1})^\dagger\circ\cdots\circ(\Lt_1^{-1})^\dagger(O).
+\]
+$\mathcal{N}^{-1}$ no es físico, pero no hace falta ejecutarlo: se calcula en el ordenador y se mete
+en el observable. En el hardware se mide $O'$ sobre el circuito ruidoso \emph{sin cambiarlo}.
+
+\begin{figure}[h]
+\centering
+\textbf{(a)} Circuito ruidoso\\[2pt]
+\begin{quantikz}[column sep=0.25cm]
+\lstick{$\rho_0$} & \qwbundle{6} & \gate[style={fill=red!20}]{\Lambda_1} & \gate{\U_1} & \gate[style={fill=red!20}]{\Lambda_2} & \gate{\U_2} & \ \cdots\ \qw & \gate[style={fill=red!20}]{\Lambda_L} & \gate{\U_L} & \meter{O}
+\end{quantikz}\\[6pt]
+\textbf{(b)} El mismo canal, con el ruido propagado hasta el final\\[2pt]
+\begin{quantikz}[column sep=0.25cm]
+\lstick{$\rho_0$} & \qwbundle{6} & \gate{\U_1} & \gate{\U_2} & \ \cdots\ \qw & \gate{\U_L} & \gate[style={fill=red!20}]{\Lt_1} & \gate[style={fill=red!20}]{\Lt_2} & \ \cdots\ \qw & \gate[style={fill=red!20}]{\Lt_L} & \meter{O}
+\end{quantikz}\\[6pt]
+\textbf{(c)} PNA: la inversa (cálculo clásico) se absorbe en el observable\\[2pt]
+\begin{quantikz}[column sep=0.25cm]
+\lstick{$\rho_0$} & \qwbundle{6} & \gate[style={fill=red!20}]{\Lambda_1} & \gate{\U_1} & \ \cdots\ \qw & \gate[style={fill=red!20}]{\Lambda_L} & \gate{\U_L} & \gate[style={fill=green!20,dashed}]{\Lt_L^{-1}}\gategroup[1,steps=3,style={dashed,rounded corners,inner xsep=2pt},background]{clásico: dentro de $O'$} & \ \cdots\ \qw & \gate[style={fill=green!20,dashed}]{\Lt_1^{-1}} & \meter{O}
+\end{quantikz}
+\[
+\Longrightarrow\quad
+\text{se mide } O'=\sum_j c_j Q_j \text{ en el circuito ruidoso (a)}.
+\]
+\caption{Esquema de PNA. Rojo: ruido real. Verde: inversa del ruido propagado, que solo existe en la
+propagación clásica.}
+\end{figure}
+
+\paragraph{Regla de un generador.} Para un Pauli $Q$ y un generador $P$ con tasa $\lambda$:
+\[
+\Lambda^{-1}(Q)=\begin{cases}Q, & [Q,P]=0,\\ e^{2\lambda}\,Q, & \{Q,P\}=0,\end{cases}
+\qquad\Rightarrow\qquad
+\Lambda^{-1}(Q)=\exp\Bigl(2\!\!\sum_{k:\{Q,P_k\}=0}\!\!\lambda_k\Bigr)Q .
+\]
+Si el circuito fuera Clifford, $\tilde P_k$ seguiría siendo un Pauli y PNA solo reescalaría cada
+componente de $O$. Con $R_X(\pi/4)$, que no es Clifford, cada $\tilde P_k$ es una suma de Paulis y
+$O'$ crece. Por eso la propagación se trunca (\texttt{max\_err\_terms}, \texttt{max\_obs\_terms},
+\texttt{atol}).
+
+\paragraph{Coste.} No hay circuitos extra (solo las bases de medida de los $Q_j$). El precio es la
+varianza: $\operatorname{Var}\le\|c\|_1^2/N_{\text{disparos}}$, así que hacen falta unas
+$\|O'\|_1^2$ veces más disparos para la misma precisión.
+
+\section{Resultados de B2 (simulador, modelo inyectado = modelo usado)}
+
+Aer \texttt{density\_matrix} con precisión 0 (sin ruido de disparo). Valor exacto con
+\texttt{Statevector} (solo para calibrar). PNA con \texttt{max\_err\_terms} $=$ \texttt{max\_obs\_terms} $=10^5$,
+\texttt{atol} $=10^{-5}$.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{lccccccc}
+\toprule
+ & exacto & ruidoso & PNA & $|$err$|$ sin & $|$err$|$ PNA & términos $O'$ & $\|O'\|_1^2$ \\
+\midrule
+\texttt{circuit} & 0,75000 & 0,68991 & 0,74989 & 0,0601 & 0,00011 & 4  & 1,24 \\
+espejo $UU^\dagger$ & 1      & 0,85651 & 0,99967 & 0,1435 & 0,00033 & 32 & 1,69 \\
+\bottomrule
+\end{tabular}
+\caption{B2: 6 qubits, 2 pasos, $O=Z_2Z_3$. Tiempo clásico de PNA: 4,3\,s (\texttt{circuit}) y
+4,9\,s (espejo), con 4 procesos.}
+\end{table}
+
+\paragraph{Límites de B2.} El modelo con el que se mitiga es \emph{el mismo} que se inyecta y no hay
+ruido de disparo: comprueba que el código está bien conectado, no lo que pasará en la QPU.
+
+\bigskip
+\part*{B3 · PNA en el problema real: 15 qubits, 8 pasos}
+
+\section{Montaje}
+
+\begin{itemize}
+\item \textbf{Circuitos.} \texttt{circuit} (15 qubits, 8 pasos, $O=Z_6Z_7$, valor exacto $0{,}6953$,
+  solo para calibrar) y el \emph{espejo corto}: 4 pasos hacia delante y sus 4 inversos (ideal 1,
+  misma profundidad que \texttt{circuit}). Según el contrato del equipo, el espejo corto decide entre
+  SLC y PNA en la QPU.
+\item \textbf{Backend falso} FakeTorino (Heron). Cadena de 15 qubits físicos elegida una sola vez:\newline
+  $[60, 61, 62, 63, 73, 82, 81, 80, 92, 99, 100, 101, 102, 103, 93]$.
+\item \textbf{Encajonado} (código común de A): cada capa de CZ es una caja con twirling y anotación
+  \texttt{InjectNoise}; solo hay \textbf{2 capas únicas} de CZ (7 CZ cada una, 14 qubits, refs
+  \texttt{rcbaA} y \texttt{r1eaA}), compartidas por los dos circuitos.
+\item \textbf{Modelo de ruido} (A3): 105 tasas no nulas por capa (7 CZ $\times$ 15 Paulis),
+  $\sum\lambda \approx 0{,}031$ y $0{,}033$, $\lambda_{\max}\approx 4\cdot10^{-4}$.
+\item \textbf{Simulador}: Aer \texttt{matrix\_product\_state} sin truncamiento, cuyo \emph{único}
+  ruido es ese modelo, como \texttt{PauliLindbladError} \emph{después} de cada CZ.
+\end{itemize}
+
+\section{Pipeline PNA}
+
+\begin{enumerate}
+\item \textbf{Parte clásica.}
+  $\tilde O=\texttt{generate\_noise\_mitigating\_observable}(\text{circuito encajonado},\,O,\,\text{modelo})$
+  con \texttt{max\_err\_terms} $=$ \texttt{max\_obs\_terms} $=1000$ y
+  \texttt{inject\_noise\_before=False} (el encajonado inyecta el ruido \emph{después} de la capa). Unos
+  20\,s por circuito con 4 procesos. $\tilde O$ vive en los 15 qubits de la cadena.
+\item \textbf{Qué se mide.} El término dominante es $Z_6Z_7$ con coeficiente $\approx1{,}17$--$1{,}21$
+  (es, sobre todo, un reescalado de $O$). Se miden en la base $Z$ \emph{todos} los términos diagonales en
+  $Z$, $\tilde O_Z$, que salen de los mismos disparos. Regla del equipo: si los términos con $X/Y$ del
+  top 10 pesan más del 5\,\% de $\|\tilde O\|_1$, hay que añadir bases.
+\item \textbf{Elementos} (contrato v2): por circuito, uno mitigado ($\tilde O_Z$, 2048 aleatorizaciones
+  $\times$ 1 disparo) y uno sin mitigar ($Z_6Z_7$, $512\times1$), ambos con \texttt{noise\_scales} $=0$:
+  PNA no toca el circuito, solo el observable.
+\item \textbf{Posprocesado}: valor y barra de error por aleatorización (desv.\ típica$/\sqrt{n}$).
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+ & términos $\tilde O$ & $\|\tilde O\|_1$ & coef.\ $Z_6Z_7$ & diagonales en $Z$ & $\|\tilde O_Z\|_1$ & $X/Y$ top 10 \\
+\midrule
+espejo corto & 1000 & 1,442 & 1,1667 & 33 (81,8\,\%) & 1,180 & 4,8\,\% \\
+\texttt{circuit} & 1000 & 1,414 & 1,2084 & 19 (85,8\,\%) & 1,214 & 3,9\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Observable de PNA de cada circuito. Los dos quedan por debajo del 5\,\%: basta la base $Z$.}
+\end{table}
+
+\section{Resultados de B3 (3 semillas)}
+
+Barra combinada $=\sqrt{\sum_i\sigma_i^2}/3$; dispersión $=$ desviación típica entre semillas.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & semillas 1234 / 1235 / 1236 & media & exacto & $|$error$|$ \\
+\midrule
+espejo corto, sin mitigar & 0,8398 / 0,8398 / 0,8633 & $0{,}848\pm0{,}014$ & 1 & 0,152 \\
+espejo corto, PNA & 1,0183 / 1,0070 / 1,0137 & $\mathbf{1{,}013\pm0{,}007}$ & 1 & 0,013 (1,8\,$\sigma$) \\
+\texttt{circuit}, sin mitigar & 0,5820 / 0,5703 / 0,6328 & $0{,}595\pm0{,}021$ & 0,6953 & 0,100 \\
+\texttt{circuit}, PNA & 0,7379 / 0,7356 / 0,7333 & $\mathbf{0{,}736\pm0{,}012}$ & 0,6953 & 0,040 (3,3\,$\sigma$) \\
+\bottomrule
+\end{tabular}
+\caption{B3: 15 qubits, FakeTorino, modelo de A3 inyectado, Aer MPS. Simulación: $\sim$40\,s por
+semilla del espejo corto y $\sim$11\,min por semilla de \texttt{circuit}.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=16pt, width=10cm, height=6cm,
+  symbolic x coords={espejo corto,circuit}, xtick=data, ymin=0, ymax=0.18,
+  ylabel={$|\langle O\rangle-\langle O\rangle_{\text{exacto}}|$}, enlarge x limits=0.45,
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2},
+  error bars/y dir=both, error bars/y explicit]
+\addplot[fill=red!40] coordinates {(espejo corto,0.1523) +- (0,0.0135) (circuit,0.1003) +- (0,0.0205)};
+\addplot[fill=green!50!black!40] coordinates {(espejo corto,0.0130) +- (0,0.0072) (circuit,0.0403) +- (0,0.0122)};
+\legend{sin mitigar, PNA}
+\end{axis}
+\end{tikzpicture}
+\caption{Error absoluto frente al exacto (media de 3 semillas, barras $=$ barra combinada).}
+\end{figure}
+
+\paragraph{Lectura.} En el espejo corto PNA recupera el 1 ($1{,}013\pm0{,}007$). En \texttt{circuit}
+reduce el error de $0{,}100$ a $0{,}040$, pero queda a $3{,}3\,\sigma$ del exacto con las tres semillas
+de acuerdo a $\pm0{,}002$: es un \textbf{sesgo}, no ruido estadístico.
+
+\paragraph{Causa probable (no comprobada).} Los términos de $\tilde O$ con $X/Y$ que no se miden pesan
+el 14,2\,\% de $\|\tilde O\|_1$ en \texttt{circuit} ($\approx0{,}20$). Como el estado de
+\texttt{circuit} no es diagonal en $Z$, sus valores esperados no son nulos y pueden dar un sesgo de este
+orden ($|\text{sesgo}|\le0{,}20$). En el espejo corto pesan el 18,2\,\%, pero su estado ideal es
+$|0\cdots0\rangle$ y los $X/Y$ valen $\approx0$: por eso allí el sesgo es pequeño. Truncar $\tilde O$
+influye menos: con 50\,000 términos, $\|\tilde O_Z\|_1$ cambia menos de $0{,}012$.
+
+\paragraph{Para reducirlo.} Medir también los términos con $X/Y$ mayores (top 10: 6 bases; top 30:
+16 bases, $512\times1$ cada una), lo que exige varias bases en el elemento mitigado o más elementos que
+los del contrato; después, subir \texttt{max\_obs\_terms}. En la QPU, además: TREX para la lectura (no
+está en el modelo), post-selección y el espejo corto para decidir entre SLC y PNA, porque allí el modelo
+aprendido no coincidirá del todo con el ruido real.
+
+\end{document}

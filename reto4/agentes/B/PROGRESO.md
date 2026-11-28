@@ -142,4 +142,9 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   (dispersión 0,0023); exacto 0,6953 → **3,3 σ**: sesgo sistemático. Causa probable y corrección
   recomendada (sin cambiar el pipeline) en `INFORME.md`: términos X/Y de Õ no medidos (14,2 % de ‖Õ‖₁).
 - `src/pna/b3_semillas.py` → `resultados/pna/b3_semillas.json`.
+
+## 16:17 · Documento LaTeX de B2 + B3 (petición del vigilante)
+- `agentes/B/pna_tex/pna_b2_b3.tex` (B2 tal cual + B3: montaje, pipeline, Õ, 3 semillas, sesgo y cómo
+  reducirlo), sin `inputenc`/`fontenc` T1 (lección del PDF de B2). Compilado con tectonic →
+  `pna_b2_b3.pdf`, 4 páginas, comillas bien. `pna_b2.tex` y su PDF no se tocan.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
