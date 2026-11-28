@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+# Nunca subir credenciales
+.env
+qiskit-ibm.json
+.claude/settings.local.json

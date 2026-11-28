@@ -1,0 +1,18 @@
+# Probado el 27/11/2026 en Windows 11 con Python 3.12.10.
+qiskit[visualization]==2.6.2
+qiskit-ibm-runtime==0.52.1
+qiskit-aer==0.18.4
+samplomatic==0.21.0
+qiskit-addon-utils==0.4.0
+qiskit-addon-slc==0.2.0
+qiskit-addon-pna==0.2.0
+qiskit-mitigation==0.1.1
+qc-grader
+mitiq==1.1.0
+numpy==2.2.6
+scipy==1.17.1
+matplotlib
+pylatexenc
+jupyter
+nbconvert
+ipykernel
