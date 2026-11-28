@@ -72,3 +72,17 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
 - Para B y C: `from comun.modelo_ruido import construir_modelo, circuito_compacto` (el circuito
   compacto de 15 qubits con el ruido inyectado sirve como «QPU simulada» con modelo conocido).
 - Siguiente: A4 (SLC), versión pequeña (6 qubits, 2 pasos) primero.
+
+## 28/11/2026 ~12:50 · git · instrucciones del vigilante
+
+- 12:45: a petición del vigilante, `git pull --no-rebase --no-edit origin main` (merge limpio; trae
+  `e006fc7`: regla de `git add` solo de las rutas propias en `CLAUDE.md`).
+- **INSTRUCCIÓN DEL EQUIPO (sustituye a la regla 7 sobre push):** push SOLO con la orden exacta
+  `git push origin agente-a-slc`; nunca a main ni a upstream, nunca `--force`, nunca pull requests.
+  Push cada vez que escriba `LISTO PARA SINCRONIZAR` y al final de la sesión. Antes de cada push,
+  `git status`: nada fuera de mis carpetas y nada que parezca una credencial (repo público). No hace
+  falta `git status` limpio; `.claude/` sin seguir no se añade nunca. No editar las instrucciones de
+  `AGENTE.md`, solo marcar casillas. `git pull`: solo cuando lo pida el vigilante (regla 7).
+- Nota: en A3 añadí a `AGENTE.md` la frase «(Parte opcional no realizada por decisión del equipo.)»,
+  como pidió el vigilante. A partir de ahora solo marco casillas.
+- Sin terminar ni commitear: `src/slc/nucleo.py` (A4, sin probar).

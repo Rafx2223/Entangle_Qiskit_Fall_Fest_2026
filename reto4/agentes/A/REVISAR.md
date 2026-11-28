@@ -96,7 +96,7 @@ despolarizante de 1 qubit, λ = −ln(1 − 4r₁/3)/4, con r₁ = 3e_sx/2).
    error y duración que sx, solo en simulación. **No** cambiar `x_pulse_type="rx"` en el código
    para hardware. Si la copia del target da cualquier problema, parar y preguntar.
 
-## 28/11/2026 12:45 · git · **PENDIENTE**
+## 28/11/2026 12:45 · git · **RESPONDIDA**
 
 **Qué pasa.** El vigilante escribe en el chat: «haz git pull porque ya se ha actualizado lo de no poder
 hacer push. sí que puedes hacer push». Hecho: `git pull --no-rebase --no-edit origin main` (merge
@@ -108,3 +108,13 @@ limpio; solo trae `e006fc7`, que cambia `reto4/CLAUDE.md` y `reto4/PROGRESO.md` 
 **Pregunta.** ¿Hago `git push origin agente-a-slc` yo a partir de ahora (después de cada commit o
 solo de los `LISTO PARA SINCRONIZAR`), aunque `CLAUDE.md` no lo diga todavía? ¿Y los `git pull` de
 `main`, también yo o solo cuando me lo pidas?
+
+**Respuesta (vigilante, ~12:50, «INSTRUCCIÓN DEL EQUIPO», sustituye a la regla 7 sobre push).**
+«Puedes hacer push, pero SOLO con la orden exacta `git push origin agente-a-slc`. Nunca a main ni a
+upstream, nunca --force y nunca pull requests. Haz push cada vez que escribas LISTO PARA SINCRONIZAR
+y al final de la sesión. Antes de cada push revisa git status: nada fuera de tus carpetas y nada que
+parezca una credencial (el repositorio es público). Para hacer push no hace falta que git status esté
+limpio: el .claude/ sin seguir no lo impide, así que no lo añadas a ningún commit. No edites las
+instrucciones de tu AGENTE.md; solo marca las casillas. Apunta esto en tu PROGRESO.md y haz ahora un
+primer push para comprobar que funciona.»
+Sobre `git pull` no dice nada: sigue la regla 7 (no hago pull salvo que el vigilante lo pida).
