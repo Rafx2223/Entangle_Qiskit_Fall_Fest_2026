@@ -177,7 +177,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 16:11 · Push del pipeline a `main` · PENDIENTE
+## 16:11 · Push del pipeline a `main` · RESPONDIDA (16:12, el vigilante: «Lo fusiona el integrador»)
 - El vigilante pide: «pushea todo el pipeline a main».
 - Conflicto: CLAUDE.md regla 7 y el prompt del bucle prohíben cualquier push que no sea
   `git push origin agente-b-pna` («ningún otro push (otra rama, `main`, …)»), y también `merge`.
