@@ -38,3 +38,5 @@ y siguiente paso.
 - Quitadas de las tareas las decisiones que antes tomaba el agente solo (PEC a mano, TREX
   alternativo, cerrar tareas sin cumplir el «hecho cuando», adaptarse a la interfaz, elegir mejoras).
 - Las guías piden que cada vigilante se quede con su portátil y mire el chat cada 10–15 minutos.
+- 12:05 · Cambiado `git add -A` por `git add` solo de las rutas propias: `reto4/` está dentro del
+  repositorio del equipo y `-A` incluía cambios de fuera (lo detectó el agente A).
