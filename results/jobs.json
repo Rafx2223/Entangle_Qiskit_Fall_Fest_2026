@@ -1,0 +1,50 @@
+[
+  {
+    "job_id": "dc5fdluq4uuc73aa7ae0",
+    "backend": "ibm_fez",
+    "fecha": "2026-11-28T16:44:23+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, aprendizaje de ruido)",
+    "disparos": 299008,
+    "circuitos": 2336,
+    "opciones": {
+      "num_randomizations": 32,
+      "shots_per_randomization": 128,
+      "layer_pair_depths": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "bit_flip_checks": {
+        "post_circuit": {
+          "enable": true,
+          "strategy": "edge",
+          "x_pulse_type": "rx"
+        }
+      }
+    },
+    "descripcion": "2 capas únicas de CZ + caja de medida del TFIM de 15 qubits (8 pasos), cadena [88..96]",
+    "commit": "3e0b0c1",
+    "registro_detallado": "reto4/qpu/jobs.json"
+  },
+  {
+    "job_id": "dc5fi4dhdvas73br3c2g",
+    "backend": "ibm_fez",
+    "fecha": "2026-11-28T16:54+01:00",
+    "tipo": "Executor (reto 4, SLC)",
+    "disparos": 262144,
+    "circuitos": 16384,
+    "opciones": {
+      "estrategia": "SLC (PEC con conos de luz) + twirling + TREX + post-selección (edge/node)",
+      "shots_por_aleatorizacion": 16,
+      "aleatorizaciones": 4096,
+      "gamma_circuit": 2.735,
+      "gamma_espejo_corto": 2.144,
+      "aprendizaje": "dc5fdluq4uuc73aa7ae0",
+      "PNA": "excluido (términos X/Y 7,0 % / 10,9 % > 5 %)"
+    },
+    "descripcion": "circuit + espejo corto (4+4), mitigado y sin mitigar; cadena [88..96]",
+    "commit": "3e0b0c1 + cambios locales (PNA fuera)",
+    "registro_detallado": "reto4/qpu/jobs.json"
+  }
+]

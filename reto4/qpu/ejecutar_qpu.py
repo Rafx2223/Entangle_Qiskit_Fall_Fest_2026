@@ -192,7 +192,10 @@ def construir_programa(problema_, modelo, backend, pipelines):
     metadatos = {}
     for nombre, opciones in (
             ("SLC", {**OPCIONES_SLC, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_SLC}),
-            ("PNA", {**OPCIONES_PNA, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_PNA})):
+            # PNA fuera (integrador, 28/11 16:52): con el modelo real de ibm_fez los términos con X/Y
+            # pesan 7,0 % (circuit) y 10,9 % (espejo corto); PNA solo mide la base Z (ver src/pna/pipeline.py).
+            # ("PNA", {**OPCIONES_PNA, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_PNA}),
+            ):
         antes = len(program.items)
         metadatos[nombre] = pipelines[nombre].preparar_items(
             program, enc["circuit"], problema_["observable_isa"], modelo, backend,

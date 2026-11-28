@@ -180,6 +180,9 @@ def main(ruta_jobs):
     if "executor" not in jobs or "aprendizaje" not in jobs:
         sys.exit(f"{ruta_jobs} no tiene los dos trabajos (aprendizaje y executor)")
     metadatos = json.loads((RAIZ / jobs["executor"]["metadatos"]).read_text(encoding="utf-8"))
+    # Solo las estrategias que se lanzaron (28/11 16:52: la ejecución en ibm_fez lleva solo SLC).
+    global ESTRATEGIAS
+    ESTRATEGIAS = tuple(m for m in ESTRATEGIAS if m in metadatos)
     resultado_programa, resultado_aprendizaje = cargar_resultados(jobs)
 
     salida = {}

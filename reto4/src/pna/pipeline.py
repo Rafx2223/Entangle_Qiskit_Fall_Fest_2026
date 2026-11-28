@@ -60,6 +60,9 @@ NOMBRES = ("circuit", "espejo", "espejo_corto")
 OPCIONES_PNA = dict(max_err_terms=1000, max_obs_terms=1000, num_processes=4,
                     num_randomizations=2048, num_randomizations_sin_mitigar=512, x_pulse_type="rx")
 UMBRAL_XY_TOP10 = 0.05  # decisión del vigilante (REVISAR.md 28/11 15:18)
+# 28/11 16:50, QPU real (ibm_fez, aprendizaje dc5fdluq4uuc73aa7ae0): los términos con X/Y del top 10
+# pesan 7,0 % en circuit y 10,9 % en el espejo corto. Con solo la base Z, PNA quedaría sesgado y el
+# espejo corto no serviría para validarlo: el integrador decide lanzar solo SLC (PNA fuera del trabajo 2).
 
 
 def _a_virtual(op_fisico: SparsePauliOp, layout) -> SparsePauliOp:
