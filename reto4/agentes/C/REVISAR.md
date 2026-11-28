@@ -107,6 +107,10 @@ decidido y he dejado provisional lo que preguntan Q1 y Q2.
   La carpeta de C5 en curso (`resultados/qpu/prueba_local_20261128_134840/`, hasta ~15:30) lo impide, así
   que el contrato adaptado y las correcciones de la revisión no llegarán al PR hasta entonces.
   Opciones: (a) esperar; (b) permitirme subir con esa única carpeta en curso sin seguir (sin añadirla).
+- ~13:50 el vigilante respondió: «okey so continue what you were doing before i sent you this once you
+  finish». Decisión: seguir con el bucle (C5 en curso → C4/C5). **Q1–Q4 siguen abiertas**, con los
+  valores provisionales del código. Para Q4 sigo la regla literal (a): no subo hasta que mis carpetas
+  estén limpias.
 
 **Pregunta:** C5 dice «ejecutar el Executor en local sobre el backend falso», pero así **no se puede**:
 - `Executor(mode=FakeTorino())` y `Executor(mode=AerSimulator.from_backend(FakeTorino()))` fallan con
