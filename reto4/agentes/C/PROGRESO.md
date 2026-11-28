@@ -309,3 +309,18 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   necesitaba 186 s → propone 1024 (≈ 46 s) → enviado con 1024; 7, responder «no» → no se envía). La
   prueba usa los sustitutos para no repetir las cotas de SLC (`prueba_flujo_20261128_161502`).
 - `INSTRUCCIONES_QPU.md`: paso de la comprobación de presupuesto y 16 × 4096 por defecto.
+
+## LISTO PARA SINCRONIZAR · 2026-11-28 16:23–16:36 · C5 con SLC y PNA reales y C6 (commit 43a58e1)
+- La rama trae `main` con el PNA de B y el cierre de A (merge 3e72b0f, del vigilante).
+- 16:23 **simulación con sustitutos parada** por orden del integrador (≈ 2 h 35 min, ≈ 55 000 s de CPU,
+  sin resultados parciales): `resultados/qpu/prueba_local_20261128_134840/ABORTADA.txt`.
+- **C5 hecha con los pipelines de verdad:** `qpu/prueba_slc_real.py` con `comun`, SLC y PNA reales
+  (cargados sin cambios), 4 × 1, `circuit` + espejo corto (`prueba_slc_real_20261128_162346`):
+  preparación 132 s + simulación 212 s (200 s el `circuit` sin mitigar de PNA, con 512 aleatorizaciones).
+  Posprocesado y criterio de elección de principio a fin (`posprocesado_20261128_162946.json`); con
+  4 × 1 el criterio da AVISO, lo esperado.
+- **C6:** `DRY_RUN` final con SLC y PNA reales (`plan_20261128_163234.json`): aprendizaje 76 s (atajo IBM
+  107 s), Executor 105 s (145 s), **total ≈ 252 s con el atajo IBM** (margen ≈ 198 s sobre 450 s).
+  `INSTRUCCIONES_QPU.md` en versión final para macOS y `INFORME.md` con la configuración recomendada,
+  el presupuesto, los resultados de cableado y los riesgos.
+- Todas las tareas C1–C6 están marcadas.
