@@ -228,6 +228,51 @@ caso 2 (control): t = 1,0. Ajuste lineal ponderado de M(s); s* = (1 − a)/b con
 - Datos: `resultados/slc/a8/` (`a8_*_4096x1_semilla*.json`, `resumen.json` sin el `circuit`,
   `resumen_v2.json` con él, `logs/`).
 
+## A9 · paso 5: simulación de los circuitos hermanos (28/11 20:44–21:48)
+
+**Qué son.** El mismo circuito que el objetivo (`construct_ising_circuit(15, 8, θ)`, mismas capas,
+profundidad y qubits, así que el mismo ruido) cambiando solo el ángulo de rx. Su exacto es conocido, así
+que en hardware sirven para elegir la variante de mitigación sin usar el exacto del objetivo. Los pasos
+1–4 (construcción para la QPU) los hizo el integrador en `qpu/ejecutar_qpu.py` (`QPU_HERMANOS=si`),
+con los hermanos **rx = 3π/16 y 5π/16**. (El `src/slc/hermanos.py` de este agente, con π/8 y 3π/8,
+quedó sustituido por el del integrador: no usarlo.)
+
+**Montaje (solo simulador).** El de A7/A8: FakeKingston, layout del modelo de ibm_kingston, ruido
+verdadero = el modelo de Kingston (t = 1,0) de capa completa con `slc.ruido_capa`, mitigación con el
+mismo modelo, SLC con las opciones de la QPU, 4096 aleatorizaciones × 1 disparo, una semilla por hermano
+(511 y 512). Exactos dados por el integrador y comprobados con Statevector: 3π/16 → 0,837844; 5π/16 →
+0,541565. Código: `src/slc/simular_hermanos.py` y `src/slc/a9_cola.sh`.
+
+| Hermano | Exacto | γ (γ²) | Variante | Valor ± σ | Sesgo (valor − exacto) | Disparos aceptados | Executor |
+|---|---|---|---|---|---|---|---|
+| 3π/16 | 0,837844 | 1,491 (2,222) | sin post-selección | 0,7971 ± 0,0197 | −0,0408 (−2,07σ) | 100 % | 966 s |
+| | | | node | 0,7971 ± 0,0197 | −0,0408 (−2,07σ) | 100 % | |
+| | | | edge | 0,7971 ± 0,0197 | −0,0408 (−2,07σ) | 100 % | |
+| 5π/16 | 0,541565 | 1,491 (2,222) | sin post-selección | 0,5277 ± 0,0218 | −0,0138 (−0,63σ) | 100 % | 2519 s |
+| | | | node | 0,5277 ± 0,0218 | −0,0138 (−0,63σ) | 100 % | |
+| | | | edge | 0,5277 ± 0,0218 | −0,0138 (−0,63σ) | 100 % | |
+
+Referencia, el objetivo (π/4) con el mismo montaje (A7, s = 1,0): 0,7026 ± 0,0205, +0,0073 (+0,35σ).
+
+**Conclusiones.**
+- **El pipeline funciona con los hermanos:** mismo γ que el objetivo (1,491 frente a 1,488; las capas
+  de 2 qubits y las refs del modelo son las mismas) y los dos valores mitigados quedan cerca de su exacto.
+- **Sin sesgo significativo en conjunto.** 3π/16 queda a −2,07σ y 5π/16 a −0,63σ: χ² = 4,68 con 2
+  grados de libertad (p = 0,10); con el objetivo de A7, χ² = 4,80 con 3 (p = 0,19). Una sola semilla
+  por hermano: no comprobado si el −2,07σ de 3π/16 es fluctuación.
+- **En simulación las variantes no se distinguen:** sin TREX (el modelo guardado no tiene mapa de medida
+  y el simulador no tiene ruido de lectura) y con la post-selección aceptando el 100 % de los disparos,
+  las tres variantes dan exactamente lo mismo. Para lo que sirven los hermanos (elegir la variante) solo
+  hay información en hardware.
+
+**Limitaciones.**
+- Una semilla por hermano; σ ≈ 0,02 con 4096 × 1.
+- Sin ruido de lectura ni fugas: no se prueba ni TREX ni la post-selección.
+- Tiempo: con Aer MPS sin truncamiento, el coste crece con el entrelazamiento; 5π/16 tardó 2,6 veces
+  más que 3π/16 (2519 s frente a 966 s de Executor).
+- Datos: `resultados/slc/a9/sim_3pi_16_4096x1_semilla511.json`, `sim_5pi_16_4096x1_semilla512.json`
+  (más las pruebas rápidas `*_8x1_semilla0.json`) y `logs/`.
+
 ## Archivos
 
 - Código: `src/comun/` (preparación, E/S y construcción del modelo, referencia) y `src/slc/`

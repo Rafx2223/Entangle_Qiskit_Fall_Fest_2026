@@ -1,2 +1,7 @@
 Optimal spacetime partitioning not implemented! Just partitioning list of noisy boxes.
 5pi_16 (θ = 0.981748; exacto dado 0.541565, Statevector 0.541565): γ = 1.4908 (γ² 2.222), sesgo acotado 0.00e+00, parte clásica 52 s
+  sin_ps_sin_trex: 0.52774 ± 0.02179 | sesgo -0.0138 (-0.63σ) | aceptados 1.000
+  node_sin_trex: 0.52774 ± 0.02179 | sesgo -0.0138 (-0.63σ) | aceptados 1.000
+  edge_sin_trex: 0.52774 ± 0.02179 | sesgo -0.0138 (-0.63σ) | aceptados 1.000
+  Executor 2519 s
+guardado: resultados\slc\a9\sim_5pi_16_4096x1_semilla512.json (2572 s)

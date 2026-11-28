@@ -505,3 +505,14 @@ Preguntas de la revisión en `REVISAR.md`.
   aceptan todos los disparos: **0,7971 ± 0,0197; sesgo −0,0408 (−2,07σ)** frente a 0,837844. Una sola
   semilla: no comprobado si es fluctuación o sesgo real.
 - **5π/16** (semilla 512): en marcha desde las 21:05 (parte clásica 52 s, γ 1,491).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 21:50 · A9 paso 5 terminado
+
+- **5π/16** (semilla 512): γ 1,491; Executor 2519 s (MPS más lento por el mayor entrelazamiento).
+  Tres variantes iguales (100 % aceptado, sin TREX): **0,5277 ± 0,0218; sesgo −0,0138 (−0,63σ)** frente
+  a 0,541565.
+- **3π/16** (semilla 511): **0,7971 ± 0,0197; sesgo −0,0408 (−2,07σ)** frente a 0,837844.
+- En conjunto, sin sesgo significativo: χ² = 4,68 con 2 g.l. (p = 0,10); con el objetivo de A7
+  (+0,35σ), p = 0,19. El pipeline funciona con los hermanos (mismo γ que el objetivo). En simulación las
+  variantes no se distinguen (sin ruido de lectura ni fugas): eso solo se puede ver en hardware.
+- Sección «A9 · paso 5» en `INFORME.md`. No queda nada corriendo.
