@@ -47,3 +47,33 @@ No existe `..\.venv` en la raíz.
 **Respuesta (vigilante, ~12:15).** «Lo acabo de descargar.» Comprobado: `uv python list` muestra ahora
 `cpython-3.12.16` en `%APPDATA%\uv\python`. Se sigue la opción 1 con ese Python (sin más descargas):
 `uv venv --python 3.12 --seed .venv` y `pip install -r requirements.txt` dentro de `.venv`.
+(Al final ya existía un `.venv` con 3.12.16 y todo instalado; no se tocó.)
+
+## 28/11/2026 12:20 · A3 · **PENDIENTE**
+
+**Qué falta decidir.** Las instrucciones dicen «modelo de Pauli-Lindblad por capa única (pesos 1 y
+2 sobre las aristas de la cadena) a partir de las tasas de error de CZ y de un qubit», pero no la
+fórmula para pasar de errores del backend a tasas λ.
+
+**Datos (FakeTorino, layout de A2).** Error de CZ (`target['cz'].error`) entre 0,0024 y 0,0048; error
+de `sx` entre 1,3e-4 y 5,9e-4; lectura entre 0,005 y 0,054. FakeTorino **no tiene `rx` nativa**.
+Generadores candidatos de `generate_noise_model_paulis`: 159 por capa (42 de peso 1 en 14 qubits
++ 117 de peso 2 en las 13 aristas entre esos qubits). Cada capa tiene 7 CZ y ningún qubit libre.
+Aer: `PauliLindbladError(generators, rates)`, misma convención que `PauliLindbladMap`.
+
+**Propuesta (opción 1).** Generadores = los 159 de `generate_noise_model_paulis`. Cada CZ (a,b) de
+la capa con error medio e se trata como despolarizante de 2 qubits: infidelidad de proceso
+r = 5e/4, repartida por igual entre los 15 Paulis sobre {a,b} (9 de peso 2 + 6 de peso 1), con
+λ = −ln(1 − 16r/15)/16 ≈ r/15 (así la fidelidad de cada Pauli es la del despolarizante). Las aristas
+sin CZ en esa capa tienen λ = 0. Sin término propio de `sx` (las cajas solo tienen CZ).
+Inyección: `PauliLindbladError` justo después de cada capa de CZ, sin ningún otro ruido, y
+compruebo que el espejo ruidoso coincide con la predicción.
+**Opción 2.** Igual, pero sumando a los términos de peso 1 de cada qubit el error de `sx` (como
+despolarizante de 1 qubit, λ = −ln(1 − 4r₁/3)/4, con r₁ = 3e_sx/2).
+**Opción 3.** Otra receta que me digas.
+
+**Otras dos dudas.**
+- La caja de medidas (sin ref de InjectNoise) **no** entra en el JSON, porque el formato de INTERFAZ §3
+  es por ref; la lectura se trata en A4 (TREX). ¿De acuerdo?
+- La prueba opcional de `NoiseLearnerV3` en local (máx. 30 min): ¿la hago o la salto? TAREAS T4 dice
+  «ir directamente a la vía (c)».
