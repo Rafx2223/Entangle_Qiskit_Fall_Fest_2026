@@ -43,3 +43,35 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - **Bloqueo:** `NoiseLearnerV3Options` rechaza `post_selection` (`Extra inputs are not permitted`).
   Su sustituto es `bit_flip_checks.{pre_circuit, post_circuit}`. Lo he preguntado (REVISAR.md,
   12:25, PENDIENTE). No avanzo con C3 hasta que llegue la respuesta.
+
+## 2026-11-28 12:35–12:49 · C3 · `qpu/ejecutar_qpu.py` y `qpu/_sustitutos.py` (hecho)
+- Decisiones del vigilante (REVISAR.md): `bit_flip_checks.post_circuit` (edge, rx) en lugar de
+  `post_selection`; contrato con `boxed_circuit = {"espejo", "circuit"}`; cadena de `elegir_cadena`
+  (C2); sustitutos con 128 aleatorizaciones × 64 disparos (provisional).
+- `AGENTE.md` cambió: ahora subo la rama después de cada commit y hay un PR abierto,
+  https://github.com/Rafx2223/Entangle_Qiskit_Fall_Fest_2026/pull/1. `gh` no está en el PATH de
+  Git Bash; lo uso con su ruta completa (`C:\Program Files\GitHub CLI\gh.exe`), con la sesión ya iniciada.
+- Comprobado en local: el espejo y `circuit` comparten las mismas capas únicas (refs `rcbaA` y `r1eaA`,
+  más la caja de medida para TREX) y la misma caja de medida, así que **un solo** aprendizaje
+  sirve para los dos. El encajonado no conserva `layout`; lo recupero de la caja de medida.
+- Comprobado: los índices locales de los generadores (`generate_noise_model_paulis`) siguen el
+  orden canónico (qubits físicos de la caja ordenados), no el de `ins.qubits`. Un primer intento lo
+  suponía y la validación lo detectó.
+- `qpu/_sustitutos.py`: sustituto de `comun` (transpilar, encajonar, observable_isa), modelo de ruido
+  sustituto (tasa e_CZ/15 en los 15 Paulis de cada CZ, lectura con λ = −½ln(1−2p)), y pipelines sustitutos:
+  SLC = PEC completo (noise_scales −1, más un elemento sin mitigar), PNA = noise_scales 0 (sin PNA real).
+- `qpu/ejecutar_qpu.py`: `import guardia_qpu` primero, `DRY_RUN = True`, `IBM_INSTANCE`, `input()`
+  antes de cada trabajo, `qpu/jobs.json` con reutilización (también reutiliza el backend y la cadena del
+  aprendizaje), `least_busy` (Heron) y después `service.backend(nombre, use_fractional_gates=True)`,
+  NoiseLearnerV3 y luego un solo Executor con SLC y PNA. Guarda los metadatos del Executor en
+  `resultados/qpu/metadatos_executor_*.json` (para C4).
+- `OPCIONES_APRENDIZAJE` pasa la validación de `NoiseLearnerV3Options` en local. `NoiseLearnerV3` **no
+  admite modo local** (`ValueError: NoiseLearnerV3 is currently not supported in local mode`).
+- **DRY_RUN con FakeTorino** (`resultados/qpu/plan_20261128_124911.json`): aprendizaje con 2 capas
+  Lindblad y 1 caja TREX, 2336 circuitos, 299 008 disparos, ≥ 76 s; Executor con 6 elementos
+  (SLC espejo/circuit mitigado y sin mitigar; PNA espejo/circuit), 768 circuitos, 49 152 disparos, ≥ 13 s.
+  γ del sustituto SLC (PEC completo): espejo 5,165 (γ² 26,7), circuit 2,273 (γ² 5,17); coherente,
+  porque γ_espejo = γ_circuit². Total ≥ 89 s (cota inferior).
+- **No comprobado:** `modo_qpu()` (la rama real) no se puede ejecutar sin hardware; solo se ha
+  revisado leyendo el código.
+- Siguiente: C4 (`qpu/posprocesar.py`) y C5 (prueba local de punta a punta).

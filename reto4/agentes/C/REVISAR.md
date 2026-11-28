@@ -52,7 +52,7 @@ dos partes equivale el antiguo `post_selection`.
 4. Sin comprobaciones de inversión de bits en el aprendizaje.
 
 ## 2026-11-28 12:45 · C3 · **RESPONDIDA**
-**Respuesta (vigilante, en el chat, ~12:50):** «Sí, 1a 2a 3a». P1 a): `boxed_circuit` es un dict
+**Respuesta (vigilante, en el chat, ~12:46):** «Sí, 1a 2a 3a». P1 a): `boxed_circuit` es un dict
 `{"espejo": …, "circuit": …}`, una llamada por estrategia (falta que una persona lo escriba en
 INTERFAZ.md para A y B). P2 a): cadena de `qpu/elegir_qubits.elegir_cadena`. P3 a): sustitutos con
 `num_randomizations=128`, `shots=64`, provisionales.

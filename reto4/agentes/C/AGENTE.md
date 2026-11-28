@@ -33,7 +33,7 @@ Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y esper
       de 15 qubits según el error de CZ y de lectura. Probar con `FakeTorino`, `FakeFez` y
       `FakeMarrakesh`.
       *Hecho cuando*: devuelve una cadena válida (conectada, 15 qubits) en los tres.
-- [ ] **C3 · `qpu/ejecutar_qpu.py`.** Empieza con `import guardia_qpu`. `DRY_RUN = True` por
+- [x] **C3 · `qpu/ejecutar_qpu.py`.** Empieza con `import guardia_qpu`. `DRY_RUN = True` por
       defecto (solo imprime el plan: circuitos, disparos y tiempo estimado). Lee la instancia de
       `IBM_INSTANCE`. Pide confirmación con `input()` antes de cada trabajo. Guarda los job IDs en
       `qpu/jobs.json` y reutiliza los que ya existan. Backend con `use_fractional_gates=True`
