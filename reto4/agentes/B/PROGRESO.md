@@ -149,4 +149,10 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `pna_b2_b3.pdf`, 4 páginas, comillas bien. `pna_b2.tex` y su PDF no se tocan.
 - 16:22: añadido B4 al final (tabla del barrido, figura `b4_max_obs.png` y configuración recomendada),
   a petición del vigilante. 5 páginas.
+
+## 16:33 · B5 · Cierre (hecho)
+- `INFORME.md` completo: tabla (B2, B3 con 1 y 3 semillas), configuración recomendada (B4: 1000/1000,
+  base Z, 2048 × 1 + 512 × 1) y 8 riesgos al pasar a la QPU (modelo aprendido ≠ real, lectura/TREX,
+  sesgo X/Y, convención de índices sin comprobar, `inject_noise_before`, paradas del pipeline,
+  varianza, tiempos). B5 marcada. Último commit y push antes de las 17:00.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

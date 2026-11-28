@@ -31,7 +31,8 @@ términos de Õ diagonales en Z, 2048 × 1 mitigado + 512 × 1 sin mitigar** (lo
 | B2 · sin mitigar, 6 q / 2 pasos | ninguno: Aer `density_matrix` + modelo PL sintético conocido | 0,85651 | 0,68991 (exacto 0,75000) | 0,06009 | — (precisión 0, 1 modelo, determinista) | 1 | — (valor exacto, sin disparos) | — | Modelo `resultados/pna/modelo_sintetico_b2.json` |
 | B2 · PNA (quickstart: err/obs 100 000, atol 1e‑5), 6 q / 2 pasos | ídem | 0,99967 | 0,74989 | 0,00011 (espejo 0,00033) | — (ídem) | norma‑1 obs. mitigado: 1,114 (circuit, 4 términos); 1,298 (espejo, 32 términos) | — | — | CPU 4,3 s / 4,9 s con 4 procesos. Mismo modelo para ruido y mitigación (caso ideal) |
 | B3 · sin mitigar, 15 q, espejo corto 4+4 y `circuit` | FakeTorino, Aer MPS sin truncamiento, ruido = modelo de A3 | 0,8398 ± 0,0240 | 0,5820 ± 0,0360 (exacto 0,6953) | 0,1602 (espejo corto); 0,1133 (`circuit`) | 1 semilla (1234); barra por aleatorización | 1 | 512 × 1 | ver nota | Elemento sin mitigar del contrato (base Z) |
-| B3 · PNA (err/obs 1000, base Z con todos los términos diagonales), 15 q, espejo corto | ídem | **1,0183 ± 0,0123** | **0,7379 ± 0,0211** | 0,0183 (1,5 σ) espejo corto; 0,0426 (2,0 σ) `circuit` | 1 semilla (1234) | ‖Õ_Z‖₁ medido 1,180 (espejo corto: Õ 1000 términos, ‖Õ‖₁ 1,442, 33 diagonales = 81,8 %) y 1,214 (`circuit`: ‖Õ‖₁ 1,414, 19 diagonales = 85,8 %) | 2048 × 1 por circuito | ver nota | Propagación 19,8 s / 18,8 s (4 procesos); Executor 23 s / 674 s. X/Y del top 10 = 4,8 % / 3,9 % de ‖Õ‖₁ (< 5 %) → solo base Z |
+| B3 · PNA (err/obs 1000, base Z con todos los términos diagonales), 15 q, **media de 3 semillas** | FakeTorino, Aer MPS sin truncamiento, ruido = modelo de A3 | **1,0130 ± 0,0072** | **0,7356 ± 0,0122** | 0,0130 (1,8 σ) espejo corto; **0,0403 (3,3 σ)** `circuit` | 3 semillas: 0,0057 (espejo corto), 0,0023 (`circuit`) | ‖Õ_Z‖₁ 1,180 / 1,214 (varianza × ~1,4–1,5) | 2048 × 1 + 512 × 1 por circuito y semilla | ≈ 5–8 s por circuito (ver nota, no comprobado) | Sesgo sistemático en `circuit` (ver abajo) |
+| B3 · PNA, 15 q, semilla 1234 (primera ejecución) | ídem | **1,0183 ± 0,0123** | **0,7379 ± 0,0211** | 0,0183 (1,5 σ) espejo corto; 0,0426 (2,0 σ) `circuit` | 1 semilla (1234) | ‖Õ_Z‖₁ medido 1,180 (espejo corto: Õ 1000 términos, ‖Õ‖₁ 1,442, 33 diagonales = 81,8 %) y 1,214 (`circuit`: ‖Õ‖₁ 1,414, 19 diagonales = 85,8 %) | 2048 × 1 por circuito | ver nota | Propagación 19,8 s / 18,8 s (4 procesos); Executor 23 s / 674 s. X/Y del top 10 = 4,8 % / 3,9 % de ‖Õ‖₁ (< 5 %) → solo base Z |
 
 ### B3 con 3 semillas (1234, 1235, 1236) · `resultados/pna/b3_semillas.json`
 
@@ -71,4 +72,30 @@ ideal 0,8073, ruidoso 0,6431, PNA 0,8071 (7,4 s). Datos: `resultados/pna/b2_pna_
 
 ## Riesgos al pasar a la QPU real
 
-(pendiente)
+Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba
+que el pipeline está bien conectado, no predice el error en hardware (CLAUDE.md §6).
+
+1. **Modelo aprendido ≠ ruido real.** En la QPU, Õ se calcula con el modelo de `NoiseLearnerV3`, que
+   solo tiene términos locales (peso ≤ 2 en aristas) y se aprende en un momento distinto de la
+   ejecución (deriva). Lo que no esté en el modelo no se corrige y deja un sesgo. El espejo corto es la
+   prueba: si PNA no lo deja cerca de 1, no fiarse de `circuit`.
+2. **Ruido no modelado**: lectura (no está en las capas de CZ → usar TREX: `posprocesar` lo aplica si
+   se le pasa el resultado de `NoiseLearnerV3`; como SLC, toma la caja de medidas como último elemento),
+   puertas de 1 qubit, crosstalk y fugas (la post-selección "node" ayuda).
+3. **Sesgo por no medir los términos X/Y de Õ** (B3): +0,040 en `circuit` en simulador (3,3 σ). En la
+   QPU puede ser parecido; corregirlo exige medir más bases (decisión del integrador, ver arriba).
+4. **Convención de índices del modelo.** PNA asigna el `PauliLindbladMap` de cada caja a sus qubits
+   físicos en orden creciente, como el modelo de A. Que `NoiseLearnerV3Result.to_pauli_lindblad_map()`
+   use esa misma convención **no está comprobado** (A2 tampoco pudo, sin QPU). Si no coincide, la
+   anti-noise iría a qubits equivocados.
+5. **`inject_noise_before=False`** solo es correcto porque `encajonar` usa `inject_noise_site="after"`.
+   Si alguien cambia el encajonado, hay que cambiarlo también.
+6. **El pipeline se para** (ValueError) si con el modelo aprendido los términos X/Y del top 10 pesan
+   más del 5 % de ‖Õ‖₁ (regla del vigilante), o si la disposición final no coincide con `layout`. C debe
+   tenerlo previsto para no perder la ventana de QPU: comprobarlo en local con el modelo aprendido
+   antes de enviar.
+7. **Varianza**: ‖Õ_Z‖₁ ≈ 1,2, así que con 2048 × 1 la barra es ≈ ± 0,02. No basta para la zona de
+   puntuación alta (|error| ≤ 0,001); más disparos solo reducen la parte estadística, no el sesgo.
+8. **Tiempos**: parte clásica ≈ 20 s por circuito (multiproceso: `if __name__ == "__main__":`). El
+   tiempo de QPU (≈ 5–8 s por circuito) usa una cifra orientativa por ejecución **no comprobada**; la
+   fija C con su tabla de tiempos.

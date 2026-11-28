@@ -32,5 +32,5 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
       `search_step`, y cuántos términos se miden (10, 30, 100). Ojo: la precisión no siempre mejora
       al subirlos. Tiempo de CPU de cada configuración. Gráficas en `resultados/pna/figuras/`.
       *Hecho cuando*: hay una configuración de PNA recomendada, justificada con números.
-- [ ] **B5 · Cierre (desde la hora de cierre).** `agentes/B/INFORME.md` completo: tabla,
+- [x] **B5 · Cierre (desde la hora de cierre).** `agentes/B/INFORME.md` completo: tabla,
       configuración recomendada, riesgos al pasar a la QPU. Último commit.
