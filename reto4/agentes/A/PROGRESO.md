@@ -471,3 +471,11 @@ Preguntas de la revisión en `REVISAR.md`.
   h["observable_isa"], modelo, backend, layout=h["layout"], observable=h["observable"], ...)`. Da
   ValueError si las capas no coinciden con las del objetivo. No se ha tocado `qpu/` ni `src/comun/`.
 - Siguiente: paso 5 (simulación de cada hermano, 4096 × 1, t = 1,0, de 1 en 1).
+
+## 28/11/2026 20:41 · A9 · paso 5 en marcha
+
+- `src/slc/simular_hermanos.py` (montaje de A7/A8 con t = s = 1,0; variantes sin post-selección, node y
+  edge; **sin TREX**: el modelo de Kingston guardado no tiene mapa de medida y el simulador no tiene ruido
+  de lectura). Prueba rápida con 8 aleatorizaciones: funciona (parte clásica 70 s; γ π/8 = 1,491).
+- **Corriendo desde las 20:41 (de 1 en 1, `src/slc/a9_cola.sh`):** π/8 (semilla 501) y después 3π/8 (502),
+  4096 × 1. Logs en `resultados/slc/a9/logs/`. Previsión: 20–35 min cada uno.
