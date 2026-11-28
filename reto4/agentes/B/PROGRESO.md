@@ -197,7 +197,7 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Coste: con 262 144 disparos y reparto óptimo (~94 % a la base principal) σ ≈ 0,002, frente a ± 0,0107
   de SLC; pero el sesgo en simulación (0,02–0,04) supera la barra de SLC. Tabla en `INFORME.md`.
 
-## 19:15–19:35 · B6 · preparación de la ejecución única en hardware (curva sesgo–varianza)
+## 19:15–19:26 · B6 · preparación de la ejecución única en hardware (curva sesgo–varianza)
 - Petición del vigilante: comparación en hardware con la curva sesgo–varianza; que la ejecute yo con un
   entorno para la API key. Le respondo que **no creo ni leo `.env`/tokens** (regla 5) y que no envío a IBM
   sin el procedimiento `qpu-run` y su aprobación explícita.

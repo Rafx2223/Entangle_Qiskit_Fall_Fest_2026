@@ -177,7 +177,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 19:35 · B6 · ejecución en hardware: quién la lanza y cómo · PENDIENTE
+## 19:26 · B6 · ejecución en hardware: quién la lanza y cómo · PENDIENTE
 - La ejecución única está preparada y probada en local (INFORME, «Ejecución única propuesta»).
 - `CLAUDE.md` tiene, sin commit y no hecho por mí, la regla 1 («Solo simuladores») borrada. Siguen en pie
   la regla 5 (no leer/crear `.env`, `~/.qiskit` ni tokens) y el `CLAUDE.md` del equipo (preguntar siempre

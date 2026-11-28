@@ -144,7 +144,7 @@ Estadísticamente PNA es ~5 veces más preciso, pero su **sesgo** en simulación
 (0,02–0,04) es mayor que toda la barra de SLC. Las desviaciones por disparo son de FakeTorino + A3, no de
 Kingston (no comprobado allí).
 
-### B6 · Ejecución única propuesta en hardware: curva sesgo–varianza de PNA (19:20–19:35)
+### B6 · Ejecución única propuesta en hardware: curva sesgo–varianza de PNA (19:15–19:26)
 
 Idea (vigilante, 19:15): una sola ejecución que dé la curva sesgo–varianza que pide el cuaderno. Se
 mide el top K = 300 de Õ (más los términos libres) y `posprocesar` calcula, **con los mismos datos**, PNA
