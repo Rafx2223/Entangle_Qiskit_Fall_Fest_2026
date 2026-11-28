@@ -69,7 +69,7 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
 - Para las órdenes usa preferentemente la herramienta **Bash** (Git Bash) con estas formas exactas,
   que son las que tienen permiso sin preguntar (`.claude/settings.json`):
   `date`, `.venv/Scripts/python.exe src/<script>.py`, `.venv/Scripts/python.exe -m pip install <paquete>`,
-  `git add -A`, `git commit -m "..."`, `git status`, `git diff`, `git log`. No encadenes órdenes con
+  `git add <rutas>`, `git commit -m "..."`, `git status`, `git diff`, `git log`. No encadenes órdenes con
   `&&`, `;` o `|` si no hace falta: cada orden suelta encaja mejor con los permisos. Para leer y buscar
   en archivos usa las herramientas Read, Grep y Glob, no `cat` ni `find`.
 - Ejecuta los scripts desde la raíz de la carpeta: `.venv\Scripts\python.exe src\<script>.py`.
@@ -97,7 +97,13 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
    terminarla o hasta un punto estable (máx. ~45 min por vuelta).
 4. **Verifica** ejecutándolo. Una tarea solo está hecha si su «hecho cuando» se cumple de verdad.
 5. Marca la tarea en `TAREAS.md`, añade una entrada a `PROGRESO.md` (hora, qué hiciste, cifras,
-   archivos, siguiente paso) y haz commit: `git add -A` y `git commit -m "<asunto en imperativo>"`.
+   archivos, siguiente paso) y haz commit: `git add` **solo de tus rutas** y
+   `git commit -m "<asunto en imperativo>"`. **Nunca `git add -A` ni `git add` de la raíz del
+   repositorio**: `reto4/` está dentro del repositorio del equipo, y `-A` incluiría cambios de fuera
+   de `reto4/` y de otros agentes. Tus rutas son: en modo de un solo agente, la carpeta `reto4/` entera
+   (`git add .` desde `reto4/`); en modo multiagente, solo tus carpetas de `INTERFAZ.md` (sección 1).
+   Antes de cada commit, mira `git status`: si aparece algo fuera de tus rutas, no lo añadas, y si
+   parece una credencial (`.env`, `qiskit-ibm.json`, un token), para y pregunta (sección 8).
 6. Si ya están todas hechas, **no elijas tú la siguiente mejora**: pregunta al vigilante qué hacer
    (sección 8), proponiendo opciones (más semillas, otro backend falso, ajuste fino de parámetros).
 

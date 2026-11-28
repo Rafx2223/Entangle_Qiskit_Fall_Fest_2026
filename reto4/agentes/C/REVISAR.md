@@ -89,6 +89,15 @@ necesitan unos provisionales.
 `NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
 por elemento (64 disparos por aleatorización).
 
+## 2026-11-28 15:20 · C5 · pregunta del integrador (vía el vigilante) · **PENDIENTE**
+¿Cancelar la simulación de C5 con sustitutos (desde las 13:48) y empezar la prueba con el SLC real?
+Pide: (1) si hay resultados parciales y qué se perdería; (2) cuánto le queda, con progreso real;
+(3) núcleos de CPU y si se pueden lanzar las dos a la vez; (4) cuánto tardaría la prueba con el SLC
+real (4 × 1 aleatorizaciones, espejo corto + circuit), con datos medidos; (5) qué comprueba cada
+prueba que no compruebe la otra. Después, recomendar (a) cancelar y lanzar la del SLC real, (b) dejarla
+terminar y lanzar la otra en paralelo o (c) dejarla terminar y lanzar la otra después. **No ejecutar
+ninguna hasta su respuesta.** Mi respuesta está en el chat (15:2x).
+
 ## 2026-11-28 13:50 · Fin del bucle de revisión y contrato ampliado · **RESPONDIDA**
 **Respuesta (vigilante, en el chat, ~14:20), copiada:**
 - Q1) Espejo corto: incluido por defecto (es el que decide entre SLC y PNA). Espejo completo: NO

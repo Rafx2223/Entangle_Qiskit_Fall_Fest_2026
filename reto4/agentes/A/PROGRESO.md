@@ -3,3 +3,225 @@
 Una entrada por vuelta del bucle, la más reciente abajo: hora, tarea, qué se hizo, cifras,
 archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la entrada empieza por
 `LISTO PARA SINCRONIZAR` e incluye el hash del commit.
+
+## 28/11/2026 ~12:20 · A1 · hecha
+
+- Rama `agente-a-slc` creada desde `main` (permiso del vigilante, ver `REVISAR.md`).
+- `.venv` con CPython 3.12.16 (gestionado por uv; el vigilante lo descargó/creó). Versiones
+  comprobadas con `uv pip list`: coinciden con `requirements.txt` (qiskit 2.6.2, runtime 0.52.1,
+  aer 0.18.4, samplomatic 0.21.0, slc 0.2.0, pna 0.2.0, utils 0.4.0, numpy 2.2.6, qc-grader 2026.11.3).
+- `src/comprobar_entorno.py`: `ENTORNO OK`. Espejo ideal 1,000000; espejo ruidoso sin mitigar
+  (FakeTorino) 0,6305 en 9,3 s.
+- Ojo: el `.venv` **no tiene pip** (creado por uv sin `--seed`), así que
+  `.venv\Scripts\python.exe -m pip install ...` no funciona. Si hace falta instalar algo, preguntaré.
+- Regla de commits (vigilante): `git add` solo de `src/comun`, `src/slc`, `resultados/comun`,
+  `resultados/slc`, `agentes/A`.
+- Siguiente: A2 (código común).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 ~12:20 · A2 · hecha · commit `fb22d4c`
+
+Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar desde un script de
+`src/` con `from comun.preparacion import ...` (cada módulo añade `src/` a `sys.path` e importa
+`guardia_qpu`, así que también se pueden ejecutar directamente).
+
+- `referencia.py` → `resultados/comun/referencia_local.json` (solo calibrar). Espejo exacto
+  **1,000000**. `cargar_referencia()` devuelve `{"circuit", "circuit_mirror"}`.
+- `preparacion.py`: `elegir_layout`, `transpilar`, `encajonar`, `observable_isa` (como en
+  INTERFAZ) y un extra `qubits_por_ref(boxed, unique_2q)`.
+  Prueba con FakeTorino: layout `[60, 61, 62, 63, 73, 82, 81, 80, 92, 99, 100, 101, 102, 103, 93]`
+  (igual en 3 ejecuciones seguidas). `circuit`: 17 cajas; espejo: 33 cajas. `unique_2q` tiene
+  **3** elementos en los dos: **2 capas únicas de CZ** (7 CZ cada una, pares par/impar, 14 qubits,
+  refs `rcbaA` y `r1eaA`) **+ la caja de medidas** (15 qubits, sin InjectNoise; es la que el
+  laboratorio usa para TREX con `noise_learner_result[-1]`). **El espejo tiene las mismas 2 capas
+  con las mismas refs**, así que un único modelo vale para los dos circuitos.
+- `modelo_ruido_io.py`: `guardar_modelo(ruta, modelo, metadatos)` / `cargar_modelo(ruta)`.
+  `modelo` = `dict[ref -> PauliLindbladMap]` **local a la caja** (`num_qubits` = 14). Comprobado:
+  el índice local k de SLC es el k-ésimo qubit físico de la caja **en orden creciente**
+  (117/117 términos de peso 2 de `generate_noise_model_paulis` en aristas reales; con el orden
+  interno de la caja solo 18/117). En el JSON, `qubits` = físicos ordenados y los índices de
+  `generadores` son físicos (formato de INTERFAZ §3). `metadatos` al guardar necesita
+  `backend`, `receta`, `layout` y `qubits_por_ref` (de `preparacion.qubits_por_ref`); `fecha`
+  opcional. Ida y vuelta probada con un modelo de juguete.
+- No comprobado: que `NoiseLearnerV3Result.to_pauli_lindblad_map()` del hardware use también 14
+  qubits locales (no se puede sin QPU). Su docstring dice «indexed in physical qubit order», que
+  encaja con la convención ordenada.
+- Siguiente: A3 (modelo de ruido, vía c).
+
+## 28/11/2026 ~12:35 · A3 · en curso
+
+- Respuesta del vigilante a la receta (opción 1) apuntada en `REVISAR.md`. Parte opcional de
+  `NoiseLearnerV3` en local: **no realizada por decisión del equipo**.
+- `x_pulse_type` de `AddPostSelectionMeasures` (inspeccionado): solo `"xslow"` (por defecto,
+  `XSlowGate`) y `"rx"` (20 × `RX(π/20)`). Comunicado al vigilante; se usa en A4.
+- **Corriendo en segundo plano:** `src/comun/modelo_ruido.py` (construye, guarda e inyecta el modelo).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 12:32 · A3 · hecha · commit `271f71a`
+
+- `src/comun/modelo_ruido.py` → `resultados/comun/modelo_ruido_FakeTorino.json` (receta y derivación
+  en el campo `receta`) y `resultados/comun/inyeccion_FakeTorino.json` (comprobaciones). 532 s.
+- Modelo: refs `rcbaA` y `r1eaA`, 159 generadores cada una, **105 no nulos** (7 CZ × 15 Paulis),
+  γ por capa (PEC completo) 1,0639 y 1,0690. Mismo modelo construido desde `circuit` y desde el
+  espejo. Se carga con `cargar_modelo` y coincide término a término.
+- Comprobaciones con el modelo **cargado del JSON**:
+  - todo término con λ > 0 está dentro de un CZ de su capa (assert);
+  - aplanado sin ruido = referencia exacta para los dos circuitos (diferencia < 1e-9);
+  - espejo con `PauliLindbladError` en Aer (10 000 disparos, semilla 1234): **0,7190 ± 0,0039**;
+    con muestreo independiente (`PauliLindbladMap.sample` + `Statevector`, 1550 muestras):
+    0,7190 ± 0,0098; diferencia 0,003 σ;
+  - `circuit` con ruido inyectado: 0,6162 ± 0,0021 (16 cajas con ruido; el espejo tiene 32).
+- Para B y C: `from comun.modelo_ruido import construir_modelo, circuito_compacto` (el circuito
+  compacto de 15 qubits con el ruido inyectado sirve como «QPU simulada» con modelo conocido).
+- Siguiente: A4 (SLC), versión pequeña (6 qubits, 2 pasos) primero.
+
+## 28/11/2026 ~12:50 · git · instrucciones del vigilante
+
+- 12:45: a petición del vigilante, `git pull --no-rebase --no-edit origin main` (merge limpio; trae
+  `e006fc7`: regla de `git add` solo de las rutas propias en `CLAUDE.md`).
+- **INSTRUCCIÓN DEL EQUIPO (sustituye a la regla 7 sobre push):** push SOLO con la orden exacta
+  `git push origin agente-a-slc`; nunca a main ni a upstream, nunca `--force`, nunca pull requests.
+  Push cada vez que escriba `LISTO PARA SINCRONIZAR` y al final de la sesión. Antes de cada push,
+  `git status`: nada fuera de mis carpetas y nada que parezca una credencial (repo público). No hace
+  falta `git status` limpio; `.claude/` sin seguir no se añade nunca. No editar las instrucciones de
+  `AGENTE.md`, solo marcar casillas. `git pull`: solo cuando lo pida el vigilante (regla 7).
+- Nota: en A3 añadí a `AGENTE.md` la frase «(Parte opcional no realizada por decisión del equipo.)»,
+  como pidió el vigilante. A partir de ahora solo marco casillas.
+- Sin terminar ni commitear: `src/slc/nucleo.py` (A4, sin probar).
+- 12:52 · Primer push hecho: `git push origin agente-a-slc` (`aaa7ca9..046ea8a`). Funciona.
+
+## 28/11/2026 13:05 · A4 · versión pequeña hecha, A4 parada por una pregunta
+
+- `src/slc/nucleo.py` (SLC portado del laboratorio) y `src/slc/prueba_pequena.py` (6 qubits, 2 pasos,
+  observable Z2Z3, FakeTorino, layout `[36, 29, 28, 27, 17, 8]`, opciones del laboratorio:
+  128 aleatorizaciones × 64 disparos, `bias_tolerance=1e-6`, `x_pulse_type="rx"`).
+- **El `Executor` local acepta programas con samplex** (`Executor(mode=AerSimulator)` →
+  `run_quantum_program` de `fake_provider`). 4 elementos ≈ 35–40 s. `x_pulse_type="rx"` funciona en
+  simulación **sin copiar el target**: el `AerSimulator` genérico acepta `rx` (no se tocó FakeTorino).
+- Ruido del simulador = solo el modelo de A3, como `PauliLindbladError` tras cada CZ (el modelo se
+  factoriza exactamente por pares). Bug encontrado y corregido: el `NoiseModel` salía vacío (Paulis
+  `II` por un `zip` al revés); ahora hay un assert que lo detecta.
+- Semilla: el modo local ignora la del `AerSimulator`; se fija con
+  `Executor(..., options={"simulator": {"seed_simulator": s}})`. Comprobado que es reproducible.
+- SLC usa multiprocessing: en Windows, todo script que lo llame necesita `if __name__ == "__main__":`.
+- Resultados (3 semillas, `resultados/slc/prueba_pequena.json`):
+  - espejo: sin mitigar 0,9136; SLC **0,9934** (semillas 0,934 / 1,024 / 1,022; desv. 0,052).
+  - `circuit`: sin mitigar 0,7190 (|error| 0,031); SLC 0,7563 (|error| 0,006). γ = 1,077 (circuit),
+    1,224 (espejo); sesgo acotado 0. Post-selección node/edge = sin post-selección (no hay ruido de
+    lectura ni fugas en el simulador, es lo esperado).
+- **Problema:** la barra de error de `executor_expectation_values` trata los 8192 disparos como
+  independientes, pero el signo de PEC va por aleatorización. Error real (desv. de los 128 valores por
+  aleatorización / √128) en `circuit`: 0,010–0,014 frente a 0,0084; en el espejo la dispersión entre
+  semillas es 0,05 frente a 0,0074. Pregunta en `REVISAR.md`.
+- Curiosidad no explicada: las semillas 1235 y 1236 dan exactamente el mismo valor mitigado de
+  `circuit` (0,758652) con datos distintos (3 y 9 aleatorizaciones con signo −). Probablemente
+  coincidencia de la suma entera; no comprobado.
+
+## 28/11/2026 13:30 · A4 · barra de error y semillas resueltas; A4 parada por pregunta (15 qubits)
+
+- Respuesta del vigilante (opción 1 para la barra de error, investigar las semillas) en `REVISAR.md`.
+- **Semillas 1235/1236:** los datos en bruto del elemento `circuit` son **distintos** (`meas` difiere
+  en el 52 % de los bits, `measurement_flips` en el 54 %, `pauli_signs` en el 2 %; 113 de 128 valores
+  por aleatorización distintos). La semilla llega a todo. La media coincide porque el estimador es
+  γ·S/8192 con S = suma entera de paridades con signo, y S = 5772 en las dos (1235: 9 aleatorizaciones
+  con signo −, S sin signo 5276; 1236: 3 con signo −, S sin signo 5656). Probabilidad ~0,3 %.
+- **Barra de error** implementada en `nucleo.valor_item`: `error` = desv. (ddof=1) de los estimadores
+  por aleatorización / √n; también `error_executor`, nº de aleatorizaciones usadas/excluidas,
+  disparos aceptados mín./máx. y `aviso_ponderar`.
+- Versión pequeña repetida (3 semillas, valores idénticos a los anteriores): espejo SLC
+  **0,9934 ± 0,0200** (por ejecución ± 0,029–0,043; antes la librería daba ± 0,007–0,009);
+  `circuit` SLC 0,7563 ± 0,0073 (|error| 0,006 = 0,9 σ). Sin aviso de ponderar (64/64 aceptados).
+- **15 qubits, solo parte clásica** (modelo de A3, layout comprobado igual al del JSON):
+  `circuit` γ = 1,789 (γ² 3,20; PEC completo γ² 7,83), 25 s; espejo γ = 4,116 (γ² 16,9; PEC completo
+  γ² 61,3), 85 s; sesgo acotado ≈ 0. Plantilla con 24 qubits activos (15 + espectadores).
+- **Tiempo de simulación (24 qubits):** `automatic` (statevector) 5,6 s/disparo; `matrix_product_state`
+  80 ms/disparo (mismo valor con la misma semilla). Con 128 × 64, un elemento ≈ 11 min con MPS.
+- `boxed_circuit` no conserva `.layout` (comprobado): `preparar_items` no puede deducir el layout.
+- Pregunta en `REVISAR.md`.
+- ~13:35 · Instrucción del vigilante: «cuando termines de hacer esto, haz un bucle de revisión para
+  comprobar que todo es correcto y apuntas las preguntas que te plantees al final del bucle de
+  revisión». Pendiente de hacer al terminar A4 (o antes, si el vigilante lo pide).
+
+## 28/11/2026 ~14:05 · A4 · 15 qubits en curso
+
+- Respuestas del vigilante (MPS, 8192 × 1, criterio a 2σ, espejo corto, contrato) en `REVISAR.md`.
+  Siguiente después de A4: el bucle de revisión.
+- **MPS sin truncamiento frente a statevector** (`src/slc/comprobar_mps.py`, espejo 6 qubits, 128 × 64,
+  semilla 1234): **bits medidos idénticos**; espejo SLC 1,0212 ± 0,0325 y sin mitigar 0,9197 ± 0,0047
+  con los dos métodos (diferencia 0 σ). → `resultados/slc/comprobar_mps.json`.
+- `src/slc/pipeline.py`: `preparar_items` / `posprocesar` con el contrato aprobado (`boxed_espejo`,
+  `boxed_espejo_corto`, `layout`, `observable` en `**opciones`, documentado en la docstring) y
+  `espejo_corto()` (4 + 4 pasos). Metadatos JSON-serializables (reversers y resumen de post-selección
+  incluidos); comprobado pasándolos por `json.dumps/loads`. Valor principal: post-selección
+  "node" + TREX (si hay mapa de medida) + γ, como la celda 46 del laboratorio.
+- **Espejo corto:** mismas 2 capas únicas de CZ (refs del modelo), **γ = 1,553 (γ² 2,41)**.
+- **Corriendo en segundo plano (5 procesos en paralelo, `src/slc/prueba_15q.py`, 8192 × 1, MPS):**
+  `circuit` s1234, espejo s1234, espejo corto s1234 (mitigado + sin mitigar); espejo s1235 y s1236
+  (solo mitigado).
+- ~14:00 · **Info del integrador (contrato, igual para SLC y PNA):** (1) espejo corto mitigado y sin
+  mitigar, y `posprocesar` devuelve `"espejo_corto": {"valor", "error"}`; (2) los tres circuitos usan el
+  mismo `observable_isa` y el mismo `layout`, y si la disposición final de alguno no coincide, error
+  claro y preguntar; (3) `layout=` y `observable=` obligatorios; `boxed_espejo=` y
+  `boxed_espejo_corto=` opcionales (None → no se añade y la clave vale None en `posprocesar`).
+  **Aplicado en `pipeline.py`** y probado: layout OK en los tres circuitos; un espejo corto
+  transpilado con el layout invertido da ValueError claro; sin `layout` da ValueError; con los
+  opcionales None el programa tiene 2 elementos y `posprocesar` da `espejo: None`,
+  `espejo_corto: None`. (Las 5 simulaciones en curso usan la versión anterior, que añade los mismos
+  elementos: no cambia nada para ellas.)
+
+## 28/11/2026 14:45 · A4 en curso + bucle de revisión (parte 1)
+
+- 14:28 · Terminó el **espejo corto** (s1234, 8192 × 1, 2023 s): SLC **1,0145 ± 0,0130** (1,12σ de 1,
+  compatible); sin mitigar 0,8667 ± 0,0055. Lo commiteó la copia (fork) de esta conversación
+  (`5b4fe40`); aclarado con el vigilante, sigo yo.
+- Siguen corriendo: `circuit` s1234, espejo s1234 (2 elementos) y espejo s1235 y s1236 (solo
+  mitigado). ~123 ms por disparo con los 5 procesos a la vez: el espejo completo (32 capas) tardará más.
+- **Revisión, comprobado:**
+  - `elegir_layout` es determinista en FakeTorino: con `seed_transpiler` 1–5 sale siempre el mismo
+    layout (`VF2Layout`: `SOLUTION_FOUND`, elige por errores del backend). En la QPU depende de la
+    calibración: C debe llamar a `elegir_layout` **una sola vez** y reutilizar ese layout.
+  - `nucleo.agregar_item` usaba solo `bases[0]` sin comprobarlo: añadido un ValueError si el
+    observable necesita más de una base (Z6Z7 necesita 1; Z6Z7 + X6X7 necesitaría 2).
+- 14:42 · Vigilante: «vale, espera hasta las 15:30». Si a las 15:30 no han terminado, preguntar qué
+  hacer (opciones: pararlas y relanzar el espejo con menos aleatorizaciones, o quedarse con el espejo
+  corto) antes de tocar nada.
+- **Revisión, pendiente de las simulaciones:** comparar los valores sin mitigar del `Executor`
+  con los de A3 (ver abajo).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 14:50 · pipeline SLC utilizable (A4 AÚN NO CERRADA)
+
+Commit: el de esta entrada (ver `git log`; código en `8735801` y anteriores). **A4 no está marcada:**
+falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 15:30).
+
+- **Para C:** `src/slc/pipeline.py` → `preparar_items(program, boxed_circuit, observable_isa, modelo,
+  backend, layout=..., observable=..., boxed_espejo=..., boxed_espejo_corto=..., num_randomizations=...)`
+  y `posprocesar(resultado, metadatos, resultado_aprendizaje)`. Contrato del integrador aplicado
+  (espejos opcionales → None; layout comprobado en los tres circuitos). `espejo_corto()` crea el
+  espejo 4 + 4. `QuantumProgram(shots=..., noise_maps=modelo)` lo crea C. Metadatos JSON-serializables.
+  Uso de ejemplo: `src/slc/prueba_15q.py`.
+- **Para B y C:** `slc.nucleo.simulador_con_modelo(modelo, qubits_por_ref, method="matrix_product_state")`
+  (Aer cuyo único ruido es el modelo de A3); `slc.nucleo.valor_item` (barra de error por
+  aleatorización). Semilla del `Executor` local: `options={"simulator": {"seed_simulator": s}}`.
+  MPS sin truncamiento = statevector bit a bit y 70 veces más rápido con 24 qubits. Todo script que use
+  SLC necesita `if __name__ == "__main__":`. Llamar a `elegir_layout` una sola vez.
+- **Cifras (FakeTorino, modelo de A3):** γ de SLC: `circuit` 1,789 (γ² 3,2), espejo 4,116 (γ² 16,9),
+  espejo corto 1,553 (γ² 2,41). Espejo corto, 8192 × 1: SLC 1,0145 ± 0,0130 (1,1σ de 1); sin mitigar
+  0,8667 ± 0,0055. Con γ² ≈ 17, el espejo completo con 128 aleatorizaciones tendría una barra de ±0,35:
+  conviene muchas aleatorizaciones con pocos disparos cada una.
+- Tiempo de simulación con 8192 × 1 y 15 qubits: el espejo corto tarda ~17 min por elemento; `circuit`
+  y el espejo completo, más de 4 veces eso (MPS crece con el entrelazamiento).
+- ~14:50 · Terminó **espejo s1236 (solo mitigado)**: SLC **1,0430 ± 0,0440** (0,98σ de 1, compatible).
+  Executor 4337 s (72 min) para 1 elemento. Aviso en la salida: «Reached user-specified time out of
+  60 seconds!»: alguna cota de SLC del espejo agotó `timeout=60` (laboratorio). Las cotas no
+  terminadas valen 2 (conservadoras), así que γ puede estar sobreestimado, sin sesgo. Para A5.
+- ~14:52 · Terminó **espejo s1235 (solo mitigado)**: SLC **1,0229 ± 0,0440** (0,52σ de 1). 4353 s.
+  Dos avisos de timeout de 60 s, pero el mismo γ = 4,1157. Media de 1235 y 1236: 1,0330 ± 0,0311
+  (1,06σ). Falta la semilla 1234 (va con el sin mitigar, 2 elementos).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 ~14:55 · resultados del espejo completo (semillas 1235 y 1236)
+
+- Instrucción del vigilante: «súbelos y luego subes el resto» → push ahora y otro push con cada
+  resultado que falte (`circuit` s1234 y espejo s1234).
+- `resultados/slc/15q_espejo_s1235_8192x1.json` y `15q_espejo_s1236_8192x1.json`: espejo completo,
+  15 qubits, SLC, 8192 × 1, solo mitigado: 1,0229 ± 0,0440 y 1,0430 ± 0,0440; media 1,0330 ± 0,0311.
+  A4 sigue sin cerrar.
+- (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
+  espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
