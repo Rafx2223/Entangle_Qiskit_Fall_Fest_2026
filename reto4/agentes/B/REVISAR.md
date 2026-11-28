@@ -37,3 +37,15 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   (c) adelantar la parte de B3 que no depende de A: leer la API real de `QuantumProgram`/
       samplomatic y dejar escrito `src/pna/pipeline.py` (`preparar_items`, `posprocesar`), sin poder
       probarlo hasta que llegue `encajonar`.
+
+## 13:27 · Documento LaTeX de B2 · PENDIENTE
+- El vigilante pide guardar su LaTeX en `agentes/B/pna_tex` con su versión compilada, pasarla por el
+  chat y subirla. Guardado en `agentes/B/pna_tex/pna_b2.tex` (cifras comprobadas contra
+  `resultados/pna/b2_pna_pequeno.json`: ‖O'‖₁² = 1,114² ≈ 1,24 y 1,298² ≈ 1,69).
+- No se puede compilar: en este PC no hay ningún LaTeX (`pdflatex`, `lualatex`, `xelatex`,
+  `latexmk`, `tectonic` ni `kpsewhich` en el PATH, ni MiKTeX/TeX Live en las rutas habituales).
+  Instalarlo queda fuera de lo permitido (regla 6: solo paquetes de pip en `.venv`; descargar
+  ejecutables requiere permiso).
+- Opciones: (a) lo compila una persona (Overleaf o su PC; necesita `quantikz` reciente para
+  `quantikz2`) y deja el PDF en `agentes/B/pna_tex/`; (b) autorizas instalar un compilador, diciendo
+  cuál y dónde (p. ej. MiKTeX o `tectonic`); (c) se queda solo el `.tex`.
