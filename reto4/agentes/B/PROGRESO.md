@@ -159,6 +159,7 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 ## 16:56 · Diagnóstico del sesgo (petición del vigilante: LaTeX del sesgo)
 - `src/pna/b6_sesgo.py`: en el estado ideal, los términos X/Y de Õ en `circuit` aportan −0,0107 → solo
   ~¼ del sesgo de +0,040. Indicio de sobrecorrección (coef. Z6Z7 1,208 frente a 1,128 efectivo). En
-  `INFORME.md`. **El LaTeX pedido no da tiempo antes de la hora límite (17:00):** queda pendiente.
-- Último commit del bucle.
+  `INFORME.md`. LaTeX `agentes/B/pna_tex/pna_sesgo.tex` → `pna_sesgo.pdf` (1 página, compilado y
+  revisado): síntoma, hipótesis X/Y (~¼ del sesgo), sobrecorrección y qué hacer.
+- Último commit del bucle (hora límite 17:00).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
