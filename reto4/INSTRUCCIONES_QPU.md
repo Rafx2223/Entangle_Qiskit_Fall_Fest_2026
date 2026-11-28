@@ -1,7 +1,8 @@
 # INSTRUCCIONES_QPU · lanzar el reto 4 en la QPU real (macOS)
 
-**BORRADOR** del agente C (28/11/2026, 15:45). Se completa en la tarea C6, desde las 16:30. Lo
-ejecuta **una persona**; el agente no envía nada a IBM.
+Agente C, tarea C6 (versión final, 28/11/2026). Lo ejecuta **una persona**; el agente no envía nada a
+IBM. Probado en Windows con backends falsos y dobles locales del servicio; la rama real no se puede
+probar sin hardware (ver «Qué no está comprobado», al final).
 
 Resumen: (1) preparar el entorno, (2) guardar la cuenta, (3) prueba en seco y elegir parámetros,
 (4) lanzar los dos trabajos (aprendizaje de ruido y Executor), (5) posprocesar, (6) elegir SLC o PNA
@@ -20,6 +21,9 @@ Todas las órdenes se lanzan desde la carpeta `reto4/` del repositorio, en la Te
   (1 RU = 1 min de QPU). Mira lo que te queda en la web de IBM Quantum antes de lanzar.
 
 ## 1. Entorno (solo la primera vez)
+
+Hace falta Python 3.12 (`python3.12 --version`; si no lo tienes, instálalo, por ejemplo con Homebrew o
+desde python.org).
 
 ```bash
 cd reto4
@@ -129,7 +133,8 @@ corto** M ± σ (σ: desviación típica entre aleatorizaciones / √n):
 La tabla completa (método, variante, M, σ, z = |M−1|/σ, puntuación, si es válido, fracción de disparos
 aceptados por la post-selección y circuit ± error) se imprime siempre y se guarda en el JSON del
 posprocesado (clave `eleccion`).
-- En `.venv/bin/python`, con `QPU_PERMITIDO="si"` todavía en el entorno:
+
+Para enviar el valor elegido, en `.venv/bin/python` (en la misma Terminal del paso 4):
 
 ```python
 from qc_grader.challenges.fallfest_2026.noise_buster import check_result

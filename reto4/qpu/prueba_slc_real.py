@@ -6,7 +6,8 @@ Decisión del integrador (vía el vigilante, 15:30; agentes/C/REVISAR.md):
   `resultados/comun/modelo_ruido_FakeTorino.json`, el mismo con el que se mitiga (el espejo debería
   volver a ≈ 1).
 - 4 aleatorizaciones × 1 disparo; solo `circuit` y el espejo corto (sin espejo completo).
-- PNA sigue siendo el sustituto de C (B aún no ha entregado `src/pna/pipeline.py`).
+- PNA: el real de B (`src/pna/pipeline.py`) si está en la rama (desde el merge 3e72b0f); si no, el
+  sustituto de C, con aviso.
 - Elemento a elemento: cada elemento del QuantumProgram se ejecuta como un programa de un solo
   elemento y se guarda en cuanto termina (progreso visible; nada se pierde si se para).
 
@@ -62,6 +63,8 @@ def main():
     print(f"Módulos: {usados}", flush=True)
     if not usados["SLC"].startswith("src/slc"):
         raise RuntimeError("No se encuentra src/slc/pipeline.py: esta prueba es con el SLC real")
+    if not usados["PNA"].startswith("src/pna"):
+        print("AVISO: no está src/pna/pipeline.py; PNA va con el SUSTITUTO de C", flush=True)
     layout = elegir_cadena(backend)["cadena"]
     problema_ = E.preparar_problema(backend, layout, comun)
 

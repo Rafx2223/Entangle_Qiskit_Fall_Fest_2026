@@ -76,10 +76,35 @@ nada estadísticamente.
 | Estrategia | Backend falso | Valor espejo (ideal 1) | Valor `circuit` | \|error\| vs exacto | Desv. típica (semillas) | γ o sobrecoste | Disparos totales | Tiempo de QPU estimado | Notas |
 |---|---|---|---|---|---|---|---|---|---|
 | SLC real (A) + `circuit` y espejo corto | FakeTorino, cadena C2; simulador de A (MPS, solo el modelo de A) | corto, sin mitigar: 1,0000; mitigado: 1,5534 (4 × 1: = γ·1) | −0,90 ± 0,90 | sin sentido con 4 disparos | 1 semilla (1234) | γ espejo corto 1,55 (4 × 1) | 16 (SLC) + 16 (PNA sustituto) | — | `prueba_slc_real_20261128_153350`; preparación 216 s, simulación 27 s |
+| **SLC (A) + PNA (B) reales**, `circuit` y espejo corto (C5 final) | igual | SLC 1,5534 (= γ·1); PNA 1,1587 ± 0,0005; sin mitigar 1,0000 | SLC +1,79; PNA +0,60 ± 0,60 | sin sentido con 4 disparos | 1 semilla (1234) | γ SLC espejo corto 1,55 | SLC 16; PNA 4 × 1 (mitigado) + 512 × 1 (sin mitigar, valor por defecto de B) | — | `prueba_slc_real_20261128_162346`, posprocesado `posprocesado_20261128_162946.json`; preparación 132 s, simulación 212 s (200 s el `circuit` sin mitigar de PNA, con 512 aleatorizaciones); el criterio de elección funciona (con 4 × 1 da AVISO, lo esperado) |
 
-| Estrategia | Backend falso | Valor espejo (ideal 1) | Valor `circuit` | \|error\| vs exacto | Desv. típica (semillas) | γ o sobrecoste | Disparos totales | Tiempo de QPU estimado | Notas |
-|---|---|---|---|---|---|---|---|---|---|
+Los valores de las estrategias con estadística real son los de A y B (`agentes/A/INFORME.md` y
+`agentes/B/INFORME.md`); C solo prueba el cableado de los scripts de QPU.
+
+**Simulación con sustitutos y ruido de FakeTorino** (13:48–16:23): parada sin terminar por orden del
+integrador, para liberar la CPU (≈ 55 000 s de CPU, sin resultados parciales: el Executor local no
+guarda nada hasta acabar). `resultados/qpu/prueba_local_20261128_134840/ABORTADA.txt`.
 
 ## Riesgos al pasar a la QPU real
 
-(pendiente)
+1. **La rama real no se ha ejecutado contra IBM.** Su lógica (envío, reutilización de job IDs, trabajos
+   en ERROR o CANCELLED, comprobación del presupuesto, propuesta de menos aleatorizaciones) está probada
+   con dobles locales en `qpu/prueba_flujo_qpu.py` (7 casos), y los codificadores de los dos trabajos
+   los comprobó la revisión independiente.
+2. **Índices del modelo aprendido.** Convenio comprobado en el código (samplomatic, NoiseLearnerV3, SLC,
+   modelo de A), pero no con un resultado real. `comprobar_modelo_aprendido` lo verifica antes de enviar
+   el Executor; si falla, para sin gastar más QPU.
+3. **Tiempo de QPU.** Las estimaciones usan duraciones de FakeTorino y la fórmula de IBM, sin tiempo fijo
+   por circuito (la guía no lo documenta); un trabajo grande puede partirse en sub-trabajos (+2 s cada
+   uno). Mitigación: margen respecto a los 450 s y `comprobar_presupuesto` con el uso real del
+   aprendizaje. El `dry_run` del servidor no está disponible en el plan Open.
+4. **`job.usage()` puede tardar en estar disponible** (vale 0 hasta ser definitivo): el script reintenta
+   y, si no llega, avisa y usa la estimación.
+5. **Deriva de la calibración** si se reutiliza un aprendizaje antiguo: el script muestra la fecha del
+   aprendizaje reutilizado; si es de horas antes, mejor borrar las entradas de `qpu/jobs.json` y repetir.
+6. **PNA sin mitigar con 512 aleatorizaciones** (valor por defecto de B): el plan usa las formas reales
+   del programa, pero la tabla del `DRY_RUN` escala todos los elementos con las mismas aleatorizaciones.
+7. **Backend elegido por `least_busy`.** Solo entre los que admiten puertas fraccionarias; la cadena se
+   recalcula con las calibraciones del día y queda fijada en `qpu/jobs.json` para el Executor.
+8. **Elección SLC/PNA.** Criterio automático del integrador con el espejo corto; si ningún método es
+   válido, AVISO y decide el integrador (plan B: línea base del Estimator).

@@ -50,7 +50,7 @@ Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y esper
       PNA y muestra primero el espejo de cada estrategia (con post-selección `"node"` y `"edge"`),
       luego el valor de `circuit` con su barra de error. No llama a `check_result`.
       *Hecho cuando*: funciona con los resultados de la prueba de C5.
-- [ ] **C5 · Prueba de punta a punta con `FakeTorino`.** Ejecutar el Executor en local sobre el
+- [x] **C5 · Prueba de punta a punta con `FakeTorino`.** Ejecutar el Executor en local sobre el
       backend falso. El aprendizaje de ruido no tiene versión local documentada: en la prueba,
       sustituirlo por el modelo de `resultados/comun/` (o un sustituto) y dejarlo dicho en
       `REVISAR.md`. Repetir la prueba en cuanto lleguen los pipelines de verdad de A y B.
