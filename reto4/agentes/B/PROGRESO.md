@@ -63,4 +63,6 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   y descargó quantikz de CTAN. Copiada `tikzlibraryquantikz2.code.tex` (v1.0.1, CC-BY 4.0) junto al
   `.tex` y compilado: `agentes/B/pna_tex/pna_b2.pdf`, 3 páginas. Defecto: comillas «» y · del
   subtítulo con glifos equivocados (pregunta en `REVISAR.md`, 14:42).
+- 14:44, decisión del vigilante: el PDF se queda así; en futuros documentos para tectonic/XeTeX, sin
+  `fontenc` T1 ni `inputenc`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

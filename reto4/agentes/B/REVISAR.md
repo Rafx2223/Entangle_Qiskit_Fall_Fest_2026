@@ -110,10 +110,13 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   CC-BY 4.0, de Alastair Kay) a `agentes/B/pna_tex/`; compilado con tectonic → `pna_b2.pdf`
   (3 páginas, 59 KB). Figuras, tabla y gráfica salen bien.
 
-## 14:42 · PDF de B2: comillas del subtítulo · PENDIENTE
+## 14:42 · PDF de B2: comillas del subtítulo · RESPONDIDA (14:44, el vigilante)
 - En el subtítulo, «Noise Busters» · sale como «ńNoise Bustersż ů»: tectonic usa XeTeX y el
   `\usepackage[T1]{fontenc}` del documento hace que «, » y · tomen glifos equivocados (los acentos y
   la ñ salen bien). Con pdflatex (p. ej. Overleaf) no pasaría.
 - Opciones: (a) dejarlo así; (b) en una copia `pna_b2_xe.tex` (el original no se toca), quitar
   `inputenc` y `fontenc` (innecesarios en XeTeX) y recompilar; (c) cambiar en el original esas dos
   líneas.
+- **Respuesta (14:44, el vigilante):** «déjalo así, pero tenlo en cuenta para el futuro». El PDF se
+  queda como está. En próximos documentos que se compilen con tectonic/XeTeX, no usar
+  `\usepackage[T1]{fontenc}` ni `inputenc`.
