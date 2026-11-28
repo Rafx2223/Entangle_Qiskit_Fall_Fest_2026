@@ -176,3 +176,14 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   combinada, dispersión entre semillas y σ de `circuit` respecto al exacto; si sigue a ~2 σ, explicar
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
+
+## 16:11 · Push del pipeline a `main` · PENDIENTE
+- El vigilante pide: «pushea todo el pipeline a main».
+- Conflicto: CLAUDE.md regla 7 y el prompt del bucle prohíben cualquier push que no sea
+  `git push origin agente-b-pna` («ningún otro push (otra rama, `main`, …)»), y también `merge`.
+- Estado: todo el pipeline ya está en `origin/agente-b-pna` (último `47be46b`; entrada
+  LISTO PARA SINCRONIZAR de 15:34). El integrador lo fusiona en `main`.
+- Opciones: (a) lo fusiona una persona/el integrador desde `origin/agente-b-pna` (como hizo con A);
+  (b) autorizas expresamente una excepción a la regla 7, diciendo la orden exacta (p. ej.
+  `git push origin agente-b-pna:main`, que solo funciona si `main` no ha avanzado; si ha avanzado,
+  haría falta un merge, también prohibido).
