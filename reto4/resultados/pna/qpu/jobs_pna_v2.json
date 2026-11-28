@@ -1,0 +1,82 @@
+{
+  "aprendizaje": {
+    "job_id": "dc5j1f5hdvas73br8b60",
+    "backend": "ibm_kingston",
+    "layout": [
+      54,
+      55,
+      59,
+      75,
+      74,
+      73,
+      79,
+      93,
+      92,
+      91,
+      98,
+      111,
+      110,
+      109,
+      108
+    ],
+    "fecha": "2026-11-28T20:51:24+01:00",
+    "opciones": {
+      "num_randomizations": 64,
+      "shots_per_randomization": 128,
+      "layer_pair_depths": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "bit_flip_checks": {
+        "post_circuit": {
+          "enable": true,
+          "strategy": "edge",
+          "x_pulse_type": "rx"
+        }
+      }
+    }
+  },
+  "executor": {
+    "job_id": "dc5jbrmq4uuc73aad3k0",
+    "backend": "ibm_kingston",
+    "layout": [
+      54,
+      55,
+      59,
+      75,
+      74,
+      73,
+      79,
+      93,
+      92,
+      91,
+      98,
+      111,
+      110,
+      109,
+      108
+    ],
+    "fecha": "2026-11-28T21:13:33+01:00",
+    "shots": 64,
+    "opciones": {
+      "max_err_terms": 10000,
+      "max_obs_terms": 50000,
+      "search_step": 8,
+      "num_processes": 8,
+      "K": 30,
+      "num_randomizations": 2048,
+      "num_randomizations_base_extra": 32,
+      "num_randomizations_sin_mitigar": 64,
+      "variantes_K": [
+        1,
+        10,
+        30
+      ]
+    },
+    "disparos": 331776,
+    "elementos": 34,
+    "metadatos": "resultados/pna/qpu/metadatos_20261128_211330.json"
+  }
+}

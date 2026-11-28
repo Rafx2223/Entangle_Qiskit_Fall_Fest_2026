@@ -64,15 +64,21 @@ def main():
     plt.rcParams.update({"font.size": 12})
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 7), gridspec_kw={"width_ratios": [3, 2]})
 
-    # PNA en hardware (agente B, otro método): variante elegida por B (node sin TREX); no entra en el combinado
-    pna = []
+    # PNA en hardware (agente B, otro método; no entra en el combinado). Por cada Executor, su posprocesado
+    # más reciente y la variante que elige B: la de espejo corto más cerca de 1 (con o sin TREX, node).
+    por_id = {}
     for ruta in sorted((RES / "pna" / "qpu").glob("posprocesado_*.json")):
         d = leer(ruta)
-        r = d["resultado"]["sin_trex"]
-        pna.append({"id": d["jobs"]["executor"]["job_id"], "backend": d["jobs"]["executor"]["backend"],
+        jid = d["jobs"]["executor"]["job_id"]
+        if jid not in por_id or d["fecha"] > por_id[jid]["fecha"]:
+            por_id[jid] = d
+    pna = []
+    for jid, d in sorted(por_id.items(), key=lambda kv: kv[1]["fecha"]):
+        r = min(d["resultado"].values(), key=lambda x: abs(x["espejo_corto"]["valor"] - 1))
+        pna.append({"id": jid, "backend": d["jobs"]["executor"]["backend"], "version": f"v{len(pna) + 1}",
                     "C": r["circuit"], "M": r["espejo_corto"], "variante": r["circuit"]["variante"]})
     etiquetas = ["sim. ruido\n(FakeTorino)"] + [f"{e['nombre']}\n({e['backend'].replace('ibm_', '')})" for e in ejec] + \
-        [f"PNA\n({p['backend'].replace('ibm_', '')})" for p in pna] + ["COMBINADO\n(SLC)"]
+        [f"PNA {p['version']}\n({p['backend'].replace('ibm_', '')})" for p in pna] + ["COMBINADO\n(SLC)"]
     xs = list(range(len(etiquetas)))
 
     # --- panel izquierdo: <Z6Z7> del circuito ---
@@ -101,7 +107,7 @@ def main():
             primero["excl"] = False
     for k, p in enumerate(pna):
         ax.errorbar(len(ejec) + 1 + k, p["C"]["valor"], p["C"]["error"], fmt="P", ms=8, color="tab:brown",
-                    capsize=4, label="PNA node sin TREX (otro método, fuera del combinado)" if k == 0 else None)
+                    capsize=4, label="PNA, variante elegida por B (otro método, fuera del combinado)" if k == 0 else None)
     ax.errorbar(xs[-1], comb["valor"], comb["error"], fmt="D", ms=8, color="tab:green", capsize=5,
                 label=f"combinado = {comb['valor']:.4f} ± {comb['error']:.4f}")
     ax.set_xticks(xs, etiquetas, fontsize=9, rotation=30, ha="right")
@@ -110,7 +116,7 @@ def main():
     ax.grid(axis="y", alpha=0.3)
 
     # --- panel derecho: espejo corto (ideal 1), criterio de validez ---
-    et2 = ["sim. ruido"] + [e["nombre"] for e in ejec] + ["PNA"] * len(pna)
+    et2 = ["sim. ruido"] + [e["nombre"] for e in ejec] + [f"PNA {p['version']}" for p in pna]
     for k, p in enumerate(pna):
         ax2.errorbar(len(ejec) + 1 + k, p["M"]["valor"], p["M"]["error"], fmt="P", ms=8, color="tab:brown", capsize=4)
     ax2.axhline(1, color="k", lw=1.5, label="ideal = 1")
@@ -148,7 +154,7 @@ def main():
                      f"{v[VARIANTE]['valor']:.4f} ± {v[VARIANTE]['error']:.4f} | {abs(v[VARIANTE]['valor']-exacto):.4f} | "
                      f"{m['valor']:.4f} ({e['z']:.1f}σ) | {'sí' if e['valida'] else 'no'} |")
     for p in pna:
-        filas.append(f"| PNA (`{p['id']}`, otro método, fuera del combinado) | {p['backend']} | — | — | "
+        filas.append(f"| PNA {p['version']} (`{p['id']}`, otro método, fuera del combinado) | {p['backend']} | — | — | "
                      f"{p['C']['valor']:.4f} ± {p['C']['error']:.4f} ({p['variante']}) | {abs(p['C']['valor']-exacto):.4f} | "
                      f"{p['M']['valor']:.4f} | — |")
     filas.append(f"| **COMBINADO** | — | — | — | **{comb['valor']:.4f} ± {comb['error']:.4f}** | "

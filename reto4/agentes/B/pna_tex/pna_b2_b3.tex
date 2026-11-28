@@ -13,7 +13,7 @@
 \newcommand{\Lt}{\tilde{\Lambda}}
 
 \title{PNA: de 6 a 15 qubits\\[2pt]
-\large Reto 4 «Noise Busters» · agente B · tareas B2, B3 y B4}
+\large Reto 4 «Noise Busters» · agente B · tareas B2, B3, B4 y B6}
 \date{28/11/2026}
 \begin{document}
 \maketitle
@@ -285,5 +285,127 @@ términos $X/Y$ del top 10 frente a \texttt{max\_obs\_terms} (escala logarítmic
 Subir \texttt{max\_obs\_terms} solo tendría sentido \emph{después} de medir también los términos con
 $X/Y$ (sección anterior). No comprobado en B4 reducido: barrido de \texttt{max\_err\_terms},
 \texttt{search\_step} y número de términos medidos, y el efecto real sobre el valor (sin simular).
+
+\clearpage
+\part*{B6 · PNA en hardware real: ibm\_kingston}
+
+\section{Qué se lanzó}
+Una única ejecución pensada para obtener la curva sesgo–varianza de PNA: se calcula $\tilde O$ con
+\texttt{max\_err\_terms} $=$ \texttt{max\_obs\_terms} $=10^4$, se miden sus $K=300$ términos mayores (más los
+que caen gratis en esas bases: unas 100 bases por circuito, un elemento del programa por base) y, en el
+posprocesado, se recalcula PNA con solo los $K'$ mayores ($K'=1,10,30,100,300$) usando \emph{los mismos datos}.
+\begin{itemize}
+\item Aprendizaje NoiseLearnerV3 \texttt{dc5i605hdvas73br6vv0}; Executor \texttt{dc5i7sanj2vs73dlie1g}
+  (219 elementos, 266\,256 disparos; base principal 4096 aleatorizaciones $\times$ 16, extras 39 $\times$ 16).
+\item Cadena \texttt{[50, 51, 58, 71, 70, 69, 78, 89, 90, 91, 98, 111, 110, 109, 108]}; espejo corto y
+  \texttt{circuit} en el mismo trabajo.
+\item Referencia en el mismo chip: SLC (Executor \texttt{dc5funthdvas73br3q30}, 262\,144 disparos).
+\end{itemize}
+
+\section{Resultados}
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & espejo corto (ideal 1) & \texttt{circuit} \\
+\midrule
+sin mitigar & $0{,}801\pm0{,}028$ & $0{,}547\pm0{,}041$ \\
+\textbf{PNA node, sin TREX} & $\mathbf{1{,}0045\pm0{,}0053}$ & $\mathbf{0{,}7145\pm0{,}0074}$ \\
+PNA edge, sin TREX & $0{,}9672\pm0{,}0033$ & $0{,}6884\pm0{,}0045$ \\
+PNA sin PS + TREX$^{*}$ & $0{,}9834\pm0{,}0035$ & $0{,}7021\pm0{,}0044$ \\
+PNA node + TREX$^{*}$ & $1{,}0813\pm0{,}0057$ & $0{,}7693\pm0{,}0079$ \\
+PNA edge + TREX$^{*}$ & $1{,}0412\pm0{,}0036$ & $0{,}7412\pm0{,}0049$ \\
+\midrule
+SLC node, sin TREX & $0{,}988\pm0{,}011$ & $0{,}699\pm0{,}012$ \\
+SLC edge + TREX & $0{,}992\pm0{,}010$ & $0{,}696\pm0{,}011$ \\
+\bottomrule
+\end{tabular}
+\caption{ibm\_kingston. PNA con $K=300$ (y $K'=300$); SLC del lote \texttt{rafa\_2}. $^{*}$TREX con el
+alineamiento corregido (sección~\ref{sec:trex}).}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../../../resultados/pna/figuras/b6_curva_hw.png}
+\caption{Curva sesgo–varianza de PNA en hardware frente a $K'$ (términos medidos), con las bandas de
+SLC en el mismo chip. Sin valor exacto: son datos de hardware.}
+\end{figure}
+
+\section{Lectura}
+\begin{itemize}
+\item \textbf{Validación con el espejo corto (v1):} PNA node sin TREX lo deja en $1{,}0045\pm0{,}0053$ ($0{,}8\,\sigma$
+  de 1). Con $K'=1$ (solo reescalar $Z_6Z_7$) se pasa ($1{,}0215$): los términos con $X/Y$ cuentan.
+\item \textbf{Convergencia:} a partir de $K'\approx30$ el valor no cambia ($<0{,}001$) y la barra apenas crece
+  ($0{,}0069\to0{,}0073$): medir 30 términos basta; más bases solo cuestan disparos.
+\item \textbf{TREX con post-selección sobrecorrige} en esta ejecución (espejo corto $1{,}04$–$1{,}08$, ya con
+  el alineamiento corregido); TREX sin post-selección deja el espejo en $0{,}983$.
+\item \textbf{Frente a SLC:} PNA node da \texttt{circuit} $=0{,}7145\pm0{,}0074$ y SLC $\approx0{,}70\pm0{,}011$:
+  difieren en $\sim0{,}016$ ($1{,}2\,\sigma$ combinado). PNA tiene menor barra con la mitad de disparos por
+  circuito, pero en simulación mostró un sesgo positivo de $0{,}02$–$0{,}04$ en \texttt{circuit} que el espejo
+  corto no detecta: la diferencia con SLC es compatible con ese sesgo.
+\end{itemize}
+
+\section{Un fallo nuestro en TREX}\label{sec:trex}
+\sloppy
+Con varios términos, \texttt{executor\_expectation\_values} aplica los factores de TREX \emph{por posición}
+a los términos del observable virtual, pero los calculábamos sobre el observable canónico, que
+\texttt{get\_measurement\_bases} ordena de otra forma: solo 5 de 38 (espejo corto) y 1 de 42 (\texttt{circuit})
+quedaban en su sitio, así que $Z_6Z_7$ recibía el factor de un término de peso 8 (en la primera versión de
+la tabla, node + TREX daba $1{,}20$ en el espejo corto). Con un solo término (SLC) no ocurre. Se corrigió
+construyendo el canónico término a término (\texttt{apply\_layout}, que conserva el orden) y se comprobó con
+un mapa de medida sintético; los datos de v1 se reprocesaron sin gastar QPU.
+
+\clearpage
+\part*{B6 · PNA v2 en hardware: la configuración del tutorial}
+
+\section{Qué cambia respecto a v1}
+Se siguió el tutorial de PNA de IBM, adaptado a nuestro circuito:
+\begin{itemize}
+\item aprendizaje con $64\times128$ (v1: $32\times128$); cadena nueva de menor error con la calibración del
+  momento:\newline {\small\texttt{[54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]}};
+\item \texttt{search\_step} $=8$ y 8 procesos; 64 disparos por aleatorización (v1: 16);
+\item nuestro ángulo es $R_X(\pi/4)$ (el tutorial usa $\pi/8$): el circuito está más lejos de Clifford y
+  $\tilde O$ es más ancho, así que se subió \texttt{max\_obs\_terms} a $5\cdot10^4$ (solo CPU);
+\item $K=30$ (la curva de v1 converge ahí): 14 bases en \texttt{circuit} y 18 en el espejo corto;
+\item TREX ya corregido.
+\end{itemize}
+Aprendizaje \texttt{dc5j1f5hdvas73br8b60}; Executor \texttt{dc5jbrmq4uuc73aad3k0} (34 elementos, 331\,776 disparos).
+
+\section{Resultados}
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & espejo corto (ideal 1) & \texttt{circuit} \\
+\midrule
+sin mitigar & $0{,}862\pm0{,}007$ & $0{,}586\pm0{,}013$ \\
+PNA sin PS + TREX & $0{,}9410\pm0{,}0017$ & $0{,}6613\pm0{,}0025$ \\
+PNA node, sin TREX & $0{,}9711\pm0{,}0022$ & $0{,}6807\pm0{,}0040$ \\
+\textbf{PNA node + TREX} & $\mathbf{1{,}0019\pm0{,}0023}$ & $\mathbf{0{,}7022\pm0{,}0042}$ \\
+PNA edge + TREX & $0{,}9881\pm0{,}0016$ & $0{,}6906\pm0{,}0028$ \\
+\midrule
+PNA v1, node sin TREX & $1{,}0045\pm0{,}0053$ & $0{,}7145\pm0{,}0074$ \\
+SLC edge + TREX (\texttt{rafa\_2}) & $0{,}992\pm0{,}010$ & $0{,}696\pm0{,}011$ \\
+\bottomrule
+\end{tabular}
+\caption{PNA v2 en ibm\_kingston ($K=30$), con v1 y SLC en el mismo chip como referencia.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../../../resultados/pna/figuras/b6_curva_hw_v1_v2.png}
+\caption{PNA v1 y v2 en hardware frente a $K'$, con la banda de SLC. Sin valor exacto: son datos de hardware.}
+\end{figure}
+
+\section{Lectura}
+\begin{itemize}
+\item \textbf{PNA + post-selección (node) + TREX deja el espejo corto en $1{,}0019\pm0{,}0023$} ($0{,}8\,\sigma$ de 1):
+  con TREX bien alineado y la configuración del tutorial se reproduce lo que el tutorial muestra.
+\item \texttt{circuit} $=0{,}7022\pm0{,}0042$: compatible con v1 ($1{,}4\,\sigma$) y con SLC ($<1\,\sigma$), con una
+  barra $\sim2{,}5$ veces menor que la de SLC.
+\item La curva converge: \texttt{circuit} $0{,}716$ ($K'=1$), $0{,}707$ ($K'=10$), $0{,}702$ ($K'=30$).
+\item Por qué en v1 PS + TREX sobrecorregía y en v2 no: no comprobado (cambian la cadena, el aprendizaje y
+  los disparos por aleatorización a la vez).
+\end{itemize}
 
 \end{document}

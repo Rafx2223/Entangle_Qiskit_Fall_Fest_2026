@@ -121,7 +121,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   queda como está. En próximos documentos que se compilen con tectonic/XeTeX, no usar
   `\usepackage[T1]{fontenc}` ni `inputenc`.
 
-## 14:58 · B3 · traer el código de A a mi rama · PENDIENTE
+## 14:58 · B3 · traer el código de A a mi rama · RESPONDIDA (15:02, el vigilante hizo merge de main)
 - A petición del vigilante («comprueba que el agente A ha subido algunos resultados») hice
   `git fetch origin` (solo actualiza las refs remotas). `origin/agente-a-slc` tiene `src/comun/`
   (`preparacion.py`, `modelo_ruido_io.py`, `modelo_ruido.py`, `referencia.py`) y
@@ -177,7 +177,24 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 19:26 · B6 · ejecución en hardware: quién la lanza y cómo · PENDIENTE
+## 20:43 · ¿Lanzar PNA v2 en QPU o quedarse con v1? · RESPONDIDA (20:50, el vigilante: v2 con todo lo del tutorial, adaptado; tener en cuenta el ángulo)
+- Con TREX corregido, la mejor variante de v1 según el espejo corto sigue siendo node sin TREX
+  (espejo 1,0045 ± 0,0053; `circuit` 0,7145 ± 0,0074). v2 (≈ 225 s de QPU) daría una segunda medida
+  independiente (más aprendizaje, cadena nueva, K = 30), útil para reproducibilidad y promedio, pero no
+  espero un salto grande.
+- Opciones: (a) quedarse con v1; (b) lanzar v2 (lo lanza la persona; `LANZAR_PNA.md`).
+
+## 20:12 · Tareas B1–B6 hechas: ¿qué hago ahora? · RESPONDIDA (20:14: «a»; jobs.json lo commiteó la persona)
+- Todas las tareas de `AGENTE.md` están marcadas. Cierre y hora límite: domingo 29/11, 9:00 y 9:30.
+- `results/jobs.json` (raíz, fuera de mis carpetas) está modificado sin commit: supongo que es vuestro
+  registro de los IDs de PNA. ¿Lo commiteo yo? Mientras no, no puedo hacer push.
+- Opciones (CLAUDE.md §4.6, propongo y no elijo): (a) figura de la curva sesgo–varianza en hardware
+  (`resultados/pna/figuras/`) y añadirla al LaTeX; (b) investigar en local por qué TREX sobrecorrige
+  (sin QPU, con los datos en bruto ya guardados); (c) nada más hasta el cierre.
+- Recomendación: (a) y luego (b).
+- **Respuesta (20:14, el vigilante):** «a». Hecho. Sigue sin respuesta lo de `results/jobs.json`.
+
+## 19:26 · B6 · ejecución en hardware: quién la lanza y cómo · RESPONDIDA (19:32, lo lanza la persona)
 - La ejecución única está preparada y probada en local (INFORME, «Ejecución única propuesta»).
 - `CLAUDE.md` tiene, sin commit y no hecho por mí, la regla 1 («Solo simuladores») borrada. Siguen en pie
   la regla 5 (no leer/crear `.env`, `~/.qiskit` ni tokens) y el `CLAUDE.md` del equipo (preguntar siempre

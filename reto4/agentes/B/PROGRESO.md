@@ -223,4 +223,50 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - **PNA node sin TREX: espejo corto 1,0045 ± 0,0053; `circuit` 0,7145 ± 0,0074.** Curva K' converge desde
   K' ≈ 30. TREX sobrecorrige (espejo 1,08–1,20): no usarlo. Tabla en `INFORME.md`.
 - B6 marcada. Pendiente de la persona: apuntar los dos IDs en `results/jobs.json` de la raíz.
+
+## 20:20 · Figura de la curva en hardware y LaTeX (opción «a» del vigilante)
+- `src/pna/b6_figura_hw.py` → `resultados/pna/figuras/b6_curva_hw.png`: PNA node/edge sin TREX frente a
+  K', con las bandas de SLC del mismo chip (lote rafa_2, Executor dc5funthdvas73br3q30: `circuit` edge+TREX
+  0,696 ± 0,011, node sin TREX 0,699 ± 0,012; espejo corto 0,992 / 0,988). Sin exacto (datos de hardware).
+- `agentes/B/pna_tex/pna_b2_b3.tex`: sección B6 (qué se lanzó, tabla, figura, lectura). Compilado: 7 páginas.
+- `results/jobs.json` (raíz) sigue modificado sin commit por la persona → no puedo hacer push.
+
+## 20:30–20:55 · TREX: fallo de implementación encontrado y corregido; v2 preparada
+- Tutorial de PNA de IBM leído (resumen en el chat): PNA + post-selección + TREX casi llega al ideal.
+- Diagnóstico con los datos de v1: con TREX, los términos «libres» (‖·‖₁ = 0,017) aportaban +0,118 en el
+  espejo corto. Causa: factores de TREX aplicados por posición a términos en otro orden (canónico ≠
+  virtual; 5/38 y 1/42 en su sitio). Corregido en `pipeline._prep_alineado`; prueba unitaria con mapa
+  sintético: OK (antes, error de hasta 0,64 en el factor).
+- `qpu_pna.py`: modos `exportar_medida` (persona) y `reposprocesar` (sin conexión; reproduce exacto los
+  valores sin TREX → `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`); versión v2 (`PNA_VERSION=v2`: K = 30,
+  extras 128 × 16, aprendizaje con 64 aleatorizaciones, cadena nueva con `elegir_qubits` de C). Plan v2:
+  aprendizaje ≥ 153 s + Executor ≈ 70 s, 33 elementos, 194 560 disparos. Instrucciones en `LANZAR_PNA.md`.
+
+## 21:05 · TREX corregido aplicado a los datos de v1
+- La persona exportó el mapa de medida (instancia `open-instance`). `qpu_pna.py reposprocesar`:
+  sin PS + TREX: espejo 0,9834 ± 0,0035, `circuit` 0,7021 ± 0,0044; node + TREX: 1,0813 / 0,7693; edge + TREX:
+  1,0412 / 0,7412; node sin TREX (sin cambios): 1,0045 / 0,7145. PS + TREX sigue sobrecorrigiendo.
+  Mapa de medida: fidelidad Z 0,944–0,992 por qubit. Tabla en `INFORME.md`.
+
+## 20:55 · v2 configurada como el tutorial (decisión del vigilante)
+- `pipeline.py`: opción `search_step`. `qpu_pna.py` v2: aprendizaje 64 × 128, cadena nueva (`elegir_qubits`),
+  `max_err_terms` 10 000, `max_obs_terms` 50 000 (ángulo π/4 > π/8 del tutorial → Õ más ancho; en
+  simulación no convergía con 10 000), `search_step` 8, 8 procesos, K = 30, 64 disparos por aleatorización
+  (principal 2048, extras 32, sin mitigar 64).
+- Plan (FakeKingston, modelo guardado): aprendizaje 4672 circuitos / 598 016 disparos / ≥ 153 s;
+  Executor 35 elementos / 333 824 disparos / ≈ 119 s. La lanza la persona (`LANZAR_PNA.md`).
+
+## 21:14 · v2 enviada por la persona (en curso)
+- Aprendizaje `dc5j1f5hdvas73br8b60` (20:51) y Executor `dc5jbrmq4uuc73aad3k0` (21:13), ibm_kingston,
+  cadena nueva `[54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]`; 34 elementos, 331 776 disparos.
+  Guardados `jobs_pna_v2.json`, el modelo aprendido y los metadatos. Falta el posprocesado (persona).
+
+## LISTO PARA SINCRONIZAR · 21:28 · PNA v2 en hardware posprocesada
+- **node + TREX: espejo corto 1,0019 ± 0,0023; `circuit` 0,7022 ± 0,0042** (mejor variante según el espejo).
+  Compatible con v1 (0,7145 ± 0,0074, 1,4 σ) y con SLC en Kingston (≈ 0,70 ± 0,011, < 1 σ). Tabla en INFORME.
+- 21:40 · Figura `resultados/pna/figuras/b6_curva_hw_v1_v2.png` (`src/pna/b6_figura_hw_v2.py`) y LaTeX
+  `pna_b2_b3.tex` actualizado: tabla de v1 con TREX corregido, sección del fallo de TREX y parte «PNA v2».
+  9 páginas.
+- Datos en bruto, mapa de medida y posprocesado en `resultados/pna/qpu/`. Pendiente de la persona: IDs en
+  `results/jobs.json` de la raíz.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

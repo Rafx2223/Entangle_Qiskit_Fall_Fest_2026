@@ -207,6 +207,73 @@ Lectura (criterio del equipo: el espejo corto decide; el exacto local NO se usa 
 - Barra: ± 0,0074 en `circuit` con ~133 000 disparos, frente a ± 0,0107 de SLC (edge+TREX, Kingston,
   262 144 disparos).
 
+**Corrección (20:45): la sobrecorrección de TREX era un fallo de implementación nuestro.**
+`executor_expectation_values` aplica los factores de TREX **por posición** a los términos del reverser
+virtual, pero los calculábamos (`trex_factors`) sobre el observable canónico de
+`map_observable_virtual_to_canonical` + `get_measurement_bases`, que ordena los términos de otra forma:
+solo 5 de 38 (espejo corto) y 1 de 42 (`circuit`) quedaban en su sitio. Cada término recibía el factor de
+otro (p. ej. Z6Z7, que pesa ~1,15, recibía el de un término de peso 8). Con un solo término (SLC, Z6Z7) no
+pasa. Arreglado en `pna/pipeline._prep_alineado` (canónico con `apply_layout`, que conserva el orden).
+Prueba unitaria con un mapa de medida sintético: ahora cada término recibe su factor (antes, error de
+hasta 0,64 en el factor). El reprocesado sin conexión (`qpu_pna.py reposprocesar`) reproduce exactamente
+los valores sin TREX; para los de TREX falta el mapa de medida del aprendizaje (lo exporta la persona).
+Los valores «+ TREX» de la tabla de arriba **no son válidos**.
+
+**Reprocesado con TREX corregido (21:05; mapa de medida `medida_dc5i605hdvas73br6vv0.json`, exportado por
+la persona; `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`):**
+
+| Variante (K = 300, mismos datos) | Espejo corto (ideal 1) | `circuit` |
+|---|---|---|
+| sin post-selección, sin TREX | 0,9135 ± 0,0032 | 0,6521 ± 0,0041 |
+| **sin post-selección + TREX** | **0,9834 ± 0,0035** | **0,7021 ± 0,0044** |
+| **node, sin TREX** | **1,0045 ± 0,0053** | **0,7145 ± 0,0074** |
+| node + TREX | 1,0813 ± 0,0057 | 0,7693 ± 0,0079 |
+| edge, sin TREX | 0,9672 ± 0,0033 | 0,6884 ± 0,0045 |
+| edge + TREX | 1,0412 ± 0,0036 | 0,7412 ± 0,0049 |
+
+- Con el alineamiento corregido desaparecen los saltos de K' = 100/300 y la contribución inflada de los
+  términos libres (principal = K' = 300 en todas las variantes). Mapa de medida razonable: fidelidad Z por
+  qubit 0,944–0,992 (Z6Z7: 0,929, factor 1,077).
+- Aun así, **post-selección + TREX sobrecorrige** (espejo 1,04–1,08): parece que post-seleccionar y luego
+  corregir la lectura con el mapa completo cuenta dos veces parte del error. No comprobado. En nuestro
+  caso no se cumple lo del tutorial (PS + TREX como lo mejor).
+- Según el espejo corto (criterio del equipo; sin usar el exacto), lo mejor sigue siendo **node sin TREX**
+  (1,0045, 0,8 σ) → `circuit` 0,7145 ± 0,0074; a continuación, **TREX sin post-selección** (0,9834, 1,7 % por
+  debajo) → `circuit` 0,7021 ± 0,0044.
+
+### B6 · PNA v2 en HARDWARE (ibm_kingston, configuración del tutorial adaptada; 28/11 20:51–21:28)
+
+Lanzada por la persona (`qpu_pna.py`, `PNA_VERSION=v2`). Aprendizaje **`dc5j1f5hdvas73br8b60`** (64 × 128),
+Executor **`dc5jbrmq4uuc73aad3k0`** (34 elementos, 331 776 disparos, 64 por aleatorización), cadena nueva de
+menor error `[54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]`, Õ con `max_err_terms` 10 000 /
+`max_obs_terms` 50 000 / `search_step` 8, K = 30 (`circuit` 14 bases, sin medir 14 % de ‖Õ‖₁ = 1,387;
+espejo corto 18 bases, 8,9 % de 1,275), TREX con el alineamiento ya corregido. Archivos en
+`resultados/pna/qpu/` (`jobs_pna_v2.json`, `crudo_dc5jbrmq4uuc73aad3k0.npz`, `medida_dc5j1f5hdvas73br8b60.json`,
+`posprocesado_dc5jbrmq4uuc73aad3k0.json`).
+
+| Variante | Espejo corto (ideal 1) | `circuit` |
+|---|---|---|
+| sin mitigar | 0,8623 ± 0,0072 | 0,5864 ± 0,0133 |
+| sin PS, sin TREX | 0,9120 ± 0,0016 | 0,6411 ± 0,0024 |
+| sin PS + TREX | 0,9410 ± 0,0017 | 0,6613 ± 0,0025 |
+| node, sin TREX | 0,9711 ± 0,0022 | 0,6807 ± 0,0040 |
+| **node + TREX** | **1,0019 ± 0,0023** | **0,7022 ± 0,0042** |
+| edge, sin TREX | 0,9577 ± 0,0016 | 0,6695 ± 0,0027 |
+| edge + TREX | 0,9881 ± 0,0016 | 0,6906 ± 0,0028 |
+
+Curva (node + TREX): `circuit` K' = 1: 0,7161 · 10: 0,7069 · 30: 0,7022; espejo corto 1,0073 · 1,0016 · 1,0019.
+
+Lectura (criterio del equipo: espejo corto; sin exacto):
+- **node + TREX deja el espejo corto en 1,0019 ± 0,0023 (0,8 σ de 1)**: con TREX bien alineado y la
+  configuración del tutorial, PNA + post-selección + TREX es la mejor variante, como en el tutorial.
+  Valor de `circuit`: **0,7022 ± 0,0042**.
+- Frente a v1 (node sin TREX, 0,7145 ± 0,0074): diferencia 0,012 (1,4 σ combinado), compatible.
+- Frente a SLC en Kingston (rafa_2: edge+TREX 0,696 ± 0,011; node sin TREX 0,699 ± 0,012): compatible a < 1 σ,
+  con una barra ~2,5 veces menor.
+- Por qué en v1 PS + TREX sobrecorregía y en v2 no: no comprobado. Diferencias: cadena (v2 con menor error
+  de lectura según la calibración), aprendizaje con el doble de aleatorizaciones y 64 disparos por
+  aleatorización.
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

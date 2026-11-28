@@ -71,7 +71,8 @@ OPCIONES_PNA = dict(K=None, max_err_terms=1000, max_obs_terms=1000, num_processe
                     num_randomizations=2048, num_randomizations_base_extra=512,
                     num_randomizations_sin_mitigar=512, umbral_sin_medir=0.05, umbral_como_error=False,
                     x_pulse_type="rx", inject_noise_before=False,  # True solo como control (B6)
-                    variantes_K=(1, 10, 30, 100, 300))  # curva sesgo-varianza en posprocesar (B6, 19:20)
+                    variantes_K=(1, 10, 30, 100, 300),  # curva sesgo-varianza en posprocesar (B6, 19:20)
+                    search_step=4)  # 8 en el tutorial de IBM (v2)
 # 28/11 16:50, QPU real (ibm_fez, aprendizaje dc5fdluq4uuc73aa7ae0): los términos con X/Y del top 10
 # pesan 7,0 % en circuit y 10,9 % en el espejo corto. Con solo la base Z, PNA quedaría sesgado y el
 # espejo corto no serviría para validarlo: el integrador decide lanzar solo SLC (PNA fuera del trabajo 2).
@@ -135,7 +136,8 @@ def observable_pna(boxed, obs_isa, modelo, layout, o):
     t = time.time()
     mit = generate_noise_mitigating_observable(
         boxed, obs_isa, modelo, max_err_terms=o["max_err_terms"], max_obs_terms=o["max_obs_terms"],
-        num_processes=o["num_processes"], inject_noise_before=o.get("inject_noise_before", False))
+        num_processes=o["num_processes"], inject_noise_before=o.get("inject_noise_before", False),
+        search_step=o.get("search_step", 4))
     t_pna = time.time() - t
     if np.any(np.abs(mit.coeffs.imag) > 1e-12):
         raise ValueError("Õ con coeficientes complejos")
@@ -239,17 +241,29 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
     return meta
 
 
+def _prep_alineado(obs_virtual, layout, canonical_qubits):
+    """prep de valor_item con el reverser canónico ALINEADO término a término con el virtual.
+
+    Corrección del 28/11 (~20:45): `executor_expectation_values` aplica los factores de TREX por POSICIÓN
+    a los términos del reverser virtual («matching rescale factor»), pero `trex_factors` los calculaba
+    sobre `get_measurement_bases(map_observable_virtual_to_canonical(...))`, que ordena los términos de
+    otra forma (comprobado: solo 5 de 38 y 1 de 42 en la misma posición). Con observables de un solo
+    término (SLC) no pasa nada; con Õ el factor de un término iba a otro. Aquí el canónico se obtiene
+    de cada observable virtual con `apply_layout`, que conserva el orden."""
+    perm = [list(canonical_qubits).index(q) for q in layout]  # virtual i → índice canónico
+    _, rev_meas = get_measurement_bases(obs_virtual)
+    rev_canon = {b: [None if o is None else o.apply_layout(perm, num_qubits=len(canonical_qubits)) for o in obs]
+                 for b, obs in rev_meas.items()}
+    return {"gamma": 1.0, "reverser_meas": rev_meas, "reverser_canon": rev_canon}
+
+
 def _prep_sub(obs_json, rangos, Kp, layout, canonical_qubits):
     """prep de valor_item para los términos de una base con rango < Kp (None si no queda ninguno)."""
     op = _spo_de_json(obs_json)
     sel = [i for i, r in enumerate(rangos) if r < Kp]
     if not sel:
         return None
-    sub = op[sel]
-    obs_canon = map_observable_virtual_to_canonical(sub, list(layout), canonical_qubits)
-    _, rev_canon = get_measurement_bases(obs_canon)
-    _, rev_meas = get_measurement_bases(sub)
-    return {"gamma": 1.0, "reverser_meas": rev_meas, "reverser_canon": rev_canon}
+    return _prep_alineado(op[sel], layout, canonical_qubits)
 
 
 def _combinar(partes):
@@ -272,9 +286,13 @@ def posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict:
         else:  # metadatos de la versión B3 (una sola base)
             elem = [{"indice": m["indice_mitigado"], "reverser_meas": m["reverser_meas"],
                      "reverser_canon": m["reverser_canon"]}]
-        preps = [({"gamma": 1.0, "reverser_meas": _reverser_de_json(e["reverser_meas"]),
-                   "reverser_canon": _reverser_de_json(e["reverser_canon"])}, resultado_programa[e["indice"]])
-                 for e in elem]
+        if "elementos_mitigado" in m:  # reverser canónico alineado (ver _prep_alineado)
+            preps = [(_prep_alineado(_spo_de_json(e["observable"]), metadatos["layout"], m["canonical_qubits"]),
+                      resultado_programa[e["indice"]]) for e in elem]
+        else:
+            preps = [({"gamma": 1.0, "reverser_meas": _reverser_de_json(e["reverser_meas"]),
+                       "reverser_canon": _reverser_de_json(e["reverser_canon"])}, resultado_programa[e["indice"]])
+                     for e in elem]
         prep_s = {"gamma": 1.0, "reverser_meas": _reverser_de_json(m["reverser_meas_sin"]),
                   "reverser_canon": _reverser_de_json(m["reverser_canon_sin"])}
         ps = _resumen_ps_de_json(m["post_selector"])
