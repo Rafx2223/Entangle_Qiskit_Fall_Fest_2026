@@ -70,6 +70,18 @@ en Heron (no comprobado aquí, la fija C con su tabla de tiempos), ≈ 5–8 s d
 Control: el quickstart oficial (10 q, 3 pasos, rzz) da exactamente lo publicado: 207 términos;
 ideal 0,8073, ruidoso 0,6431, PNA 0,8071 (7,4 s). Datos: `resultados/pna/b2_pna_pequeno.json`.
 
+### Diagnóstico del sesgo (16:55, `src/pna/b6_sesgo.py` → `resultados/pna/b6_sesgo.json`)
+
+Evaluando Õ (1000 términos) sobre el estado **ideal** con Statevector (solo calibrar, orden de
+magnitud): la parte X/Y de `circuit` aporta solo **−0,0107**. Explica como mucho ~¼ del sesgo
+observado (+0,040), así que **la hipótesis de los términos X/Y es incompleta**. Medir los K mayores
+términos X/Y dejaría sin medir −0,0007 (K = 10, 8 bases), −0,00006 (K = 30, 18 bases).
+Pista: el ruidoso exacto de A3 para `circuit` es 0,6162 ± 0,0021 → factor efectivo 0,6953/0,6162 ≈
+1,128, mientras que el coeficiente de Z6Z7 en Õ es 1,208: apunta a **sobrecorrección** (origen no
+comprobado: truncación de los generadores con `max_err_terms` = 1000 —B4 no la barrió—, o colocación
+/orden del ruido en PNA frente al simulador). Comprobaciones propuestas: `max_err_terms` = 10 000,
+`inject_noise_before=True` como control, y medir X/Y con K = 10.
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

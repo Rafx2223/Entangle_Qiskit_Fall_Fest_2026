@@ -155,4 +155,10 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   base Z, 2048 × 1 + 512 × 1) y 8 riesgos al pasar a la QPU (modelo aprendido ≠ real, lectura/TREX,
   sesgo X/Y, convención de índices sin comprobar, `inject_noise_before`, paradas del pipeline,
   varianza, tiempos). B5 marcada. Último commit y push antes de las 17:00.
+
+## 16:56 · Diagnóstico del sesgo (petición del vigilante: LaTeX del sesgo)
+- `src/pna/b6_sesgo.py`: en el estado ideal, los términos X/Y de Õ en `circuit` aportan −0,0107 → solo
+  ~¼ del sesgo de +0,040. Indicio de sobrecorrección (coef. Z6Z7 1,208 frente a 1,128 efectivo). En
+  `INFORME.md`. **El LaTeX pedido no da tiempo antes de la hora límite (17:00):** queda pendiente.
+- Último commit del bucle.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
