@@ -208,5 +208,5 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
   conviene muchas aleatorizaciones con pocos disparos cada una.
 - Tiempo de simulación con 8192 × 1 y 15 qubits: el espejo corto tarda ~17 min por elemento; `circuit`
   y el espejo completo, más de 4 veces eso (MPS crece con el entrelazamiento).
- los valores sin mitigar del `Executor`
-  (ruido por CZ) con los de A3 (circuito compacto: espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021).
+- (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
+  espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
