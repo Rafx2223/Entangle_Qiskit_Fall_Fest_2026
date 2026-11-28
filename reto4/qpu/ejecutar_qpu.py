@@ -34,7 +34,12 @@ from datetime import datetime  # noqa: E402
 import numpy as np  # noqa: E402
 
 # ------------------------------------------------------------------------------------ ajustes
-DRY_RUN = True
+# MODO LOTE (28/11, tras la ejecución 1): se configura con variables de entorno, sin editar código.
+#   QPU_DRY_RUN=no   → QPU real (además hace falta QPU_PERMITIDO=si). Por defecto: prueba en seco.
+#   QPU_NOMBRE=ana_1 → carpeta propia resultados/qpu/lote/ana_1/ (jobs.json, metadatos, posprocesado).
+#                      Un nombre nuevo por ejecución (ana_1, ana_2...): cada una con su aprendizaje.
+#   QPU_BACKEND=ibm_kingston → backend fijo en vez de least_busy.
+DRY_RUN = os.environ.get("QPU_DRY_RUN", "si").strip().lower() != "no"
 BACKEND_DRY_RUN = "FakeTorino"
 FAMILIA_PROCESADOR = "Heron"  # filtro de least_busy, como en los cuadernos de material/
 
@@ -73,6 +78,16 @@ PASOS_ESPEJO_CORTO = 4
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"
+
+NOMBRE_LOTE = os.environ.get("QPU_NOMBRE", "").strip().lower()
+if NOMBRE_LOTE:
+    import re as _re
+    if not _re.fullmatch(r"[a-z0-9_-]{1,40}", NOMBRE_LOTE):
+        sys.exit("QPU_NOMBRE solo puede tener letras minúsculas, números, '_' y '-' (p. ej. ana_1)")
+    DIR_RESULTADOS = RAIZ / "resultados" / "qpu" / "lote" / NOMBRE_LOTE
+    RUTA_JOBS = DIR_RESULTADOS / "jobs.json"
+    DIR_RESULTADOS.mkdir(parents=True, exist_ok=True)
+BACKEND_ELEGIDO = os.environ.get("QPU_BACKEND", "").strip()
 
 
 # ------------------------------------------------------------------------------- utilidades
@@ -606,6 +621,9 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
         nombre = jobs["aprendizaje"]["backend"]
         print(f"Reutilizo el aprendizaje {jobs['aprendizaje']['job_id']} en {nombre} "
               f"(enviado {jobs['aprendizaje'].get('fecha', '¿?')}; ahora {ahora().isoformat()})")
+    elif BACKEND_ELEGIDO:
+        nombre = BACKEND_ELEGIDO
+        print(f"Backend fijado con QPU_BACKEND: {nombre}")
     else:
         nombre = service.least_busy(
             operational=True, simulator=False, use_fractional_gates=True,
@@ -674,7 +692,7 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
                         "modulos": usados}
     guardar_jobs(jobs)
     print(f"Enviado Executor: {trabajo_ex.job_id()} (guardado en {RUTA_JOBS}). "
-          "Cuando termine: .venv\\Scripts\\python.exe qpu\\posprocesar.py")
+          f"Cuando termine: posprocesar.py {RUTA_JOBS.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

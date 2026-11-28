@@ -223,9 +223,12 @@ def main(ruta_jobs):
     print("=" * 78)
     print("No se llama a check_result: lo hace la persona con el valor elegido.")
 
-    DIR_RESULTADOS.mkdir(parents=True, exist_ok=True)
+    # Modo lote: el posprocesado se guarda junto a su jobs.json (resultados/qpu/lote/<nombre>/).
+    dir_salida = Path(ruta_jobs).resolve().parent if "lote" in Path(ruta_jobs).resolve().parts \
+        else DIR_RESULTADOS
+    dir_salida.mkdir(parents=True, exist_ok=True)
     marca = datetime.now().astimezone()
-    ruta = DIR_RESULTADOS / f"posprocesado_{marca.strftime('%Y%m%d_%H%M%S')}.json"
+    ruta = dir_salida / f"posprocesado_{marca.strftime('%Y%m%d_%H%M%S')}.json"
     ruta.write_text(json.dumps({"fecha": marca.isoformat(), "jobs": jobs, "resultados": salida,
                                 "eleccion": eleccion},
                                indent=2, ensure_ascii=False, default=str), encoding="utf-8")
@@ -234,4 +237,8 @@ def main(ruta_jobs):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else RAIZ / "qpu" / "jobs.json")
+    import os
+    _nombre = os.environ.get("QPU_NOMBRE", "").strip().lower()
+    _defecto = (RAIZ / "resultados" / "qpu" / "lote" / _nombre / "jobs.json") if _nombre \
+        else (RAIZ / "qpu" / "jobs.json")
+    main(sys.argv[1] if len(sys.argv) > 1 else _defecto)
