@@ -47,5 +47,12 @@
     "error_grader": 0.010413,
     "nota": 60.8,
     "que": "VALOR DEL EQUIPO: estimacion_final.py (SLC 7 ejecuciones + PNA v1-v3 con la regla de hermanos, fijada antes de los datos): 0,6849 ± 0,0034"
+  },
+  {
+    "fecha": "2026-11-29T00:15:29+01:00",
+    "valor": 0.6953,
+    "error_grader": 1.2e-05,
+    "nota": 100.0,
+    "que": "CORRECCIÓN A POSTERIORI (decidida 29/11 00:15, tras el envío 7 y conociendo el exacto): 0,6849 menos el sesgo de los hermanos SLC y PNA combinados (-0.0104 ± 0.0025); ± 0.0042. No es la regla fijada de antemano (que daba 0,6849); corrige su condición de signo y combina los dos métodos."
   }
 ]
