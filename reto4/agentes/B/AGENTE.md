@@ -16,7 +16,7 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
 - [x] **B1 · Arranque.** Comprobar que estás en la rama `agente-b-pna` (si no existe:
       `git switch -c agente-b-pna`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
-- [ ] **B2 · PNA en pequeño, sin depender de A.** Mirar la firma real de
+- [x] **B2 · PNA en pequeño, sin depender de A.** Mirar la firma real de
       `qiskit_addon_pna.generate_noise_mitigating_observable` (`inspect.signature`). Reproducir el
       quickstart de PNA (circuito no encajonado con `PauliLindbladError` de Aer) con 6 qubits y
       2 pasos de nuestro circuito, y un modelo sintético propio guardado en `resultados/pna/`.

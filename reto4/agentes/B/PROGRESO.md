@@ -10,3 +10,20 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   (FakeTorino) 0,6590 en 34,8 s (más lento que los ~10 s orientativos de CLAUDE.md).
 - `src/comun/` aún no existe en la rama → sigo con B2.
 - Siguiente: B2 (PNA en pequeño, 6 qubits, 2 pasos, modelo sintético).
+
+## ~11:15 · B2 · PNA en pequeño (hecho)
+- Firma real (qiskit-addon-pna 0.2.0): `generate_noise_mitigating_observable(noisy_circuit,
+  observable, refs_to_noise_model_map=None, *, max_err_terms, max_obs_terms, search_step=4,
+  num_processes=1, print_progress=False, atol=1e-8, batch_size=1, inject_noise_before=True,
+  mp_start_method='spawn')`. Ojo para B3: con circuito encajonado, `inject_noise_before=True` por
+  defecto, mientras que `encajonar` de INTERFAZ usa `inject_noise_site="after"` (a revisar en B3).
+- Código del quickstart leído del cuaderno oficial (`docs/guides/quickstart.ipynb` del repo
+  Qiskit/qiskit-pna). Reproducido tal cual: 207 términos, ideal 0,8073, ruidoso 0,6431,
+  PNA 0,8071 (igual que lo publicado), 7,4 s.
+- Nuestro circuito (copia de `construct_ising_circuit` con ruido antes de cada CZ; comprobado que
+  sin ruido es el mismo operador), 6 q, 2 pasos, Z2Z3 (mid = n//2): exacto 0,75000; ruidoso
+  0,68991; PNA 0,74989 (|err| 0,06009 → 0,00011), 4 términos, 4,3 s. Espejo: 0,85651 → 0,99967,
+  32 términos, 4,9 s. Modelo sintético con la receta del quickstart (tasas U[0,1)·2e‑3).
+- Archivos: `src/pna/b2_pna_pequeno.py`, `resultados/pna/b2_pna_pequeno.json`,
+  `resultados/pna/modelo_sintetico_b2.json`.
+- `src/comun/` sigue sin llegar a la rama → B3 bloqueada; aviso al vigilante y espero.
