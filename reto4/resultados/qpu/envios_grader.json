@@ -1,0 +1,37 @@
+[
+  {
+    "fecha": "2026-11-28T16:57",
+    "valor": 0.7398,
+    "error_grader": 0.044488,
+    "nota": 29.6,
+    "que": "ejecución 1 (ibm_fez), SLC node+TREX (elegido por el criterio del espejo corto)"
+  },
+  {
+    "fecha": "2026-11-28T16:58",
+    "valor": 0.7138,
+    "error_grader": 0.018487,
+    "nota": 49.5,
+    "que": "ejecución 1 (ibm_fez), SLC edge+TREX"
+  },
+  {
+    "fecha": "2026-11-28T17:24",
+    "valor": 0.6995,
+    "error_grader": 0.004188,
+    "nota": 77.0,
+    "que": "combinado (regla edge+TREX, 2σ): ejecuciones 1 (fez) y rafa_2 (kingston)"
+  },
+  {
+    "fecha": "2026-11-28T18:33:18+01:00",
+    "valor": 0.6871,
+    "error_grader": 0.008212,
+    "nota": 65.2,
+    "que": "solo miguel_1 (ibm_kingston, lote v2), SLC edge+TREX: valor de una única ejecución (informativo)"
+  },
+  {
+    "fecha": "2026-11-28T18:33:22+01:00",
+    "valor": 0.6918,
+    "error_grader": 0.003513,
+    "nota": 80.0,
+    "que": "combinado (regla edge+TREX, 2σ): fez + rafa_2 + miguel_1 válidas; rafa_3 excluida. Se reenvía al final para que el último envío sea el valor del equipo"
+  }
+]

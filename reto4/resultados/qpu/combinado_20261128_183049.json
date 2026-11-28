@@ -1,0 +1,68 @@
+{
+  "fecha": "2026-11-28T18:30:49.094410+01:00",
+  "variante": "edge_trex",
+  "regla": "Combina todas las ejecuciones de SLC en la QPU con la regla fijada ANTES de ver resultados\n(integrador, 28/11/2026 ~17:05):\n\n  1. Método fijo: SLC con post-selección \"edge\" + TREX (variante \"edge_trex\").\n  2. Una ejecución es VÁLIDA si su espejo corto mitigado M ± σ cumple |M − 1| ≤ 2σ.\n  3. Valor final: media ponderada (pesos 1/σ²) de circuit de TODAS las ejecuciones válidas.\n     Error combinado: 1/sqrt(Σ 1/σ²). Se informa también χ²/gl entre ejecuciones; si es > 1, se da\n     además el error inflado por sqrt(χ²/gl) (más honesto), pero el valor enviado no cambia.\n\nLee los posprocesados de resultados/qpu/posprocesado_*.json (ejecución 1) y de\nresultados/qpu/lote/*/posprocesado_*.json (modo lote). Si un mismo trabajo del Executor se\nposprocesó varias veces, usa el posprocesado más reciente. No usa el valor exacto ni el grader.\n\nUso (desde reto4/):  .venv/bin/python qpu/combinar.py      (Windows: .venv\\Scripts\\python.exe)\n",
+  "ejecuciones": [
+    {
+      "executor": "dc5fi4dhdvas73br3c2g",
+      "backend": "ibm_fez",
+      "aprendizaje": "dc5fdluq4uuc73aa7ae0",
+      "ruta": "resultados/qpu/posprocesado_20261128_165603.json",
+      "espejo": 0.9835532864793963,
+      "sigma_espejo": 0.01973384760808495,
+      "z_espejo": 0.8334266001864462,
+      "circuit": 0.7138218526882318,
+      "sigma_circuit": 0.022250323697046014,
+      "fraccion_aceptada": 0.8043212890625,
+      "valida": true,
+      "motivo": ""
+    },
+    {
+      "executor": "dc5funthdvas73br3q30",
+      "backend": "ibm_kingston",
+      "aprendizaje": "dc5ftgts2omc738gncc0",
+      "ruta": "resultados/qpu/lote/rafa_2/posprocesado_20261128_174707.json",
+      "espejo": 0.9920316622959635,
+      "sigma_espejo": 0.010313093504355109,
+      "z_espejo": 0.7726428254210577,
+      "circuit": 0.6962532499093744,
+      "sigma_circuit": 0.010670073273851534,
+      "fraccion_aceptada": 0.8043670654296875,
+      "valida": true,
+      "motivo": ""
+    },
+    {
+      "executor": "dc5gehlhdvas73br4drg",
+      "backend": "ibm_kingston",
+      "aprendizaje": "dc5gd9inj2vs73dlfo3g",
+      "ruta": "resultados/qpu/lote/rafa_3/posprocesado_20261128_175634.json",
+      "espejo": 0.9791788272940022,
+      "sigma_espejo": 0.007591356271546431,
+      "z_espejo": 2.742747403917633,
+      "circuit": 0.6695593941533446,
+      "sigma_circuit": 0.008845332662255751,
+      "fraccion_aceptada": 0.808563232421875,
+      "valida": false,
+      "motivo": "espejo corto fuera de 2σ"
+    },
+    {
+      "executor": "dc5gsamq4uuc73aa95r0",
+      "backend": "ibm_kingston",
+      "aprendizaje": "dc5gqnuq4uuc73aa93og",
+      "ruta": "resultados/qpu/lote/miguel_1/posprocesado_20261128_182623.json",
+      "espejo": 1.009266879938649,
+      "sigma_espejo": 0.006942910634714831,
+      "z_espejo": 1.334725510121689,
+      "circuit": 0.6871317840942794,
+      "sigma_circuit": 0.007422652994480947,
+      "fraccion_aceptada": 0.871734619140625,
+      "valida": true,
+      "motivo": ""
+    }
+  ],
+  "valor": 0.6917608849092903,
+  "error": 0.0058769106027050265,
+  "error_inflado": 0.0058769106027050265,
+  "chi2_gl": 0.7746234560363995,
+  "n_validas": 3
+}
