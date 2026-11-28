@@ -69,7 +69,7 @@ NOMBRES = ("circuit", "espejo", "espejo_corto")
 OPCIONES_PNA = dict(K=None, max_err_terms=1000, max_obs_terms=1000, num_processes=4,
                     num_randomizations=2048, num_randomizations_base_extra=512,
                     num_randomizations_sin_mitigar=512, umbral_sin_medir=0.05, umbral_como_error=False,
-                    x_pulse_type="rx")
+                    x_pulse_type="rx", inject_noise_before=False)  # True solo como control (B6)
 # 28/11 16:50, QPU real (ibm_fez, aprendizaje dc5fdluq4uuc73aa7ae0): los términos con X/Y del top 10
 # pesan 7,0 % en circuit y 10,9 % en el espejo corto. Con solo la base Z, PNA quedaría sesgado y el
 # espejo corto no serviría para validarlo: el integrador decide lanzar solo SLC (PNA fuera del trabajo 2).
@@ -121,7 +121,7 @@ def observable_pna(boxed, obs_isa, modelo, layout, o):
     t = time.time()
     mit = generate_noise_mitigating_observable(
         boxed, obs_isa, modelo, max_err_terms=o["max_err_terms"], max_obs_terms=o["max_obs_terms"],
-        num_processes=o["num_processes"], inject_noise_before=False)
+        num_processes=o["num_processes"], inject_noise_before=o.get("inject_noise_before", False))
     t_pna = time.time() - t
     if np.any(np.abs(mit.coeffs.imag) > 1e-12):
         raise ValueError("Õ con coeficientes complejos")

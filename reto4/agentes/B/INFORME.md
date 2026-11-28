@@ -82,6 +82,44 @@ comprobado: truncación de los generadores con `max_err_terms` = 1000 —B4 no l
 /orden del ruido en PNA frente al simulador). Comprobaciones propuestas: `max_err_terms` = 10 000,
 `inject_noise_before=True` como control, y medir X/Y con K = 10.
 
+### B6 · ¿De dónde sale el sesgo? (FakeTorino, modelo de A3; 18:00–18:15)
+
+Decisión del vigilante (18:00): volver al modelo sintético y subir a 10 000 términos.
+`src/pna/b6_torino.py clasico` → `resultados/pna/b6_torino_clasico.json`:
+
+| Elemento | max_err / max_obs | inject_noise_before | coef. Z6Z7 | ‖Õ‖₁ | ‖Õ_Z‖₁ | CPU (s) |
+|---|---|---|---|---|---|---|
+| espejo corto | 1000 / 1000 | False | 1,16670 | 1,4421 | 1,1803 | 18 |
+| espejo corto | 10 000 / 1000 | False | 1,16663 | 1,4438 | 1,1803 | 18 |
+| espejo corto | 1000 / 1000 | True (control) | 1,16669 | 1,4439 | 1,1804 | 18 |
+| `circuit` | 1000 / 1000 | False | 1,20836 | 1,4140 | 1,2138 | 19 |
+| `circuit` | 10 000 / 1000 | False | 1,20917 | 1,4183 | 1,2146 | 25 |
+| `circuit` | 1000 / 1000 | True (control) | 1,20836 | 1,4139 | 1,2142 | 19 |
+
+→ **`max_err_terms` y `inject_noise_before` no son la causa** (el coeficiente de Z6Z7 cambia < 10⁻³).
+(El argumento del factor efectivo 1,128 de 16:55 no era concluyente: el resto de términos de Õ también
+corrige.) Comprobado además que las semillas del Executor local son independientes
+(`src/pna/b6_semillas_check.py`: 49 % de bits iguales, 0 aleatorizaciones idénticas): la poca dispersión
+de las 3 semillas de `circuit` es casualidad (~1 %).
+
+Valor de Õ sobre el estado **ideal** de `circuit` (Statevector; solo calibrar, indica cómo cambia Õ):
+
+| max_err / max_obs | ⟨Õ⟩ | ⟨Õ_Z⟩ | ⟨Õ_XY⟩ |
+|---|---|---|---|
+| 1000 / 1000 | 0,8273 | 0,8380 | −0,0107 |
+| 10 000 / 1000 | 0,8276 | 0,8386 | −0,0110 |
+| 1000 / 10 000 | 0,8186 | 0,8346 | −0,0160 |
+| 10 000 / 10 000 | 0,8187 | 0,8351 | −0,0164 |
+| 10 000 / 50 000 | 0,8112 | 0,8319 | −0,0207 |
+
+→ **La causa más probable es la truncación de Õ por `max_obs_terms` + los términos X/Y no medidos.**
+⟨Õ⟩ no converge con `max_obs_terms` (baja ~0,008 por década, sin estabilizarse en 50 000), y con
+50 000 términos lo que medimos (Õ_Z de 1000) se aleja del Õ completo en ≈ 0,027 sobre el estado ideal
+(≈ 0,024 en el ruidoso, orientativo). Eso explica algo más de la mitad del +0,040 observado; el resto,
+probablemente la cola que sigue truncada más allá de 50 000. **No comprobado con simulación.**
+Consecuencia: para quitar el sesgo, PNA necesita `max_obs_terms` grande **y** medir muchos términos X/Y
+(muchas bases), lo que encarece mucho la medida.
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

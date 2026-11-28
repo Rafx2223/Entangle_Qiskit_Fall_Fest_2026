@@ -177,7 +177,10 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 17:55 · B6 · `simulador_con_modelo` no admite los modelos reales · PENDIENTE
+## 17:55 · B6 · `simulador_con_modelo` no admite los modelos reales · RESPONDIDA (18:00, el vigilante)
+- **Respuesta:** «Vamos a volver de momento al ruido simulado del principio subiendo el número de
+  términos a 10000 como habíamos dicho». Lo interpreto como la prueba propuesta a las 16:45:
+  `max_err_terms` = 10 000 (`max_obs_terms` sigue en 1000) con el modelo de A3 en FakeTorino.
 - `b6_prueba.py kingston 1234 espejo_corto 10/30` falla en `slc/nucleo.py`:
   `RuntimeError: El par (90, 91) tiene modelos distintos en dos capas`.
 - Causa (comprobada con los JSON): los modelos reales tienen términos de peso 1 en los 14 qubits y de

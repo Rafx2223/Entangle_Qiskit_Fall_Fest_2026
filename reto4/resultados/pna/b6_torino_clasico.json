@@ -1,0 +1,73 @@
+{
+ "fecha": "2026-11-28T18:03:44+01:00",
+ "backend": "FakeTorino",
+ "modelo": "A3",
+ "filas": [
+  {
+   "elemento": "espejo_corto",
+   "max_err_terms": 1000,
+   "max_obs_terms": 1000,
+   "inject_noise_before": false,
+   "coef_Z6Z7": 1.1666958899103017,
+   "norma1": 1.4420606339628856,
+   "norma1_diagonal_z": 1.180250414368373,
+   "segundos_pna": 18.006258010864258,
+   "fraccion_norma1_diagonal_z": 0.8184471488726244
+  },
+  {
+   "elemento": "espejo_corto",
+   "max_err_terms": 10000,
+   "max_obs_terms": 1000,
+   "inject_noise_before": false,
+   "coef_Z6Z7": 1.1666338518393031,
+   "norma1": 1.4438041090122085,
+   "norma1_diagonal_z": 1.1803297647155435,
+   "segundos_pna": 18.141737937927246,
+   "fraccion_norma1_diagonal_z": 0.8175137869105226
+  },
+  {
+   "elemento": "espejo_corto",
+   "max_err_terms": 1000,
+   "max_obs_terms": 1000,
+   "inject_noise_before": true,
+   "coef_Z6Z7": 1.166694792562427,
+   "norma1": 1.4439289170458118,
+   "norma1_diagonal_z": 1.1803812982835489,
+   "segundos_pna": 17.60216212272644,
+   "fraccion_norma1_diagonal_z": 0.8174788137760515
+  },
+  {
+   "elemento": "circuit",
+   "max_err_terms": 1000,
+   "max_obs_terms": 1000,
+   "inject_noise_before": false,
+   "coef_Z6Z7": 1.208361365475107,
+   "norma1": 1.4139766235111226,
+   "norma1_diagonal_z": 1.213761947383362,
+   "segundos_pna": 18.664230585098267,
+   "fraccion_norma1_diagonal_z": 0.8584031215236101
+  },
+  {
+   "elemento": "circuit",
+   "max_err_terms": 10000,
+   "max_obs_terms": 1000,
+   "inject_noise_before": false,
+   "coef_Z6Z7": 1.20916655627682,
+   "norma1": 1.4183018667677616,
+   "norma1_diagonal_z": 1.2145742710876921,
+   "segundos_pna": 25.208195686340332,
+   "fraccion_norma1_diagonal_z": 0.8563580853599563
+  },
+  {
+   "elemento": "circuit",
+   "max_err_terms": 1000,
+   "max_obs_terms": 1000,
+   "inject_noise_before": true,
+   "coef_Z6Z7": 1.2083586756162394,
+   "norma1": 1.4138750104046707,
+   "norma1_diagonal_z": 1.2142247932206616,
+   "segundos_pna": 18.53742027282715,
+   "fraccion_norma1_diagonal_z": 0.8587921734843688
+  }
+ ]
+}

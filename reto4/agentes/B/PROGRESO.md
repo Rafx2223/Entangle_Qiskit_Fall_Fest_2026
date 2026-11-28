@@ -177,4 +177,15 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   cuadratura) con node/edge y TREX; `indice_mitigado` (base principal) + `indices_mitigado`.
   `src/pna/b6_prueba.py`. En seco (Kingston, espejo corto, K = 10): 7 bases, 13 términos, 8 elementos.
 - **Corriendo (17:50):** espejo corto Kingston K = 10 y K = 30, semilla 1234.
+
+## 17:55–18:10 · B6 · modelos reales no simulables y vuelta a FakeTorino
+- Las simulaciones de Kingston fallan en `simulador_con_modelo` (A): el modelo real tiene ruido en las
+  13 aristas y los 14 qubits en las dos capas con tasas distintas. Pregunta (REVISAR 17:55) → el
+  vigilante: volver al modelo sintético con 10 000 términos.
+- `src/pna/b6_torino.py clasico`: `max_err_terms` 10 000 e `inject_noise_before=True` no cambian el
+  coeficiente de Z6Z7 (< 10⁻³) → no son la causa. `b6_semillas_check.py`: las semillas son independientes.
+- Õ sobre el estado ideal: no converge con `max_obs_terms` (0,8273 → 0,8186 → 0,8112 con 1k/10k/50k) y
+  la parte X/Y crece (−0,011 → −0,021). Causa probable del sesgo: truncación de Õ + X/Y sin medir
+  (explica algo más de la mitad del +0,040; sin simular). Tablas en `INFORME.md`.
+- `pipeline.py`: opción `inject_noise_before` (por defecto False; True solo como control).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
