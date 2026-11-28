@@ -72,7 +72,7 @@ Los índices de `qubits` y de `generadores` son los del circuito transpilado (f�
 
 ## 4. Contrato de los pipelines (lo usa C en `qpu/ejecutar_qpu.py`)
 
-*Versión 2, aprobada por el integrador el 28/11 a las 13:40.*
+*Versión 2, aprobada por el integrador el 28/11 a las 13:40 (origen de `layout` aclarado a las 14:40).*
 
 `src/slc/pipeline.py` (dueño A) y `src/pna/pipeline.py` (dueño B) exponen las mismas dos funciones,
 con la misma firma y los mismos nombres de opciones:
@@ -95,7 +95,7 @@ def posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict:
 
 | Opción | ¿Obligatoria? | Qué es |
 |---|---|---|
-| `layout=` | Sí | Lista de qubits físicos de la cadena (de `elegir_layout`). Si falta: error claro. |
+| `layout=` | Sí | Lista de qubits físicos de la cadena. **En la QPU sale de `qpu/elegir_qubits.py` (agente C)**; en simulación, de `elegir_layout` de `src/comun/`. Tiene que ser el mismo para transpilar los tres circuitos. Si falta: error claro. |
 | `observable=` | Sí | Z₆Z₇ virtual (sin layout), tal como sale de `src/problema.py`. Si falta: error claro. |
 | `boxed_espejo=` | No | Espejo completo (8 pasos adelante + 8 atrás, ideal 1), encajonado. Si es `None`, no se añade y su clave vale `None`. |
 | `boxed_espejo_corto=` | No | Espejo corto (4 pasos adelante + 4 atrás, ideal 1, misma profundidad que `circuit`), encajonado. Si es `None`, no se añade y su clave vale `None`. |
