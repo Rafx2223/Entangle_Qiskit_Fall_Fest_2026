@@ -56,7 +56,7 @@ Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y esper
       `REVISAR.md`. Repetir la prueba en cuanto lleguen los pipelines de verdad de A y B.
       *Hecho cuando*: los tres scripts funcionan de principio a fin con los pipelines de verdad
       (o, si no han llegado antes de la hora de cierre, con los sustitutos, y queda dicho).
-- [ ] **C6 · Cierre (desde la hora de cierre).** `INSTRUCCIONES_QPU.md` paso a paso para la
+- [x] **C6 · Cierre (desde la hora de cierre).** `INSTRUCCIONES_QPU.md` paso a paso para la
       persona: guardar su cuenta, `$env:QPU_PERMITIDO="si"`, `$env:IBM_INSTANCE="..."`, ejecutar,
       revisar el espejo de SLC y de PNA, **elegir la estrategia con el espejo de la QPU**,
       posprocesar y `check_result(valor)`. `agentes/C/INFORME.md` con el presupuesto de QPU.

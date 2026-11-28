@@ -69,6 +69,11 @@ QPU**, y la guarda en `resultados/qpu/plan_<fecha>.json`. Comprueba:
      trabajo). Planifica con la mayor.
 3. Vuelve a ejecutar la prueba en seco tras cambiar los parámetros y comprueba el total.
 
+**Presupuesto con la configuración por defecto** (prueba en seco del 28/11 con SLC y PNA reales):
+aprendizaje ≈ 107 s + Executor ≈ 145 s = **≈ 252 s (≈ 4,2 min ≈ 4,2 RU)** con el atajo de IBM, sobre
+un tope de 450 s. La fórmula propia da 181 s, sin tiempos fijos. En la QPU el script vuelve a
+calcularlo con las duraciones del backend real.
+
 ## 4. Lanzar en la QPU real
 
 1. En `qpu/ejecutar_qpu.py`, cambia `DRY_RUN = True` por `DRY_RUN = False`.
@@ -149,5 +154,11 @@ check_result(<valor de circuit>)
 
 ---
 
-*Pendiente para C6:* presupuesto final con los parámetros que elija el integrador, criterio de
-elección SLC/PNA y repaso completo de las órdenes en macOS.
+## Qué no está comprobado
+
+- La ejecución contra IBM (no se puede sin hardware). La lógica de envío y reutilización está probada
+  con dobles locales (`qpu/prueba_flujo_qpu.py`, 7 casos) y el cableado de punta a punta con
+  simuladores (`qpu/prueba_slc_real.py`, SLC y PNA reales).
+- Las órdenes de macOS no se han ejecutado en un Mac (el agente trabaja en Windows); son las
+  equivalentes estándar (`.venv/bin/python`, `export`).
+- Riesgos y detalles: `agentes/C/INFORME.md`, sección «Riesgos al pasar a la QPU real».

@@ -1,8 +1,31 @@
 # INFORME · agente C
 
-## Configuración recomendada
+## Configuración recomendada (C6, final)
 
-(pendiente; se completa en C6)
+Lo que lanza `qpu/ejecutar_qpu.py` con `DRY_RUN = False` (por defecto, confirmado por el integrador):
+
+- **Backend:** el Heron menos ocupado con puertas fraccionarias (`least_busy(..., use_fractional_gates=True)`).
+- **Cadena:** `qpu/elegir_qubits.elegir_cadena` con las calibraciones del día; se fija en `qpu/jobs.json`.
+- **Aprendizaje:** NoiseLearnerV3 con 32 aleat. × 128 disparos, profundidades [1, 2, 4, 8] y
+  `bit_flip_checks.post_circuit` (edge, rx); 2 capas únicas más TREX (las comparten `circuit` y el
+  espejo corto).
+- **Executor (un solo trabajo):** SLC (A) y PNA (B) reales sobre `circuit` y el espejo corto (4+4
+  pasos), mitigado y sin mitigar; **16 disparos × 4096 aleatorizaciones** (el sin mitigar de PNA, 512,
+  el valor por defecto de B); espejo completo desactivado (`INCLUIR_ESPEJO_COMPLETO = False`).
+- **Elección:** criterio del integrador con el espejo corto (`posprocesar.py`, bloque 3).
+
+### Presupuesto de QPU final (DRY_RUN con SLC y PNA reales, `plan_20261128_163234.json`)
+
+| Trabajo | Circuitos | Disparos | Fórmula propia (cota inferior) | Atajo IBM (2 s + 0,00035 s/ejecución) |
+|---|---|---|---|---|
+| NoiseLearnerV3 | 2336 | 299 008 | 76 s | 107 s |
+| Executor (8 elementos; PNA sin mitigar con 512 aleat.) | 25 600 | 409 600 | 105 s | 145 s |
+| **Total** | 27 936 | 708 608 | **181 s (3,0 min)** | **≈ 252 s (4,2 min ≈ 4,2 RU)** |
+
+Presupuesto: 450 s de los ~10 min por cuenta → margen ≈ 198 s con el atajo IBM. Si el aprendizaje
+cuesta más de lo previsto, `comprobar_presupuesto` recalcula con su uso real y propone menos
+aleatorizaciones antes de enviar el Executor. Cifras con las duraciones de FakeTorino; en la QPU se
+recalculan con las del backend real.
 
 ### Cadena de 15 qubits (C2, `qpu/elegir_qubits.py`)
 
@@ -15,7 +38,7 @@ En la QPU real se recalcula con las calibraciones del día.
 | FakeFez | 140-141-142-143-136-123-124-125-126-127-137-147-146-145-144 | 0,458 | 0,632 | 0,0040 | 0,0166 |
 | FakeMarrakesh | 5-6-7-8-9-10-11-12-13-14-15-19-35-34-33 | 0,302 | 0,739 | 0,0036 | 0,0098 |
 
-### Plan de QPU (C3, `qpu/ejecutar_qpu.py`, DRY_RUN con FakeTorino y sustitutos)
+### Histórico: plan de QPU de C3 (DRY_RUN con FakeTorino y sustitutos, antes de los pipelines reales)
 
 | Trabajo | Circuitos | Disparos | Tiempo de QPU estimado |
 |---|---|---|---|
