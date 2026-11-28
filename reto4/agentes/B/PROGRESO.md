@@ -260,4 +260,10 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Aprendizaje `dc5j1f5hdvas73br8b60` (20:51) y Executor `dc5jbrmq4uuc73aad3k0` (21:13), ibm_kingston,
   cadena nueva `[54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]`; 34 elementos, 331 776 disparos.
   Guardados `jobs_pna_v2.json`, el modelo aprendido y los metadatos. Falta el posprocesado (persona).
+
+## LISTO PARA SINCRONIZAR · 21:40 · PNA v2 en hardware posprocesada
+- **node + TREX: espejo corto 1,0019 ± 0,0023; `circuit` 0,7022 ± 0,0042** (mejor variante según el espejo).
+  Compatible con v1 (0,7145 ± 0,0074, 1,4 σ) y con SLC en Kingston (≈ 0,70 ± 0,011, < 1 σ). Tabla en INFORME.
+- Datos en bruto, mapa de medida y posprocesado en `resultados/pna/qpu/`. Pendiente de la persona: IDs en
+  `results/jobs.json` de la raíz.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

@@ -241,6 +241,39 @@ la persona; `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`):**
   (1,0045, 0,8 σ) → `circuit` 0,7145 ± 0,0074; a continuación, **TREX sin post-selección** (0,9834, 1,7 % por
   debajo) → `circuit` 0,7021 ± 0,0044.
 
+### B6 · PNA v2 en HARDWARE (ibm_kingston, configuración del tutorial adaptada; 28/11 20:51–21:40)
+
+Lanzada por la persona (`qpu_pna.py`, `PNA_VERSION=v2`). Aprendizaje **`dc5j1f5hdvas73br8b60`** (64 × 128),
+Executor **`dc5jbrmq4uuc73aad3k0`** (34 elementos, 331 776 disparos, 64 por aleatorización), cadena nueva de
+menor error `[54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]`, Õ con `max_err_terms` 10 000 /
+`max_obs_terms` 50 000 / `search_step` 8, K = 30 (`circuit` 14 bases, sin medir 14 % de ‖Õ‖₁ = 1,387;
+espejo corto 18 bases, 8,9 % de 1,275), TREX con el alineamiento ya corregido. Archivos en
+`resultados/pna/qpu/` (`jobs_pna_v2.json`, `crudo_dc5jbrmq4uuc73aad3k0.npz`, `medida_dc5j1f5hdvas73br8b60.json`,
+`posprocesado_dc5jbrmq4uuc73aad3k0.json`).
+
+| Variante | Espejo corto (ideal 1) | `circuit` |
+|---|---|---|
+| sin mitigar | 0,8623 ± 0,0072 | 0,5864 ± 0,0133 |
+| sin PS, sin TREX | 0,9120 ± 0,0016 | 0,6411 ± 0,0024 |
+| sin PS + TREX | 0,9410 ± 0,0017 | 0,6613 ± 0,0025 |
+| node, sin TREX | 0,9711 ± 0,0022 | 0,6807 ± 0,0040 |
+| **node + TREX** | **1,0019 ± 0,0023** | **0,7022 ± 0,0042** |
+| edge, sin TREX | 0,9577 ± 0,0016 | 0,6695 ± 0,0027 |
+| edge + TREX | 0,9881 ± 0,0016 | 0,6906 ± 0,0028 |
+
+Curva (node + TREX): `circuit` K' = 1: 0,7161 · 10: 0,7069 · 30: 0,7022; espejo corto 1,0073 · 1,0016 · 1,0019.
+
+Lectura (criterio del equipo: espejo corto; sin exacto):
+- **node + TREX deja el espejo corto en 1,0019 ± 0,0023 (0,8 σ de 1)**: con TREX bien alineado y la
+  configuración del tutorial, PNA + post-selección + TREX es la mejor variante, como en el tutorial.
+  Valor de `circuit`: **0,7022 ± 0,0042**.
+- Frente a v1 (node sin TREX, 0,7145 ± 0,0074): diferencia 0,012 (1,4 σ combinado), compatible.
+- Frente a SLC en Kingston (rafa_2: edge+TREX 0,696 ± 0,011; node sin TREX 0,699 ± 0,012): compatible a < 1 σ,
+  con una barra ~2,5 veces menor.
+- Por qué en v1 PS + TREX sobrecorregía y en v2 no: no comprobado. Diferencias: cadena (v2 con menor error
+  de lectura según la calibración), aprendizaje con el doble de aleatorizaciones y 64 disparos por
+  aleatorización.
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba
