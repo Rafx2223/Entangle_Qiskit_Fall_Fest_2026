@@ -80,6 +80,8 @@ preguntas. Cada respuesta queda registrada en el `REVISAR.md` del agente como `R
 
 Los agentes **no pueden** hacer `push` ni `pull`: lo hacéis vosotros. Hacedlo siempre **justo después
 de un commit del agente**, con `git status` limpio, para no mezclaros con un cambio a medias.
+Excepción: el agente B puede subir él mismo su rama (`git push origin agente-b-pna`, regla 7 de
+`CLAUDE.md`); el `pull` y los `merge` siguen siendo cosa vuestra.
 
 **La primera sincronización es la importante.** En cuanto el `agentes/A/PROGRESO.md` de A tenga una
 entrada `LISTO PARA SINCRONIZAR` (el código común, A2), hay que llevarla a B y C enseguida.
