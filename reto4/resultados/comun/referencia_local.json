@@ -1,0 +1,15 @@
+{
+ "AVISO": "SOLO PARA CALIBRAR EN SIMULADOR (regla 3 de CLAUDE.md). NO ES UN RESULTADO NI SE ENVÍA.",
+ "fecha": "2026-11-28T12:15:22+01:00",
+ "metodo": "qiskit.quantum_info.Statevector, sin ruido",
+ "parametros": {
+  "num_qubits": 15,
+  "num_trotter_steps": 8,
+  "rx_angle": 0.7853981633974483,
+  "observable": "Z6Z7"
+ },
+ "exacto": {
+  "circuit": 0.695312499999996,
+  "circuit_mirror": 0.9999999999999949
+ }
+}

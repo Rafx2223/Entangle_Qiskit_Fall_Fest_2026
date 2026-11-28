@@ -2,3 +2,212 @@
 
 Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora · tarea ·
 **PENDIENTE** o **RESPONDIDA** · la pregunta · las opciones · (cuando llegue) la respuesta y quién decidió.
+
+## 28/11/2026 11:59 · A1 · **RESPONDIDA**
+
+**Qué pasa.** El repositorio está en la rama `main` y la rama `agente-a-slc` no existe (ni local ni
+en `origin`). A1 dice crearla con `git switch -c agente-a-slc`, pero el clasificador de permisos de
+Claude Code ha **denegado** esa orden, y `CLAUDE.md` §7 dice no cambiar de rama por mi cuenta. Hay
+además un cambio sin commitear fuera de `reto4/`: `../.vscode/settings.json`.
+
+**Opciones.**
+1. El vigilante crea la rama en una terminal (`git switch -c agente-a-slc`) y me avisa. Recomendada.
+2. El vigilante da permiso explícito y lo reintento yo.
+
+**Segunda duda (para los commits).** `git add -A` sin ruta, desde `reto4/`, añadiría también
+`../.vscode/settings.json`, que está fuera de mis carpetas. Propongo usar
+`git add -A -- agentes/A src/comun src/slc resultados/comun resultados/slc`. ¿De acuerdo?
+
+**Nota.** Esta entrada no está commiteada: no puedo hacer commit en `main`.
+
+**Respuesta (vigilante, 28/11/2026 ~12:05).**
+1. «Te doy permiso para crear la rama.» → creada con `git switch -c agente-a-slc`.
+2. «Sí, usa únicamente tus carpetas. A partir de ahora haz siempre git add solo de src/comun,
+   src/slc, resultados/comun, resultados/slc y agentes/A. Nunca git add -A ni nada de fuera de
+   reto4/ o de otros agentes. Antes de cada commit mira git status: si aparece algo fuera de tus
+   rutas, no lo añadas; si algo parece una credencial (.env, qiskit-ibm.json, un token), para y
+   pregunta. Lo que estaba fuera de reto4/ déjalo sin commitear.»
+
+## 28/11/2026 ~12:10 · A1 · **RESPONDIDA**
+
+**Qué pasa.** No existe `.venv`. Ejecuté `.\preparar_entorno.ps1` (CLAUDE.md §3) y falló en el primer
+paso: no hay `py`, y `python` es solo el alias de la Microsoft Store («Python was not found»).
+Lo que sí hay: `uv` (winget, `...\astral-sh.uv...\uv.exe`) con un único Python gestionado,
+**CPython 3.15.2**. No hay Python 3.12, que es la versión con la que se probó `requirements.txt`.
+No existe `..\.venv` en la raíz.
+
+**Opciones.**
+1. `uv venv --python 3.12 .venv` (uv **descarga** CPython 3.12) y después
+   `uv pip install --python .venv\Scripts\python.exe -r requirements.txt`. Mantiene la versión
+   probada. Necesita descargar Python 3.12 (unos 30 MB). Recomendada.
+2. El vigilante instala Python 3.12 (python.org o winget) y yo vuelvo a ejecutar `preparar_entorno.ps1`.
+3. Usar el 3.15.2 que ya existe: sin descarga, pero no está probado y es probable que algún paquete
+   fijado (numpy 2.2.6, qiskit-aer 0.18.4) no tenga ruedas para 3.15.
+
+**Respuesta (vigilante, ~12:15).** «Lo acabo de descargar.» Comprobado: `uv python list` muestra ahora
+`cpython-3.12.16` en `%APPDATA%\uv\python`. Se sigue la opción 1 con ese Python (sin más descargas):
+`uv venv --python 3.12 --seed .venv` y `pip install -r requirements.txt` dentro de `.venv`.
+(Al final ya existía un `.venv` con 3.12.16 y todo instalado; no se tocó.)
+
+## 28/11/2026 12:20 · A3 · **RESPONDIDA**
+
+**Qué falta decidir.** Las instrucciones dicen «modelo de Pauli-Lindblad por capa única (pesos 1 y
+2 sobre las aristas de la cadena) a partir de las tasas de error de CZ y de un qubit», pero no la
+fórmula para pasar de errores del backend a tasas λ.
+
+**Datos (FakeTorino, layout de A2).** Error de CZ (`target['cz'].error`) entre 0,0024 y 0,0048; error
+de `sx` entre 1,3e-4 y 5,9e-4; lectura entre 0,005 y 0,054. FakeTorino **no tiene `rx` nativa**.
+Generadores candidatos de `generate_noise_model_paulis`: 159 por capa (42 de peso 1 en 14 qubits
++ 117 de peso 2 en las 13 aristas entre esos qubits). Cada capa tiene 7 CZ y ningún qubit libre.
+Aer: `PauliLindbladError(generators, rates)`, misma convención que `PauliLindbladMap`.
+
+**Propuesta (opción 1).** Generadores = los 159 de `generate_noise_model_paulis`. Cada CZ (a,b) de
+la capa con error medio e se trata como despolarizante de 2 qubits: infidelidad de proceso
+r = 5e/4, repartida por igual entre los 15 Paulis sobre {a,b} (9 de peso 2 + 6 de peso 1), con
+λ = −ln(1 − 16r/15)/16 ≈ r/15 (así la fidelidad de cada Pauli es la del despolarizante). Las aristas
+sin CZ en esa capa tienen λ = 0. Sin término propio de `sx` (las cajas solo tienen CZ).
+Inyección: `PauliLindbladError` justo después de cada capa de CZ, sin ningún otro ruido, y
+compruebo que el espejo ruidoso coincide con la predicción.
+**Opción 2.** Igual, pero sumando a los términos de peso 1 de cada qubit el error de `sx` (como
+despolarizante de 1 qubit, λ = −ln(1 − 4r₁/3)/4, con r₁ = 3e_sx/2).
+**Opción 3.** Otra receta que me digas.
+
+**Otras dos dudas.**
+- La caja de medidas (sin ref de InjectNoise) **no** entra en el JSON, porque el formato de INTERFAZ §3
+  es por ref; la lectura se trata en A4 (TREX). ¿De acuerdo?
+- La prueba opcional de `NoiseLearnerV3` en local (máx. 30 min): ¿la hago o la salto? TAREAS T4 dice
+  «ir directamente a la vía (c)».
+
+**Respuesta (vigilante, ~12:30).**
+1. Modelo: **opción 1** tal cual. CZ como despolarizante de 2 qubits, r = 5e/4, repartido
+   uniformemente en los 15 Paulis del par, λ = −ln(1 − 16r/15)/16. Los términos de peso 1 de cada
+   qubit toman el λ de su par; aristas sin CZ en esa capa, λ = 0. Sin término de sx. El mismo
+   modelo para cada repetición de la capa única. Inyección con `PauliLindbladError` después de cada
+   capa de CZ, sin ningún otro ruido. Documentar fórmula y derivación en la «receta» del JSON. La
+   opción 2 (sx) **no** ahora: posible prueba de robustez en A5, solo si lo pide el vigilante.
+2. JSON: solo las capas de CZ (refs con InjectNoise); la caja de medida fuera. Con el modelo
+   inyectado no hay ruido de lectura, así que TREX no cambiará nada: es lo esperado.
+3. `NoiseLearnerV3` en local: **saltar**. Marcar la parte opcional como «no realizada por decisión
+   del equipo».
+4. `rx`: ningún Heron falso (FakeTorino, FakeFez, FakeMarrakesh, FakeKingston, FakeAachen) tiene rx
+   nativo ni acepta `use_fractional_gates`. **Solo para simulador**: mirar con `inspect.signature`
+   los valores válidos de `x_pulse_type` en `AddPostSelectionMeasures` y decírselo. Si `"rx"` es el
+   único que sirve, copiar el target de FakeTorino y añadirle `RXGate` con un parámetro y el mismo
+   error y duración que sx, solo en simulación. **No** cambiar `x_pulse_type="rx"` en el código
+   para hardware. Si la copia del target da cualquier problema, parar y preguntar.
+
+## 28/11/2026 12:45 · git · **RESPONDIDA**
+
+**Qué pasa.** El vigilante escribe en el chat: «haz git pull porque ya se ha actualizado lo de no poder
+hacer push. sí que puedes hacer push». Hecho: `git pull --no-rebase --no-edit origin main` (merge
+limpio; solo trae `e006fc7`, que cambia `reto4/CLAUDE.md` y `reto4/PROGRESO.md` con la regla de
+`git add` de las rutas propias). Pero el `CLAUDE.md` actualizado **sigue diciendo** en la regla 7
+«Nunca `git pull`, `merge` ni `rebase` […] Nunca `git push`». `origin/agente-a-slc` ya estaba en mi
+último commit (`aaa7ca9`).
+
+**Pregunta.** ¿Hago `git push origin agente-a-slc` yo a partir de ahora (después de cada commit o
+solo de los `LISTO PARA SINCRONIZAR`), aunque `CLAUDE.md` no lo diga todavía? ¿Y los `git pull` de
+`main`, también yo o solo cuando me lo pidas?
+
+**Respuesta (vigilante, ~12:50, «INSTRUCCIÓN DEL EQUIPO», sustituye a la regla 7 sobre push).**
+«Puedes hacer push, pero SOLO con la orden exacta `git push origin agente-a-slc`. Nunca a main ni a
+upstream, nunca --force y nunca pull requests. Haz push cada vez que escribas LISTO PARA SINCRONIZAR
+y al final de la sesión. Antes de cada push revisa git status: nada fuera de tus carpetas y nada que
+parezca una credencial (el repositorio es público). Para hacer push no hace falta que git status esté
+limpio: el .claude/ sin seguir no lo impide, así que no lo añadas a ningún commit. No edites las
+instrucciones de tu AGENTE.md; solo marca las casillas. Apunta esto en tu PROGRESO.md y haz ahora un
+primer push para comprobar que funciona.»
+Sobre `git pull` no dice nada: sigue la regla 7 (no hago pull salvo que el vigilante lo pida).
+
+## 28/11/2026 13:05 · A4 · **RESPONDIDA**
+
+**Qué pasa.** La versión pequeña de SLC funciona (ver `PROGRESO.md`): espejo mitigado 0,9934 de media
+con 3 semillas. Pero la barra de error que devuelve `executor_expectation_values` es demasiado pequeña:
+trata los 128 × 64 disparos como independientes y el signo de PEC se sortea por aleatorización. En el
+espejo (γ = 1,22) la dispersión entre semillas es 0,052 y la barra de cada ejecución, 0,0074. En
+`circuit` (γ = 1,08), el error por aleatorización es 0,010–0,014 frente a 0,0084. En 15 qubits γ será
+mayor y la diferencia crecerá. Afecta a la columna de error de `INFORME.md` y al error que dará
+`posprocesar` en la QPU, donde hay una sola ejecución.
+
+**Opciones.**
+1. Error = desviación típica de los valores por aleatorización / √(nº de aleatorizaciones),
+   con `executor_expectation_values` sin `avg_axis`. La media sale idéntica. Ya probado. Recomendada.
+2. Bootstrap sobre aleatorizaciones. Da lo mismo que la 1 en la práctica y es más lento.
+3. Dejar la del executor y fiarse solo de la desviación entre semillas en simulación. En la QPU no
+   hay semillas.
+
+**Qué necesito.** ¿Qué barra de error uso en `nucleo.valor_item` y en `posprocesar`? (Propongo devolver
+las dos: `error` = opción 1 y `error_executor` = la de la librería.)
+
+**Respuesta (vigilante, ~13:10).**
+1. Barra de error: **opción 1**. Estimador por aleatorización con todo aplicado (signo de PEC, γ, TREX
+   y máscara de post-selección); error = desv. típica (ddof=1) de esos valores / √(nº de
+   aleatorizaciones usadas). Devolver `error`, `error_executor` y el nº de aleatorizaciones usadas.
+   Si alguna aleatorización queda con 0 disparos tras la post-selección, excluirla y contarla. Si los
+   disparos aceptados por aleatorización varían más de un factor 2, avisar antes de decidir si se
+   pondera. Lo mismo en `src/slc/pipeline.py` (`posprocesar`). Sin bootstrap.
+2. Valores idénticos con 1235 y 1236: **no darlo por coincidencia**. Comparar los datos en bruto del
+   elemento `circuit` entre las dos semillas (`meas`, `pauli_signs`, `measurement_flips`). Si son
+   iguales, encontrar dónde no llega la semilla y arreglarlo; si son distintos, explicar cómo sale la
+   misma media. Resolverlo ANTES de pasar a 15 qubits y repetir las 3 semillas de la versión pequeña.
+3. Push: solo en `LISTO PARA SINCRONIZAR` y al final.
+
+## 28/11/2026 13:30 · A4 (15 qubits) · **RESPONDIDA**
+
+**Datos.** 15 qubits con el modelo de A3: γ de SLC del espejo = 4,12 (γ² 16,9) y de `circuit` = 1,79
+(γ² 3,2). Plantilla con 24 qubits. Aer: statevector 5,6 s/disparo, MPS 80 ms/disparo. Con 128 × 64
+(laboratorio), la barra del espejo mitigado sería ≈ γ/√128 ≈ **0,35** y cada elemento tarda ≈ 11 min.
+El «hecho cuando» pide 1 ± 0,05.
+
+**Pregunta 1: método de Aer.** ¿Uso `matrix_product_state` para 15 qubits? (Recomendado: es 70 veces
+más rápido y con la misma semilla da el mismo valor.)
+
+**Pregunta 2: aleatorizaciones × disparos para verificar el espejo** (el error lo domina el signo de
+PEC, que va por aleatorización, así que conviene repartir los disparos en más aleatorizaciones):
+- a) 8192 × 1: mismos disparos que el laboratorio, error ≈ 0,045, ≈ 11 min por elemento. Recomendada.
+- b) 2048 × 4: error ≈ 0,09, el mismo tiempo.
+- c) 128 × 64 (laboratorio): solo se puede ver compatibilidad dentro de ±0,35.
+Con 3 semillas y 4 elementos (espejo y `circuit`, mitigado y sin mitigar) son ≈ 2 h 15 min. Para
+ahorrar, propongo **3 semillas solo para el espejo mitigado y 1 semilla para los otros 3 elementos**
+(≈ 1 h 10 min). ¿Cuál?
+Nota para C: en la QPU pasa lo mismo. Con γ² ≈ 17, el espejo de SLC con 128 aleatorizaciones tendrá
+una barra de ±0,35.
+
+**Pregunta 3: contrato de `preparar_items` (INTERFAZ §4).** Recibe un solo `boxed_circuit` y un
+`observable_isa`, pero debe añadir el espejo y `circuit`. Además, SLC necesita el layout y el
+observable virtual (para el orden canónico) y `boxed_circuit` no conserva `.layout`. Sin cambiar la
+firma, propongo pasar lo que falta en `**opciones`: `boxed_espejo=`, `layout=` y `observable=`
+(virtual). `boxed_circuit` es el de `circuit`. Alternativa: que C llame a `preparar_items` una vez
+por circuito (pero entonces `posprocesar` no puede devolver `espejo` y `circuit` a la vez). ¿Cómo lo
+hago? (Esto lo decide el integrador, porque afecta a C.)
+
+**Respuesta (vigilante, ~13:45).** «Haz A4 primero con estas respuestas, después ejecuta la revisión.»
+1. Aer: `matrix_product_state`, **sin truncamiento** (sin `max_bond_dimension` y con el umbral de
+   truncamiento por defecto o 0). Comprobar una vez con un caso pequeño que da lo mismo que
+   statevector y apuntarlo.
+2. Simulación: **8192 × 1**. Plan de ahorro aceptado: 3 semillas para el espejo mitigado y 1 para los
+   otros 3 elementos.
+3. **Criterio de A4 cambiado:** el espejo mitigado debe ser compatible con 1 a 2σ, con la barra por
+   aleatorización (ya no 1 ± 0,05). Si no lo es, parar y preguntar.
+4. **Espejo corto:** además del completo, un espejo de 4 pasos hacia delante + 4 hacia atrás (misma
+   profundidad que `circuit`, ideal 1). Comprobar que tiene las mismas 2 capas únicas y dar su γ. No
+   tocar `src/problema.py`: crearlo en mi código. En `preparar_items` entra como un elemento más.
+5. **Contrato aprobado por el integrador:** firma sin cambios; `preparar_items` recibe en
+   `**opciones` `boxed_espejo=`, `boxed_espejo_corto=`, `layout=` y `observable=` (virtual).
+   Documentarlo en la docstring; el integrador actualiza `INTERFAZ.md`.
+
+## 28/11/2026 14:30 · git · **RESPONDIDA**
+
+**Qué pasa.** En mi rama `agente-a-slc` hay un commit que **no he hecho yo**: `5b4fe40` «Guardar SLC
+del espejo corto con 15 qubits (semilla 1234, 8192 x 1)», 14:28:05, autor Miguel Álvarez, con
+`Co-Authored-By: Claude Opus 5.5`. Contiene `agentes/A/PROGRESO.md` (mi corrección de hora 14:15 →
+14:00, que yo aún no había commiteado) y `resultados/slc/15q_espejo_corto_s1234_8192x1.json`. El
+contenido es correcto, pero alguien más escribe en mi rama o en mi carpeta.
+
+**Pregunta.** ¿Hay otra sesión de Claude (u otra persona) trabajando en esta carpeta o en esta rama?
+Si sigue, podemos pisarnos los archivos. ¿La paras, o sigo yo como si nada (sin rehacer ese commit)?
+Mientras tanto, las 4 simulaciones de 15 qubits siguen corriendo en segundo plano: no lanzo nada nuevo.
+
+**Respuesta (vigilante, ~14:35).** «No, sigue tú.» Sigo yo, sin rehacer `5b4fe40`. Nota: existe una
+copia (fork) de esta conversación, «Noise Busters agente A (fork)», que también ha leído
+`agentes/A/`; si vuelve a escribir aquí, lo aviso.

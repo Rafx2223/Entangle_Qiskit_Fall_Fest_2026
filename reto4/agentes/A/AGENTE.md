@@ -9,21 +9,21 @@ B y C dependen de tu código común. **Tu primera prioridad es que `src/comun/` 
 
 ## Tareas (en orden; marca `[x]` solo cuando se cumpla el «hecho cuando»)
 
-- [ ] **A1 · Arranque.** Comprobar que estás en la rama `agente-a-slc` (si no existe:
+- [x] **A1 · Arranque.** Comprobar que estás en la rama `agente-a-slc` (si no existe:
       `git switch -c agente-a-slc`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
-- [ ] **A2 · Código común.** `src/comun/referencia.py` (valores exactos de `circuit` y
+- [x] **A2 · Código común.** `src/comun/referencia.py` (valores exactos de `circuit` y
       `circuit_mirror` → `resultados/comun/referencia_local.json`), `src/comun/preparacion.py` y
       `src/comun/modelo_ruido_io.py`, con las firmas de `INTERFAZ.md`. Probar con `FakeTorino`:
       2 capas únicas de 2 qubits, y el espejo con las mismas 2 capas.
       *Hecho cuando*: se ejecutan, el espejo exacto da 1,000000, y en `agentes/A/PROGRESO.md` hay
       una entrada que empieza por **`LISTO PARA SINCRONIZAR`** con el hash del commit.
-- [ ] **A3 · Modelo de ruido (T4 de `TAREAS.md`, vía c).** Construir el modelo de Pauli-Lindblad
+- [x] **A3 · Modelo de ruido (T4 de `TAREAS.md`, vía c).** Construir el modelo de Pauli-Lindblad
       por capa única a partir de las tasas del backend falso, inyectarlo de forma controlada y
       guardarlo con `guardar_modelo` en `resultados/comun/modelo_ruido_FakeTorino.json`.
       Opcional, máximo 30 min: probar `NoiseLearnerV3` o `qiskit-noise-learning` en local. Si no
       funcionan, sigue con la vía (c), que es la decidida; si funcionan, **pregunta** antes de
-      usarlos en su lugar.
+      usarlos en su lugar. *(Parte opcional no realizada por decisión del equipo.)*
       *Hecho cuando*: el JSON existe, se carga con `cargar_modelo`, y hay otra entrada
       `LISTO PARA SINCRONIZAR`.
 - [ ] **A4 · SLC (T5 de `TAREAS.md`).** Versión pequeña primero (6 qubits, 2 pasos), luego 15 qubits
