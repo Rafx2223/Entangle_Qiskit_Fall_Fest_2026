@@ -115,6 +115,12 @@ def preparar_problema(backend, layout, comun):
               for n in encajonados}
     if medida["espejo"] != medida["circuit"]:
         raise RuntimeError("La caja de medida del espejo y la de circuit no coinciden")
+    import _sustitutos as sus
+
+    for nombre, boxed in encajonados.items():
+        # clbit i debe medir el qubit físico layout[i] (qubit virtual i de `measure_active`).
+        if sus.layout_desde_medidas(boxed) != list(layout):
+            raise RuntimeError(f"{nombre}: el layout leído de las medidas no es la cadena pedida")
     obs_isa = comun.observable_isa(observable, layout, backend.num_qubits)
     return {"encajonados": encajonados, "unicos": unicos["espejo"], "refs": refs["espejo"],
             "observable_isa": obs_isa}

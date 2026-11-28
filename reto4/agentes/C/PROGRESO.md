@@ -108,5 +108,19 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   = +1,0000 exacto; post-selección node = edge (no descarta nada); TREX da 1,0595 porque corrige una
   lectura ruidosa del modelo sustituto que el simulador sin ruido no tiene (esperado). La barra de
   error es la desviación de la media: con PEC, γ/√64 = 5,165/8 = 0,646 ✓.
+- **Error encontrado y corregido (13:15–13:18):** al calibrar la depuración con el exacto (regla 3,
+  solo para medir el error), `circuit` sin mitigar se desviaba ≈ 3σ en un simulador **sin ruido**. Los
+  bits crudos estaban bien (Z6Z7 = 0,75 por clbits), pero `layout_desde_medidas` reconstruía mal el
+  layout ([60, 61, 92, 102, …] en vez de [60, 61, 62, 63, 73, …]): tomaba el índice de clbit del cuerpo
+  de la caja como clbit exterior (los clbits del cuerpo van por posición con `caja.clbits`). El espejo
+  no lo detecta, porque ahí cualquier ZZ da 1. Corregido, y `preparar_problema` comprueba ahora que el
+  layout leído de las medidas es la cadena pedida (pasa con FakeTorino y FakeFez). Afectaba a: la
+  base de medida (sin efecto, porque ZZ es todo Z), el observable virtual y TREX en el posprocesado.
+- Resultados afectados, no borrados y marcados: `resultados/qpu/depuracion_20261128_131141/ERRONEA.txt`
+  y la prueba abortada `resultados/qpu/prueba_local_20261128_131340/ABORTADA.txt` (paré bpm0t9mmq).
+- Depuración repetida (`depuracion_20261128_131748`, posprocesado `posprocesado_20261128_131930.json`):
+  sin ruido, `circuit` sin mitigar da 0,844 ± 0,067 (SLC) y 0,656 ± 0,094 (PNA), coherentes con el
+  exacto dentro de unos 2σ; espejo sin mitigar = 1 exacto. El cableado queda comprobado.
 - **En marcha (segundo plano):** `prueba_local.py` de verdad (opción 1: ruido FakeTorino, rx ideal,
-  4 aleatorizaciones, 1536 disparos), tarea bpm0t9mmq, desde 13:14.
+  4 aleatorizaciones, 1536 disparos), tarea bb3crcgs6, desde 13:19, carpeta
+  `resultados/qpu/prueba_local_20261128_131930/`.

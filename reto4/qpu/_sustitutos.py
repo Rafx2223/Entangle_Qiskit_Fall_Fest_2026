@@ -103,8 +103,10 @@ def layout_desde_medidas(boxed):
     mapa = {}
     for ins in cuerpo.data:
         if ins.operation.name == "measure":
+            # Qubits y clbits del cuerpo van por posición con los de la instrucción `caja`.
             k = cuerpo.find_bit(ins.qubits[0]).index
-            mapa[cuerpo.find_bit(ins.clbits[0]).index] = boxed.find_bit(caja.qubits[k]).index
+            j = cuerpo.find_bit(ins.clbits[0]).index
+            mapa[boxed.find_bit(caja.clbits[j]).index] = boxed.find_bit(caja.qubits[k]).index
     return [mapa[i] for i in range(len(mapa))]
 
 

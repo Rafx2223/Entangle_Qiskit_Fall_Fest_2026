@@ -1,0 +1,211 @@
+{
+  "fecha": "2026-11-28T13:19:30.147395+01:00",
+  "jobs": {
+    "local": true,
+    "aprendizaje": {
+      "job_id": "local-sustituto",
+      "backend": "fake_torino",
+      "layout": [
+        60,
+        61,
+        62,
+        63,
+        73,
+        82,
+        81,
+        80,
+        92,
+        99,
+        100,
+        101,
+        102,
+        103,
+        93
+      ],
+      "resultado": "resultados/qpu/depuracion_20261128_131748/aprendizaje_sustituto.json",
+      "fecha": "2026-11-28T13:17:48.129839+01:00"
+    },
+    "executor": {
+      "job_id": "local-20261128_131748",
+      "backend": "AerSimulator(matrix_product_state, SIN RUIDO, depuración)",
+      "layout": [
+        60,
+        61,
+        62,
+        63,
+        73,
+        82,
+        81,
+        80,
+        92,
+        99,
+        100,
+        101,
+        102,
+        103,
+        93
+      ],
+      "metadatos": "resultados/qpu/depuracion_20261128_131748/metadatos_executor.json",
+      "resultado": "resultados/qpu/depuracion_20261128_131748/programa",
+      "fecha": "2026-11-28T13:17:48.129839+01:00",
+      "modulos": {
+        "comun": "SUSTITUTO qpu/_sustitutos.py",
+        "SLC": "SUSTITUTO qpu/_sustitutos.py (SLC (SUSTITUTO: PEC completo))",
+        "PNA": "SUSTITUTO qpu/_sustitutos.py (PNA (SUSTITUTO: sin mitigar de compuerta))",
+        "modelo de ruido": "SUSTITUTO (errores de FakeTorino) en lugar de NoiseLearnerV3"
+      },
+      "num_randomizations": 1,
+      "shots": 64,
+      "disparos": 384,
+      "segundos": 85.01518893241882
+    }
+  },
+  "resultados": {
+    "SLC": {
+      "estrategia": "SLC (SUSTITUTO: PEC completo)",
+      "variantes": {
+        "espejo/mitigado/node/trex": {
+          "valor": 0.0,
+          "error": 0.6840473678707711
+        },
+        "espejo/mitigado/node/sin_trex": {
+          "valor": 0.0,
+          "error": 0.6456397667208387
+        },
+        "espejo/mitigado/edge/trex": {
+          "valor": 0.0,
+          "error": 0.6840473678707711
+        },
+        "espejo/mitigado/edge/sin_trex": {
+          "valor": 0.0,
+          "error": 0.6456397667208387
+        },
+        "espejo/mitigado/sin_postsel/sin_trex": {
+          "valor": 0.0,
+          "error": 0.6456397667208387
+        },
+        "espejo/sin_mitigar/node/trex": {
+          "valor": 1.0594876634458286,
+          "error": 0.0
+        },
+        "espejo/sin_mitigar/node/sin_trex": {
+          "valor": 1.0,
+          "error": 0.0
+        },
+        "espejo/sin_mitigar/edge/trex": {
+          "valor": 1.0594876634458286,
+          "error": 0.0
+        },
+        "espejo/sin_mitigar/edge/sin_trex": {
+          "valor": 1.0,
+          "error": 0.0
+        },
+        "espejo/sin_mitigar/sin_postsel/sin_trex": {
+          "valor": 1.0,
+          "error": 0.0
+        },
+        "circuit/mitigado/node/trex": {
+          "valor": -1.7306685088710003,
+          "error": 0.2092659974535851
+        },
+        "circuit/mitigado/node/sin_trex": {
+          "valor": -1.6334956683141115,
+          "error": 0.19751621908742012
+        },
+        "circuit/mitigado/edge/trex": {
+          "valor": -1.7306685088710003,
+          "error": 0.2092659974535851
+        },
+        "circuit/mitigado/edge/sin_trex": {
+          "valor": -1.6334956683141115,
+          "error": 0.19751621908742012
+        },
+        "circuit/mitigado/sin_postsel/sin_trex": {
+          "valor": -1.6334956683141115,
+          "error": 0.19751621908742012
+        },
+        "circuit/sin_mitigar/node/trex": {
+          "valor": 0.8939427160324178,
+          "error": 0.07108319613383554
+        },
+        "circuit/sin_mitigar/node/sin_trex": {
+          "valor": 0.84375,
+          "error": 0.06709204702077214
+        },
+        "circuit/sin_mitigar/edge/trex": {
+          "valor": 0.8939427160324178,
+          "error": 0.07108319613383554
+        },
+        "circuit/sin_mitigar/edge/sin_trex": {
+          "valor": 0.84375,
+          "error": 0.06709204702077214
+        },
+        "circuit/sin_mitigar/sin_postsel/sin_trex": {
+          "valor": 0.84375,
+          "error": 0.06709204702077214
+        }
+      },
+      "espejo": {
+        "valor": 0.0,
+        "error": 0.6840473678707711
+      },
+      "circuit": {
+        "valor": -1.7306685088710003,
+        "error": 0.2092659974535851
+      }
+    },
+    "PNA": {
+      "estrategia": "PNA (SUSTITUTO: sin mitigar de compuerta)",
+      "variantes": {
+        "espejo/mitigado/node/trex": {
+          "valor": 1.0594876634458286,
+          "error": 0.0
+        },
+        "espejo/mitigado/node/sin_trex": {
+          "valor": 1.0,
+          "error": 0.0
+        },
+        "espejo/mitigado/edge/trex": {
+          "valor": 1.0594876634458286,
+          "error": 0.0
+        },
+        "espejo/mitigado/edge/sin_trex": {
+          "valor": 1.0,
+          "error": 0.0
+        },
+        "espejo/mitigado/sin_postsel/sin_trex": {
+          "valor": 1.0,
+          "error": 0.0
+        },
+        "circuit/mitigado/node/trex": {
+          "valor": 0.695288779136325,
+          "error": 0.0999286950937564
+        },
+        "circuit/mitigado/node/sin_trex": {
+          "valor": 0.65625,
+          "error": 0.09431794115351279
+        },
+        "circuit/mitigado/edge/trex": {
+          "valor": 0.695288779136325,
+          "error": 0.0999286950937564
+        },
+        "circuit/mitigado/edge/sin_trex": {
+          "valor": 0.65625,
+          "error": 0.09431794115351279
+        },
+        "circuit/mitigado/sin_postsel/sin_trex": {
+          "valor": 0.65625,
+          "error": 0.09431794115351279
+        }
+      },
+      "espejo": {
+        "valor": 1.0594876634458286,
+        "error": 0.0
+      },
+      "circuit": {
+        "valor": 0.695288779136325,
+        "error": 0.0999286950937564
+      }
+    }
+  }
+}
