@@ -101,6 +101,8 @@ def _claves(samplex):
 def agregar_item(program, template, samplex, prep, mitigado, num_randomizations):
     """Añade un elemento y devuelve su índice en el programa."""
     basis_key, refs = _claves(samplex)
+    if len(prep["bases"]) != 1:  # Z6Z7 necesita una sola base; si no, habría que añadir un elemento por base
+        raise ValueError(f"El observable necesita {len(prep['bases'])} bases de medida; solo se admite 1")
     escala = -1.0 if mitigado else 0.0
     inp = {f"noise_scales.{ref}": escala for ref in refs}  # TODAS las refs
     inp |= {"basis_changes": {basis_key: prep["bases"][0]}}

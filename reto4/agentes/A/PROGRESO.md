@@ -166,3 +166,19 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
   opcionales None el programa tiene 2 elementos y `posprocesar` da `espejo: None`,
   `espejo_corto: None`. (Las 5 simulaciones en curso usan la versión anterior, que añade los mismos
   elementos: no cambia nada para ellas.)
+
+## 28/11/2026 14:45 · A4 en curso + bucle de revisión (parte 1)
+
+- 14:28 · Terminó el **espejo corto** (s1234, 8192 × 1, 2023 s): SLC **1,0145 ± 0,0130** (1,12σ de 1,
+  compatible); sin mitigar 0,8667 ± 0,0055. Lo commiteó la copia (fork) de esta conversación
+  (`5b4fe40`); aclarado con el vigilante, sigo yo.
+- Siguen corriendo: `circuit` s1234, espejo s1234 (2 elementos) y espejo s1235 y s1236 (solo
+  mitigado). ~123 ms por disparo con los 5 procesos a la vez: el espejo completo (32 capas) tardará más.
+- **Revisión, comprobado:**
+  - `elegir_layout` es determinista en FakeTorino: con `seed_transpiler` 1–5 sale siempre el mismo
+    layout (`VF2Layout`: `SOLUTION_FOUND`, elige por errores del backend). En la QPU depende de la
+    calibración: C debe llamar a `elegir_layout` **una sola vez** y reutilizar ese layout.
+  - `nucleo.agregar_item` usaba solo `bases[0]` sin comprobarlo: añadido un ValueError si el
+    observable necesita más de una base (Z6Z7 necesita 1; Z6Z7 + X6X7 necesitaría 2).
+- **Revisión, pendiente de las simulaciones:** comparar los valores sin mitigar del `Executor`
+  (ruido por CZ) con los de A3 (circuito compacto: espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021).
