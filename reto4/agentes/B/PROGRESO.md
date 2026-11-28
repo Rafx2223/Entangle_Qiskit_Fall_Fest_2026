@@ -255,4 +255,9 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   (principal 2048, extras 32, sin mitigar 64).
 - Plan (FakeKingston, modelo guardado): aprendizaje 4672 circuitos / 598 016 disparos / ≥ 153 s;
   Executor 35 elementos / 333 824 disparos / ≈ 119 s. La lanza la persona (`LANZAR_PNA.md`).
+
+## 21:14 · v2 enviada por la persona (en curso)
+- Aprendizaje `dc5j1f5hdvas73br8b60` (20:51) y Executor `dc5jbrmq4uuc73aad3k0` (21:13), ibm_kingston,
+  cadena nueva `[54, 55, 59, 75, 74, 73, 79, 93, 92, 91, 98, 111, 110, 109, 108]`; 34 elementos, 331 776 disparos.
+  Guardados `jobs_pna_v2.json`, el modelo aprendido y los metadatos. Falta el posprocesado (persona).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
