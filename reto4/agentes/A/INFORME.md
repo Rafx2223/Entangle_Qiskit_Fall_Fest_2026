@@ -55,7 +55,7 @@ laboratorio (`bias_tolerance=1e-6`), 1 disparo por aleatorización, sin TREX (no
 |---|---|---|---|---|---|---|---|---|---|
 | Sin mitigar (A3, circuito compacto) | FakeTorino + modelo A3 | 0,7190 ± 0,0039 | 0,6162 ± 0,0021 | (no se escribe aquí el exacto) | 1 semilla | 1 | 10 000 por circuito | no estimado | Aer statevector, ruido tras cada capa |
 | SLC, espejo corto 4+4 | FakeTorino + modelo A3 | 1,0145 ± 0,0130 (sin mitigar 0,8667 ± 0,0055) | — | 0,0145 (1,1σ) | 1 semilla | γ 1,553 (γ² 2,41) | 8192 × 1 (+ 8192 sin mitigar) | no estimado | |
-| SLC, espejo completo 8+8 | FakeTorino + modelo A3 | 1,0330 ± 0,0311 (s1235 1,0229 ± 0,0440; s1236 1,0430 ± 0,0440) | — | 0,033 (1,06σ) | 2 semillas (0,014) | γ 4,116 (γ² 16,9) | 2 × 8192 × 1 | no estimado | 3.ª semilla (s1234) perdida al cerrarse la sesión |
+| SLC, espejo completo 8+8 | FakeTorino + modelo A3 | 1,0330 ± 0,0311 (s1235 1,0229 ± 0,0440; s1236 1,0430 ± 0,0440) | — | 0,033 (1,06σ) | 2 semillas (0,014) | γ 4,116 (γ² 16,9) | 2 × 8192 × 1 | no estimado | 3.ª semilla (s1234) parada por decisión del integrador |
 | Sin mitigar, `circuit` (Executor) | FakeTorino + modelo A3 | — | 0,6318 ± 0,0171 | 0,064 | 1 semilla | 1 | 2048 × 1 | no estimado | Coincide con A3 (0,91σ): las dos formas de inyectar el ruido son equivalentes |
 | **SLC, `circuit`** | FakeTorino + modelo A3 | — | **0,6933 ± 0,0182** | **0,0020 (0,11σ)** | 4 bloques con semillas 2001–2004: 0,039 | γ 1,789 (γ² 3,20) | 4 × 2048 × 1 = 8192 | no estimado | Bloques: 0,7321 / 0,6430 / 0,6832 / 0,7147 (± 0,036 cada uno) |
 

@@ -301,5 +301,15 @@ Preguntas de la revisión en `REVISAR.md`.
   `src/slc/` (pipeline con el contrato del integrador), resultados de `resultados/comun/` y
   `resultados/slc/`, e `INFORME.md` con la configuración recomendada.
 - Siguiente: A6 a las 16:30.
+
+## 28/11/2026 16:09 · decisión del integrador: 2 semillas más del espejo corto
+
+- Opción 1 elegida: espejo corto, semillas 1235 y 1236, solo mitigado, 8192 × 1, en paralelo.
+  **Corriendo en segundo plano desde las 16:09.** Límite duro 16:30: lo que no termine se para y se
+  apunta como no disponible.
+- La 3.ª semilla del espejo completo (s1234) **se paró por decisión del integrador** (así consta en
+  `INFORME.md`).
+- Después, A6: informe final con las 3 semillas del espejo corto (media, barra combinada y dispersión
+  entre semillas), último commit, `LISTO PARA SINCRONIZAR` y push antes de las 17:00.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
