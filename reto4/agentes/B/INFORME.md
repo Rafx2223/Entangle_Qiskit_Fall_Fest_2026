@@ -120,6 +120,30 @@ probablemente la cola que sigue truncada más allá de 50 000. **No comprobado c
 Consecuencia: para quitar el sesgo, PNA necesita `max_obs_terms` grande **y** medir muchos términos X/Y
 (muchas bases), lo que encarece mucho la medida.
 
+**Simulación de comprobación (18:49)** — `circuit`, FakeTorino + A3, MPS, semilla 1234,
+`max_err_terms` = `max_obs_terms` = 10 000, **K = 10** (7 bases; queda sin medir el 19,4 % de ‖Õ‖₁ = 1,61):
+`resultados/pna/b6_torino_circuit_e10000_o10000_K10_s1234.json`, 2043 s (Executor 1976 s).
+
+| | Valor | Barra | \|error\| vs 0,6953 |
+|---|---|---|---|
+| PNA, K = 10, 10 000 términos | **0,7274** | 0,0212 | 0,032 (1,5 σ) |
+| (B3) PNA, solo Z, 1000 términos, misma semilla | 0,7379 | 0,0211 | 0,043 |
+| (B3) media de 3 semillas | 0,7356 | 0,0122 | 0,040 (3,3 σ) |
+| sin mitigar (512 × 1) | 0,6445 | 0,0338 | — |
+
+Por base: la principal (Z) da 0,7374 y las 6 extra suman **−0,0099** (la mayor, −0,0074). Encaja con la
+estimación en el estado ideal (parte X/Y ≈ −0,016). Con una sola semilla y ± 0,021 no se puede afirmar más:
+el resultado se mueve hacia el exacto en la cantidad esperada, pero queda un exceso de ~0,02–0,03 que,
+según la tabla de ⟨Õ⟩ ideal, vendría de la cola de Õ todavía truncada (no comprobado).
+
+**Coste frente a SLC (punto 4 de B6)** — desviación por disparo de cada base (de esta simulación):
+0,956 en la principal y 0,005–0,020 en las extra. Con reparto óptimo (N_b ∝ desviación: ~94 % de los
+disparos a la base principal), σ ≈ Σ s_b / √N: con 6 144 disparos 0,013 (el reparto 2048/512 dio 0,019);
+**con 262 144 disparos, σ ≈ 0,002**, frente a ± 0,0107 de SLC (edge+TREX, Kingston, mismos disparos).
+Estadísticamente PNA es ~5 veces más preciso, pero su **sesgo** en simulación con el modelo exacto
+(0,02–0,04) es mayor que toda la barra de SLC. Las desviaciones por disparo son de FakeTorino + A3, no de
+Kingston (no comprobado allí).
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

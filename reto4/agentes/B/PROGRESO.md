@@ -190,4 +190,10 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - `pipeline.py`: opción `inject_noise_before` (por defecto False; True solo como control).
 - **Corriendo desde 18:15:** `b6_torino.py simular 1234 circuit 10000 10 10000` (max_err = max_obs =
   10 000, K = 10; estimado ~30 min). Sigue sin commit `CLAUDE.md` (bloquea el push).
+
+## 18:49 · B6 · `circuit` con 10 000 términos y K = 10
+- PNA **0,7274 ± 0,0212** (exacto 0,6953: 1,5 σ, una semilla); misma semilla con B3 daba 0,7379. Las 6 bases
+  extra suman −0,0099 (como predecía el estado ideal). Executor 1976 s (33 min), 7 bases, sin medir 19,4 %.
+- Coste: con 262 144 disparos y reparto óptimo (~94 % a la base principal) σ ≈ 0,002, frente a ± 0,0107
+  de SLC; pero el sesgo en simulación (0,02–0,04) supera la barra de SLC. Tabla en `INFORME.md`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
