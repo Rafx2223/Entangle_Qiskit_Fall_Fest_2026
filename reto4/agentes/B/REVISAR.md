@@ -73,7 +73,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
      `boxed_espejo_corto=` opcionales: si son `None`, no se añade el elemento, los metadatos lo
      indican y `posprocesar` devuelve esa clave con valor `None`.
 
-## 13:45 · Compilar el LaTeX de B2 (solo en espera) · PENDIENTE
+## 13:43 · Compilar el LaTeX de B2 (solo en espera) · RESPONDIDA (13:44, el vigilante: «Sí, descárgalo»), bloqueada por permisos
 - Falta elegir compilador, dónde instalarlo y autorizar la descarga concreta.
 - Propuesta: `tectonic` 0.17.0 (publicado el 27/07/2026), un solo ejecutable, sin instalador ni
   cambios en el sistema. Archivo `tectonic-0.17.0-x86_64-pc-windows-msvc.zip`, 21 060 223 bytes
@@ -84,3 +84,8 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   `quantikz2`; si no la trae, lo diré y no la parchearé.
 - Alternativa: MiKTeX (instalador del sistema, fuera de esta carpeta, cientos de MB).
 - Necesito: «sí» a descargar ese zip (y los paquetes que pida tectonic), o la alternativa que prefieras.
+- **Respuesta (13:44, el vigilante):** «Sí, descárgalo». Pero el sistema de permisos de Claude Code
+  denegó las dos órdenes `curl` de descarga (en un solo paso y en una orden suelta). No lo intento por
+  otra vía. Para seguir: o la persona descarga y descomprime el zip en
+  `C:\Users\danfe\AppData\Local\Temp\claude\54d65dbba2ce5eb2\0c62c3f3-1431-4bff-a214-7388b6b5e4e5\scratchpad\tectonic_dl\`,
+  o permite esa orden `curl`, o lo compila en Overleaf.
