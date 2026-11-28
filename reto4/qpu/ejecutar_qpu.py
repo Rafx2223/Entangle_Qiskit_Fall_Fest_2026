@@ -54,9 +54,12 @@ OPCIONES_PNA = {}  # ídem para pna.preparar_items
 # Disparos y aleatorizaciones del Executor: PARÁMETROS, no se fijan aquí (decisión del vigilante,
 # 14:20, Q3). Los valores de abajo son PROVISIONALES: el integrador los elige con la tabla que imprime
 # el DRY_RUN (TABLA_DISPAROS × TABLA_ALEATORIZACIONES).
-SHOTS_POR_ALEATORIZACION = 64   # `shots` del QuantumProgram: global, compartido por SLC y PNA
-NUM_RANDOMIZATIONS_SLC = 128    # aleatorizaciones de cada elemento de SLC
-NUM_RANDOMIZATIONS_PNA = 128    # aleatorizaciones de cada elemento de PNA
+SHOTS_POR_ALEATORIZACION = 16   # `shots` del QuantumProgram: global, compartido por SLC y PNA
+NUM_RANDOMIZATIONS_SLC = 4096   # aleatorizaciones de cada elemento de SLC
+NUM_RANDOMIZATIONS_PNA = 4096   # aleatorizaciones de cada elemento de PNA (el sin mitigar de B usa
+#                                 su valor por defecto, 512: decisión del integrador, ~16:12)
+# 16 × 4096 confirmado por el integrador (~16:12).
+ALEATORIZACIONES_PROPUESTAS = [2048, 1024, 512, 256, 128]  # si tras el aprendizaje no cabe 4096
 OPCION_ALEATORIZACIONES = "num_randomizations"  # nombre de la opción en preparar_items
 TABLA_DISPAROS = [4, 16, 64]
 TABLA_ALEATORIZACIONES = [256, 1024, 4096]
@@ -507,6 +510,73 @@ def comprobar_modelo_aprendido(modelo, problema_, backend):
     print("Modelo aprendido: refs, número de qubits y convenio de índices comprobados.")
 
 
+def segundos_estimados(plan_segundos, ejecuciones):
+    """La mayor de las dos estimaciones de la tabla: fórmula propia y atajo IBM (2 + 0,00035·ejec.)."""
+    return max(plan_segundos, 2 + 0.00035 * ejecuciones)
+
+
+def uso_real(trabajo, intentos=6, espera_s=10):
+    """`job.usage()` en segundos. La documentación avisa de que vale 0 hasta que el cálculo es
+    definitivo, así que se reintenta unos segundos. Devuelve None si no llega."""
+    import time
+
+    for _ in range(intentos):
+        try:
+            u = float(trabajo.usage())
+        except Exception as exc:  # noqa: BLE001
+            print(f"No se pudo leer el uso del aprendizaje: {exc}")
+            return None
+        if u > 0:
+            return u
+        time.sleep(espera_s)
+    return None
+
+
+def comprobar_presupuesto(trabajo_nl, pa, pe, construir):
+    """Decisión del integrador (~16:12): con el uso REAL del aprendizaje, recalcula si el Executor cabe
+    en lo que queda de PRESUPUESTO_QPU_S. Si no cabe, para y pide confirmación proponiendo menos
+    aleatorizaciones. `construir(n)` reconstruye (program, metadatos, pe) con n aleatorizaciones por
+    elemento. Devuelve (program, metadatos, pe) a enviar, o sale sin enviar."""
+    global NUM_RANDOMIZATIONS_SLC, NUM_RANDOMIZATIONS_PNA
+    estimado_nl = segundos_estimados(pa["segundos_qpu"], pa["disparos"])
+    real_nl = uso_real(trabajo_nl)
+    if real_nl is None:
+        print(f"AVISO: no hay uso real del aprendizaje todavía; se usa la estimación ({estimado_nl:.0f} s).")
+        real_nl = estimado_nl
+    else:
+        print(f"Uso real del aprendizaje: {real_nl:.0f} s (estimado {estimado_nl:.0f} s).")
+    restante = PRESUPUESTO_QPU_S - real_nl
+    estimado_ex = segundos_estimados(pe["segundos_qpu"], pe["disparos"])
+    if real_nl <= estimado_nl and estimado_ex <= restante:
+        return None  # todo como se planificó
+    print(f"Quedan {restante:.0f} s de los {PRESUPUESTO_QPU_S} s; el Executor necesita ≈ {estimado_ex:.0f} s "
+          f"con {NUM_RANDOMIZATIONS_SLC}/{NUM_RANDOMIZATIONS_PNA} aleatorizaciones (SLC/PNA).")
+    if estimado_ex <= restante:
+        print("Aun así cabe: se sigue con lo planificado.")
+        return None
+    # Proponer el mayor número de aleatorizaciones que quepa (el tiempo es lineal en ellas).
+    por_aleat = estimado_ex / max(NUM_RANDOMIZATIONS_SLC, NUM_RANDOMIZATIONS_PNA)
+    propuesta = next((n for n in ALEATORIZACIONES_PROPUESTAS if n * por_aleat <= restante), None)
+    print("!" * 78)
+    print("El Executor YA NO CABE en el presupuesto.")
+    if propuesta is None:
+        print("Ni siquiera con la propuesta más pequeña. Decide el integrador antes de seguir.")
+        print("!" * 78)
+        sys.exit("No se ha enviado el Executor. El aprendizaje queda en jobs.json para reutilizarlo.")
+    print(f"Propuesta: {propuesta} aleatorizaciones por elemento (≈ {propuesta * por_aleat:.0f} s).")
+    print("!" * 78)
+    respuesta = input(f"Escribe 'si' para usar {propuesta}, otro número para usar ese, o 'no' para "
+                      "parar sin enviar: ").strip().lower()
+    if respuesta in ("si", "sí"):
+        n = propuesta
+    elif respuesta.isdigit() and int(respuesta) > 0:
+        n = int(respuesta)
+    else:
+        sys.exit("Parado por la persona. No se ha enviado el Executor; el aprendizaje queda guardado.")
+    NUM_RANDOMIZATIONS_SLC = NUM_RANDOMIZATIONS_PNA = n
+    return construir(n)
+
+
 def comprobar_estado(trabajo, clave):
     """Un trabajo reutilizado de jobs.json que falló o se canceló no se puede reutilizar
     (hallazgo 2 de la revisión): se para con instrucciones claras, sin enviar nada."""
@@ -579,6 +649,16 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
         return
     program, metadatos = construir_programa(problema_, modelo, backend, pipelines)
     pe = plan_executor(program, metadatos, problema_, backend)
+
+    def construir(n):
+        global NUM_RANDOMIZATIONS_SLC, NUM_RANDOMIZATIONS_PNA
+        NUM_RANDOMIZATIONS_SLC = NUM_RANDOMIZATIONS_PNA = n
+        prog, meta = construir_programa(problema_, modelo, backend, pipelines)
+        return prog, meta, plan_executor(prog, meta, problema_, backend)
+
+    nuevo = comprobar_presupuesto(trabajo_nl, pa, pe, construir)
+    if nuevo is not None:
+        program, metadatos, pe = nuevo
     imprimir_plan(backend, layout, usados, pa, pe, instancia)
     if not confirmar(f"Trabajo 2 · Executor en {backend.name}: {pe['circuitos']} circuitos, "
                      f"{pe['disparos']} disparos, ≥ {pe['segundos_qpu']:.0f} s de QPU estimados"):

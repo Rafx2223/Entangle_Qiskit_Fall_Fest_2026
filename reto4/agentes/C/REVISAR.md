@@ -89,6 +89,15 @@ necesitan unos provisionales.
 `NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
 por elemento (64 disparos por aleatorización).
 
+## 2026-11-28 ~16:12 · Respuesta del integrador a mis 3 preguntas · **RESPONDIDA**
+Copiada: (1) 16 × 4096 confirmado. Añadir en ejecutar_qpu.py: al terminar el aprendizaje, leer su
+`job.usage()` real; si costó más de lo que estimaba la tabla, recalcular el tiempo del Executor con lo
+que queda de los 450 s y, si ya no cabe, parar y pedir confirmación (input()) proponiendo menos
+aleatorizaciones. Ponerlo también en INSTRUCCIONES_QPU.md. (2) `num_randomizations_sin_mitigar`:
+valor por defecto (512). (3) INTERFAZ.md ya corregido en main (ca05978, 14:40). (4) El PR 1 no se
+fusiona hasta el cierre: lo hará el integrador. Lo demás: a las 16:30 parar la simulación con
+sustitutos si no ha terminado y hacer C6. «Apunta esto como RESPONDIDA y sigue.»
+
 ## 2026-11-28 ~15:52 · Instrucciones del integrador (vía el vigilante) · **RESPONDIDA**
 Copiadas: (1) **Criterio SLC/PNA** (en posprocesar.py e INSTRUCCIONES_QPU.md): para cada método
 (SLC, PNA) y variante de post-selección (node, edge), con el espejo corto M ± σ: válido si

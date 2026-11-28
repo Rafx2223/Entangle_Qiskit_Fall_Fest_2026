@@ -55,8 +55,8 @@ QPU**, y la guarda en `resultados/qpu/plan_<fecha>.json`. Comprueba:
 2. La tabla «disparos × aleatorizaciones». Las filas que caben en **450 s en total** (aprendizaje de
    ruido incluido, con la columna mayor) llevan «✓ cabe», y una lleva «← RECOMENDADA». Con FakeTorino
    es **16 disparos × 4096 aleatorizaciones** (292 s con el atajo de IBM, 158 s de margen): la que más
-   ejecuciones da dentro del presupuesto y, a igualdad, la de más aleatorizaciones. La decide **el
-   integrador**, y se fija en `qpu/ejecutar_qpu.py`:
+   ejecuciones da dentro del presupuesto y, a igualdad, la de más aleatorizaciones. **El integrador la
+   confirmó (16:12) y ya está puesta por defecto** en `qpu/ejecutar_qpu.py`:
    - `SHOTS_POR_ALEATORIZACION`: disparos por aleatorización, compartidos por SLC y PNA.
    - `NUM_RANDOMIZATIONS_SLC` y `NUM_RANDOMIZATIONS_PNA`.
    - `INCLUIR_ESPEJO_COMPLETO`: `False` por defecto. Ponlo a `True` solo si sobra presupuesto; añade 4
@@ -86,6 +86,12 @@ Qué hace, en orden:
   opciones actuales).
 - Comprueba el modelo aprendido (refs, número de qubits y orden de los índices). Si algo no cuadra,
   **para sin enviar el Executor**.
+- **Comprueba el presupuesto con el uso real** (decisión del integrador): lee `job.usage()` del
+  aprendizaje. Si costó más de lo estimado, recalcula si el Executor cabe en lo que queda de los
+  **450 s**. Si no cabe, **para y te propone menos aleatorizaciones** (2048, 1024, 512…, la mayor que
+  quepa): escribe `si` para aceptarla, otro número para usar ese, o `no` para parar sin enviar el
+  Executor (el aprendizaje queda guardado y se reutiliza). Si el uso aún no está disponible, avisa y
+  usa la estimación.
 - **Trabajo 2, Executor (SLC + PNA, `circuit` + espejo corto):** imprime el plan y pide confirmación. Al
   escribir `si`, se envía y se guarda en `qpu/jobs.json`.
 

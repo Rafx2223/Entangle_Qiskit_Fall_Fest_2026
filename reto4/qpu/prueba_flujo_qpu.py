@@ -44,6 +44,9 @@ class TrabajoDoble:
     def status(self):
         return getattr(self, "estado", "DONE")
 
+    def usage(self):
+        return getattr(self, "uso", 60.0)
+
     def backend(self):
         return _Nombre(self._backend)
 
@@ -111,15 +114,23 @@ def fabricas(servicio):
             jid = f"ex-doble-{len(ENVIOS)}"
             servicio.trabajos[jid] = TrabajoDoble(jid, self.backend.name, None)
             ENVIOS.append(("executor", jid, len(program.items)))
+            ALEATORIZACIONES_ENVIADAS.append(sorted({int(it.shape[0]) for it in program.items}))
             return servicio.trabajos[jid]
 
     return NoiseLearnerDoble, ExecutorDoble
 
 
 PROBLEMA = {}
+ALEATORIZACIONES_ENVIADAS = []
 
 
 def main():
+    # Esta prueba es de la lógica de envío: usa los pipelines sustitutos (rápidos) aunque existan los
+    # reales, para no repetir varias veces los ~4 min de cotas de SLC.
+    import _sustitutos as sus
+
+    E.cargar_modulos = lambda: (sus, {"SLC": sus.SLCSustituto, "PNA": sus.PNASustituto},
+                                {"comun": "SUSTITUTO", "SLC": "SUSTITUTO", "PNA": "SUSTITUTO"})
     carpeta = RAIZ / "resultados" / "qpu" / f"prueba_flujo_{E.ahora().strftime('%Y%m%d_%H%M%S')}"
     carpeta.mkdir(parents=True, exist_ok=False)
     E.RUTA_JOBS = carpeta / "jobs.json"
@@ -185,6 +196,35 @@ def main():
         raise AssertionError("debía pararse con el aprendizaje en ERROR")
     except SystemExit as e:
         print("caso 5:", str(e).splitlines()[0])
+    assert len(ENVIOS) == m, "no debía enviar nada"
+
+    # (6) el aprendizaje costó 400 s (de 450): el Executor de 16 × 4096 ya no cabe → propone menos
+    # aleatorizaciones; la persona acepta con «si» → se envía con la propuesta.
+    servicio.trabajos[jobs2["aprendizaje"]["job_id"]].estado = "DONE"
+    servicio.trabajos[jobs2["aprendizaje"]["job_id"]].uso = 400.0
+    j = json.loads(E.RUTA_JOBS.read_text(encoding="utf-8"))
+    del j["executor"]
+    E.RUTA_JOBS.write_text(json.dumps(j, indent=2), encoding="utf-8")
+    E.NUM_RANDOMIZATIONS_SLC = E.NUM_RANDOMIZATIONS_PNA = 4096
+    E.SHOTS_POR_ALEATORIZACION = 16
+    respuestas[:] = ["si", "si"]  # aceptar la propuesta y luego confirmar el envío
+    E.flujo_qpu(servicio, "instancia-de-prueba", NL, EX)
+    enviadas = ALEATORIZACIONES_ENVIADAS[-1]
+    assert enviadas and max(enviadas) < 4096, enviadas
+    print(f"caso 6: OK (uso real 400 s → Executor enviado con {enviadas} aleatorizaciones)")
+
+    # (7) igual, pero la persona responde «no» a la propuesta → no se envía el Executor
+    j = json.loads(E.RUTA_JOBS.read_text(encoding="utf-8"))
+    del j["executor"]
+    E.RUTA_JOBS.write_text(json.dumps(j, indent=2), encoding="utf-8")
+    E.NUM_RANDOMIZATIONS_SLC = E.NUM_RANDOMIZATIONS_PNA = 4096
+    m = len(ENVIOS)
+    respuestas[:] = ["no"]
+    try:
+        E.flujo_qpu(servicio, "instancia-de-prueba", NL, EX)
+        raise AssertionError("debía parar")
+    except SystemExit as e:
+        print("caso 7:", str(e)[:70])
     assert len(ENVIOS) == m, "no debía enviar nada"
     assert all(kw.get("use_fractional_gates") for _, kw in servicio.llamadas_backend)
     print(f"TODO OK. Llamadas a service.backend: {len(servicio.llamadas_backend)}, todas con "

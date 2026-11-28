@@ -294,3 +294,18 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   plan usa las formas reales del programa, pero la tabla escala todos los elementos con las mismas
   aleatorizaciones.
 - `INSTRUCCIONES_QPU.md`: criterio de elección y presupuesto (450 s, recomendada) añadidos.
+
+## 2026-11-28 16:12–16:18 · 16 × 4096 confirmado y comprobación del uso real
+- Respuesta del integrador (REVISAR.md, RESPONDIDA): 16 × 4096 confirmado y puesto por defecto
+  (`SHOTS_POR_ALEATORIZACION = 16`, `NUM_RANDOMIZATIONS_SLC = NUM_RANDOMIZATIONS_PNA = 4096`); el sin
+  mitigar de B queda en 512; INTERFAZ ya corregido (ca05978, ya está en mi rama por el merge); el PR 1
+  lo fusiona el integrador al final.
+- `comprobar_presupuesto` (rama real, tras el aprendizaje): lee `job.usage()` (con reintentos, porque
+  vale 0 hasta ser definitivo). Si el aprendizaje costó más de lo estimado (la mayor de las dos
+  estimaciones), recalcula el Executor con lo que queda de 450 s. Si no cabe, para y propone la mayor
+  de 2048/1024/512/256/128 aleatorizaciones que quepa (`input()`: si / número / no) y reconstruye el
+  programa.
+- `prueba_flujo_qpu.py` **pasa 7 casos** (nuevos: 6, uso real 400 s → quedan 50 s, el Executor
+  necesitaba 186 s → propone 1024 (≈ 46 s) → enviado con 1024; 7, responder «no» → no se envía). La
+  prueba usa los sustitutos para no repetir las cotas de SLC (`prueba_flujo_20261128_161502`).
+- `INSTRUCCIONES_QPU.md`: paso de la comprobación de presupuesto y 16 × 4096 por defecto.
