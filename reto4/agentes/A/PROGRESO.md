@@ -86,3 +86,31 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
 - Nota: en A3 añadí a `AGENTE.md` la frase «(Parte opcional no realizada por decisión del equipo.)»,
   como pidió el vigilante. A partir de ahora solo marco casillas.
 - Sin terminar ni commitear: `src/slc/nucleo.py` (A4, sin probar).
+- 12:52 · Primer push hecho: `git push origin agente-a-slc` (`aaa7ca9..046ea8a`). Funciona.
+
+## 28/11/2026 13:05 · A4 · versión pequeña hecha, A4 parada por una pregunta
+
+- `src/slc/nucleo.py` (SLC portado del laboratorio) y `src/slc/prueba_pequena.py` (6 qubits, 2 pasos,
+  observable Z2Z3, FakeTorino, layout `[36, 29, 28, 27, 17, 8]`, opciones del laboratorio:
+  128 aleatorizaciones × 64 disparos, `bias_tolerance=1e-6`, `x_pulse_type="rx"`).
+- **El `Executor` local acepta programas con samplex** (`Executor(mode=AerSimulator)` →
+  `run_quantum_program` de `fake_provider`). 4 elementos ≈ 35–40 s. `x_pulse_type="rx"` funciona en
+  simulación **sin copiar el target**: el `AerSimulator` genérico acepta `rx` (no se tocó FakeTorino).
+- Ruido del simulador = solo el modelo de A3, como `PauliLindbladError` tras cada CZ (el modelo se
+  factoriza exactamente por pares). Bug encontrado y corregido: el `NoiseModel` salía vacío (Paulis
+  `II` por un `zip` al revés); ahora hay un assert que lo detecta.
+- Semilla: el modo local ignora la del `AerSimulator`; se fija con
+  `Executor(..., options={"simulator": {"seed_simulator": s}})`. Comprobado que es reproducible.
+- SLC usa multiprocessing: en Windows, todo script que lo llame necesita `if __name__ == "__main__":`.
+- Resultados (3 semillas, `resultados/slc/prueba_pequena.json`):
+  - espejo: sin mitigar 0,9136; SLC **0,9934** (semillas 0,934 / 1,024 / 1,022; desv. 0,052).
+  - `circuit`: sin mitigar 0,7190 (|error| 0,031); SLC 0,7563 (|error| 0,006). γ = 1,077 (circuit),
+    1,224 (espejo); sesgo acotado 0. Post-selección node/edge = sin post-selección (no hay ruido de
+    lectura ni fugas en el simulador, es lo esperado).
+- **Problema:** la barra de error de `executor_expectation_values` trata los 8192 disparos como
+  independientes, pero el signo de PEC va por aleatorización. Error real (desv. de los 128 valores por
+  aleatorización / √128) en `circuit`: 0,010–0,014 frente a 0,0084; en el espejo la dispersión entre
+  semillas es 0,05 frente a 0,0074. Pregunta en `REVISAR.md`.
+- Curiosidad no explicada: las semillas 1235 y 1236 dan exactamente el mismo valor mitigado de
+  `circuit` (0,758652) con datos distintos (3 y 9 aleatorizaciones con signo −). Probablemente
+  coincidencia de la suma entera; no comprobado.

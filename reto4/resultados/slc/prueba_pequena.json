@@ -1,0 +1,271 @@
+{
+ "AVISO": "Simulación con modelo inyectado; los exactos son solo para calibrar.",
+ "fecha": "2026-11-28T12:55:49+01:00",
+ "backend": "FakeTorino",
+ "num_qubits": 6,
+ "pasos": 2,
+ "layout": [
+  36,
+  29,
+  28,
+  27,
+  17,
+  8
+ ],
+ "semillas": [
+  1234,
+  1235,
+  1236
+ ],
+ "opciones": {
+  "evolution_max_terms": 1000,
+  "timeout": 60,
+  "eigval_max_qubits": 18,
+  "atol": 1e-08,
+  "bias_tolerance": 1e-06,
+  "num_randomizations": 128,
+  "shots_per_randomization": 64,
+  "x_pulse_type": "rx"
+ },
+ "detalle_capas": {
+  "rdc8A": {
+   "pares_cz": [
+    [
+     8,
+     17
+    ],
+    [
+     27,
+     28
+    ],
+    [
+     29,
+     36
+    ]
+   ],
+   "lambda_por_par": {
+    "8-17": 0.0004618345890114044,
+    "27-28": 0.0005169673290716107,
+    "29-36": 0.00032232847475719334
+   },
+   "num_generadores": 63,
+   "num_tasas_no_nulas": 45,
+   "gamma_capa": 1.0398057447213438
+  },
+  "r059A": {
+   "pares_cz": [
+    [
+     28,
+     29
+    ],
+    [
+     17,
+     27
+    ]
+   ],
+   "lambda_por_par": {
+    "28-29": 0.00036720813199918025,
+    "17-27": 0.000598653861725362
+   },
+   "num_generadores": 39,
+   "num_tasas_no_nulas": 30,
+   "gamma_capa": 1.0293997442715699
+  }
+ },
+ "resultados": {
+  "circuit": {
+   "exacto": 0.7499999999999996,
+   "gamma": 1.0767289026862947,
+   "gamma_pec": 1.1457042840970482,
+   "sesgo_acotado": 0.0,
+   "por_semilla": {
+    "1234": {
+     "mitigado_sin_ps": {
+      "valor": 0.7515546710888956,
+      "error": 0.008518926440336312
+     },
+     "mitigado_node": {
+      "valor": 0.7515546710888956,
+      "error": 0.008518926440336312
+     },
+     "mitigado_edge": {
+      "valor": 0.7515546710888956,
+      "error": 0.008518926440336312
+     },
+     "sin_mitigar_sin_ps": {
+      "valor": 0.72802734375,
+      "error": 0.007574307888144895
+     },
+     "sin_mitigar_node": {
+      "valor": 0.72802734375,
+      "error": 0.007574307888144895
+     },
+     "sin_mitigar_edge": {
+      "valor": 0.72802734375,
+      "error": 0.007574307888144895
+     }
+    },
+    "1235": {
+     "mitigado_sin_ps": {
+      "valor": 0.7586522493048453,
+      "error": 0.008441780558458005
+     },
+     "mitigado_node": {
+      "valor": 0.7586522493048453,
+      "error": 0.008441780558458005
+     },
+     "mitigado_edge": {
+      "valor": 0.7586522493048453,
+      "error": 0.008441780558458005
+     },
+     "sin_mitigar_sin_ps": {
+      "valor": 0.715087890625,
+      "error": 0.00772331365500963
+     },
+     "sin_mitigar_node": {
+      "valor": 0.715087890625,
+      "error": 0.00772331365500963
+     },
+     "sin_mitigar_edge": {
+      "valor": 0.715087890625,
+      "error": 0.00772331365500963
+     }
+    },
+    "1236": {
+     "mitigado_sin_ps": {
+      "valor": 0.7586522493048453,
+      "error": 0.008441780558458005
+     },
+     "mitigado_node": {
+      "valor": 0.7586522493048453,
+      "error": 0.008441780558458005
+     },
+     "mitigado_edge": {
+      "valor": 0.7586522493048453,
+      "error": 0.008441780558458005
+     },
+     "sin_mitigar_sin_ps": {
+      "valor": 0.7138671875,
+      "error": 0.007737086319360621
+     },
+     "sin_mitigar_node": {
+      "valor": 0.7138671875,
+      "error": 0.007737086319360621
+     },
+     "sin_mitigar_edge": {
+      "valor": 0.7138671875,
+      "error": 0.007737086319360621
+     }
+    }
+   },
+   "mitigado_sin_ps_media": {
+    "valor": 0.7562863898995288,
+    "error": 0.004888756098211262,
+    "desv_tipica_semillas": 0.004097788693572981
+   },
+   "sin_mitigar_sin_ps_media": {
+    "valor": 0.718994140625,
+    "error": 0.004433235819871298,
+    "desv_tipica_semillas": 0.007846757167962987
+   }
+  },
+  "circuit_mirror": {
+   "exacto": 0.9999999999999989,
+   "gamma": 1.2237514901525999,
+   "gamma_pec": 1.3126383065983296,
+   "sesgo_acotado": 0.0,
+   "por_semilla": {
+    "1234": {
+     "mitigado_sin_ps": {
+      "valor": 0.9339470601115789,
+      "error": 0.008736810640945484
+     },
+     "mitigado_node": {
+      "valor": 0.9339470601115789,
+      "error": 0.008736810640945484
+     },
+     "mitigado_edge": {
+      "valor": 0.9339470601115789,
+      "error": 0.008736810640945484
+     },
+     "sin_mitigar_sin_ps": {
+      "valor": 0.910400390625,
+      "error": 0.00457109540235944
+     },
+     "sin_mitigar_node": {
+      "valor": 0.910400390625,
+      "error": 0.00457109540235944
+     },
+     "sin_mitigar_edge": {
+      "valor": 0.910400390625,
+      "error": 0.00457109540235944
+     }
+    },
+    "1235": {
+     "mitigado_sin_ps": {
+      "valor": 1.0244735985676916,
+      "error": 0.007395277634086091
+     },
+     "mitigado_node": {
+      "valor": 1.0244735985676916,
+      "error": 0.007395277634086091
+     },
+     "mitigado_edge": {
+      "valor": 1.0244735985676916,
+      "error": 0.007395277634086091
+     },
+     "sin_mitigar_sin_ps": {
+      "valor": 0.91650390625,
+      "error": 0.004419701732786755
+     },
+     "sin_mitigar_node": {
+      "valor": 0.91650390625,
+      "error": 0.004419701732786755
+     },
+     "sin_mitigar_edge": {
+      "valor": 0.91650390625,
+      "error": 0.004419701732786755
+     }
+    },
+    "1236": {
+     "mitigado_sin_ps": {
+      "valor": 1.0217846914848367,
+      "error": 0.00744055013856471
+     },
+     "mitigado_node": {
+      "valor": 1.0217846914848367,
+      "error": 0.00744055013856471
+     },
+     "mitigado_edge": {
+      "valor": 1.0217846914848367,
+      "error": 0.00744055013856471
+     },
+     "sin_mitigar_sin_ps": {
+      "valor": 0.913818359375,
+      "error": 0.00448706917746619
+     },
+     "sin_mitigar_node": {
+      "valor": 0.913818359375,
+      "error": 0.00448706917746619
+     },
+     "sin_mitigar_edge": {
+      "valor": 0.913818359375,
+      "error": 0.00448706917746619
+     }
+    }
+   },
+   "mitigado_sin_ps_media": {
+    "valor": 0.9934017833880358,
+    "error": 0.004550748141489699,
+    "desv_tipica_semillas": 0.051506850468992
+   },
+   "sin_mitigar_sin_ps_media": {
+    "valor": 0.91357421875,
+    "error": 0.0025940630161890173,
+    "desv_tipica_semillas": 0.0030590732632181806
+   }
+  }
+ },
+ "segundos_executor": 114.93873453140259,
+ "segundos_totales": 132.3785994052887
+}

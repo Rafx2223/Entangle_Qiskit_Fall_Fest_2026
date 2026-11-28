@@ -118,3 +118,23 @@ limpio: el .claude/ sin seguir no lo impide, así que no lo añadas a ningún co
 instrucciones de tu AGENTE.md; solo marca las casillas. Apunta esto en tu PROGRESO.md y haz ahora un
 primer push para comprobar que funciona.»
 Sobre `git pull` no dice nada: sigue la regla 7 (no hago pull salvo que el vigilante lo pida).
+
+## 28/11/2026 13:05 · A4 · **PENDIENTE**
+
+**Qué pasa.** La versión pequeña de SLC funciona (ver `PROGRESO.md`): espejo mitigado 0,9934 de media
+con 3 semillas. Pero la barra de error que devuelve `executor_expectation_values` es demasiado pequeña:
+trata los 128 × 64 disparos como independientes y el signo de PEC se sortea por aleatorización. En el
+espejo (γ = 1,22) la dispersión entre semillas es 0,052 y la barra de cada ejecución, 0,0074. En
+`circuit` (γ = 1,08), el error por aleatorización es 0,010–0,014 frente a 0,0084. En 15 qubits γ será
+mayor y la diferencia crecerá. Afecta a la columna de error de `INFORME.md` y al error que dará
+`posprocesar` en la QPU, donde hay una sola ejecución.
+
+**Opciones.**
+1. Error = desviación típica de los valores por aleatorización / √(nº de aleatorizaciones),
+   con `executor_expectation_values` sin `avg_axis`. La media sale idéntica. Ya probado. Recomendada.
+2. Bootstrap sobre aleatorizaciones. Da lo mismo que la 1 en la práctica y es más lento.
+3. Dejar la del executor y fiarse solo de la desviación entre semillas en simulación. En la QPU no
+   hay semillas.
+
+**Qué necesito.** ¿Qué barra de error uso en `nucleo.valor_item` y en `posprocesar`? (Propongo devolver
+las dos: `error` = opción 1 y `error_executor` = la de la librería.)
