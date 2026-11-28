@@ -212,3 +212,21 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - La prueba C5 en curso (brnzza5ia, desde 13:48) es anterior a v2: tiene el PNA de un solo
   elemento. El nuevo posprocesado la lee igual (recorre los elementos de los metadatos). Cuando
   termine la posproceso y lo dejo dicho.
+
+## 2026-11-28 14:20–14:45 · Respuestas Q1–Q5 aplicadas
+- Respuesta del vigilante (copiada en REVISAR.md, RESPONDIDA).
+- Q4: rama subida a las 14:22 (`9193194`), con la carpeta de C5 en curso fuera.
+- Q1: `INCLUIR_ESPEJO_CORTO = True` (decide entre SLC y PNA) e `INCLUIR_ESPEJO_COMPLETO = False` (opción).
+- Q3: `SHOTS_POR_ALEATORIZACION` (global del QuantumProgram), `NUM_RANDOMIZATIONS_SLC` y
+  `NUM_RANDOMIZATIONS_PNA` son parámetros; los valores (64, 128, 128) son provisionales. Se pasan a
+  `preparar_items` con la opción `num_randomizations=` (`OPCION_ALEATORIZACIONES`). **Ojo, integrador:**
+  INTERFAZ v2 no fija ese nombre; los pipelines reales de A y B tienen que aceptarlo (o cambiar
+  `OPCION_ALEATORIZACIONES`). El sustituto ya no exige 64 disparos.
+- El `DRY_RUN` imprime la tabla pedida (disparos 4/16/64 × aleatorizaciones 256/1024/4096): tiempo por
+  estrategia y total con aprendizaje, de 78 s a 611 s (en INFORME.md). Lleva la advertencia del tiempo
+  fijo por circuito, que no está incluido.
+- Q5: P2 a se mantiene (layout de `qpu/elegir_qubits.py`); el integrador corrige INTERFAZ.md.
+- Pruebas: `DRY_RUN` correcto (`plan_20261128_144320.json`: 8 elementos, ≥ 93 s con 64 × 128);
+  `prueba_flujo_qpu.py` pasa los 5 casos (`prueba_flujo_20261128_144347`).
+- C5 (brnzza5ia) sigue en marcha desde las 13:48, con la configuración de entonces (los dos espejos y
+  el PNA de un elemento).

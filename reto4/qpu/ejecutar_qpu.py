@@ -48,13 +48,23 @@ OPCIONES_APRENDIZAJE = {
         "post_circuit": {"enable": True, "strategy": "edge", "x_pulse_type": "rx"},
     },
 }
-OPCIONES_SLC = {}  # se pasan tal cual a slc.preparar_items (vacío = valores por defecto del pipeline)
+OPCIONES_SLC = {}  # otras opciones para slc.preparar_items (vacío = valores por defecto del pipeline)
 OPCIONES_PNA = {}  # ídem para pna.preparar_items
 
-# Espejos de control que van en el trabajo del Executor (contrato del integrador, 13:40). Cada uno
-# añade elementos (y tiempo de QPU) a SLC y a PNA; quitarlos ahorra presupuesto. `circuit` va siempre.
-INCLUIR_ESPEJO = True        # espejo completo: 8 pasos adelante + 8 atrás (ideal 1)
-INCLUIR_ESPEJO_CORTO = True  # espejo corto: PASOS_ESPEJO_CORTO adelante + los mismos atrás (ideal 1)
+# Disparos y aleatorizaciones del Executor: PARÁMETROS, no se fijan aquí (decisión del vigilante,
+# 14:20, Q3). Los valores de abajo son PROVISIONALES: el integrador los elige con la tabla que imprime
+# el DRY_RUN (TABLA_DISPAROS × TABLA_ALEATORIZACIONES).
+SHOTS_POR_ALEATORIZACION = 64   # `shots` del QuantumProgram: global, compartido por SLC y PNA
+NUM_RANDOMIZATIONS_SLC = 128    # aleatorizaciones de cada elemento de SLC
+NUM_RANDOMIZATIONS_PNA = 128    # aleatorizaciones de cada elemento de PNA
+OPCION_ALEATORIZACIONES = "num_randomizations"  # nombre de la opción en preparar_items
+TABLA_DISPAROS = [4, 16, 64]
+TABLA_ALEATORIZACIONES = [256, 1024, 4096]
+
+# Espejos de control en el trabajo del Executor (contrato v2; decisión del vigilante, 14:20, Q1).
+# Cada uno añade elementos (y tiempo de QPU) a SLC y a PNA. `circuit` va siempre.
+INCLUIR_ESPEJO_CORTO = True       # espejo corto (4+4 pasos, ideal 1): decide entre SLC y PNA
+INCLUIR_ESPEJO_COMPLETO = False   # espejo completo (8+8 pasos, ideal 1): solo si sobra presupuesto
 PASOS_ESPEJO_CORTO = 4
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
@@ -132,7 +142,7 @@ def preparar_problema(backend, layout, comun):
 
     circuit, circuit_mirror, observable = build_problem()
     circuitos = {"circuit": circuit}
-    if INCLUIR_ESPEJO:
+    if INCLUIR_ESPEJO_COMPLETO:
         circuitos["espejo"] = circuit_mirror
     if INCLUIR_ESPEJO_CORTO:
         circuitos["espejo_corto"] = espejo_corto()
@@ -173,13 +183,12 @@ def construir_programa(problema_, modelo, backend, pipelines):
     """Un QuantumProgram con los elementos de SLC y de PNA (circuit y espejos incluidos)."""
     from qiskit_ibm_runtime import QuantumProgram
 
-    import _sustitutos as sus
-
-    shots = getattr(pipelines["SLC"], "SHOTS_POR_ALEATORIZACION", sus.SHOTS_POR_ALEATORIZACION)
-    program = QuantumProgram(shots=shots, noise_maps=modelo)
+    program = QuantumProgram(shots=SHOTS_POR_ALEATORIZACION, noise_maps=modelo)
     enc = problema_["encajonados"]
     metadatos = {}
-    for nombre, opciones in (("SLC", OPCIONES_SLC), ("PNA", OPCIONES_PNA)):
+    for nombre, opciones in (
+            ("SLC", {**OPCIONES_SLC, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_SLC}),
+            ("PNA", {**OPCIONES_PNA, OPCION_ALEATORIZACIONES: NUM_RANDOMIZATIONS_PNA})):
         antes = len(program.items)
         metadatos[nombre] = pipelines[nombre].preparar_items(
             program, enc["circuit"], problema_["observable_isa"], modelo, backend,
@@ -274,6 +283,7 @@ def _plan_executor(program, metadatos, problema_, backend):
                 seg = dis * (tb["rep_delay"] + dur)
                 detalle.append({"estrategia": estrategia, "circuito": circ, "elemento": etiqueta,
                                 "indice": indice, "aleatorizaciones": aleat, "disparos": dis,
+                                "segundos_por_disparo": tb["rep_delay"] + dur,
                                 "gamma": (meta.get("gamma", {}).get(circ)
                                           if etiqueta == "mitigado" else None),
                                 "segundos_qpu": seg})
@@ -282,6 +292,54 @@ def _plan_executor(program, metadatos, problema_, backend):
                 segundos += seg
     return {"items": detalle, "circuitos": circuitos, "disparos": disparos,
             "shots_por_aleatorizacion": program.shots, "segundos_qpu": segundos}
+
+
+def tabla_tiempos(pa, pe):
+    """Tiempo de QPU estimado (misma fórmula) para cada combinación disparos × aleatorizaciones
+    (decisión del vigilante, 14:20, Q3), con los mismos elementos que el plan actual. Como el tiempo es
+    lineal, se da por estrategia (SLC, PNA, con esas aleatorizaciones en cada elemento) y el total con
+    el aprendizaje de ruido. Para mezclar aleatorizaciones distintas por estrategia, sumar
+    aprendizaje + SLC de una fila + PNA de otra."""
+    if not pe["items"]:
+        return None
+    por_disparo = {}
+    for it in pe["items"]:
+        por_disparo[it["estrategia"]] = por_disparo.get(it["estrategia"], 0.0) + it["segundos_por_disparo"]
+    filas = []
+    for s in TABLA_DISPAROS:
+        for a in TABLA_ALEATORIZACIONES:
+            t = {e: a * s * v for e, v in por_disparo.items()}
+            filas.append({"disparos": s, "aleatorizaciones": a, "segundos_por_estrategia": t,
+                          "segundos_total": pa["segundos_qpu"] + sum(t.values())})
+    return {"aprendizaje_segundos": pa["segundos_qpu"],
+            "elementos_por_estrategia": {e: sum(1 for it in pe["items"] if it["estrategia"] == e)
+                                         for e in por_disparo},
+            "circuitos": sorted({it["circuito"] for it in pe["items"]}), "filas": filas}
+
+
+def imprimir_tabla(tabla):
+    print("TABLA de tiempo de QPU estimado (cota inferior, misma fórmula) para elegir disparos y "
+          "aleatorizaciones")
+    if tabla is None:
+        print("  (no disponible: el plan del Executor no tiene detalle por elemento)")
+        return
+    est = list(tabla["elementos_por_estrategia"])
+    print(f"  circuitos: {tabla['circuitos']}; elementos por estrategia: "
+          f"{tabla['elementos_por_estrategia']}; aprendizaje de ruido: "
+          f"{tabla['aprendizaje_segundos']:.0f} s (fijo)")
+    cab = "  disparos/aleat. | aleat./elemento | " + " | ".join(f"{e:>9s}" for e in est) + \
+          " | total con aprendizaje"
+    print(cab)
+    print("  " + "-" * (len(cab) - 2))
+    for f in tabla["filas"]:
+        cols = " | ".join(f"{f['segundos_por_estrategia'][e]:7.0f} s" for e in est)
+        print(f"  {f['disparos']:>15d} | {f['aleatorizaciones']:>15d} | {cols} | "
+              f"{f['segundos_total']:6.0f} s ({f['segundos_total'] / 60:5.1f} min)")
+    print("  Para mezclar: aprendizaje + SLC de una fila + PNA de otra. No incluye tiempo fijo por "
+          "trabajo.")
+    print("  OJO: tampoco incluye el tiempo fijo por circuito (cada aleatorización es un circuito "
+          "distinto; valor no conocido).\n  Con pocos disparos por aleatorización y muchas "
+          "aleatorizaciones, ese término puede dominar y el tiempo real ser mucho mayor.")
 
 
 def imprimir_plan(backend, layout, usados, pa, pe, instancia):
@@ -355,6 +413,8 @@ def modo_dry_run():
     pa = plan_aprendizaje(problema_, backend)
     pe = plan_executor(program, metadatos, problema_, backend)
     imprimir_plan(backend, layout, usados, pa, pe, instancia)
+    pe["tabla"] = tabla_tiempos(pa, pe)
+    imprimir_tabla(pe["tabla"])
     print(f"Plan guardado en {guardar_plan(backend, layout, usados, pa, pe, metadatos).relative_to(RAIZ)}")
 
 

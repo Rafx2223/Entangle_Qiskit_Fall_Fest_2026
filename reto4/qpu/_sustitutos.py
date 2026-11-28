@@ -21,8 +21,8 @@ Qué hacen estos sustitutos (no son las estrategias de verdad):
 - PNA sustituto  = sin mitigar de compuerta: todas las `noise_scales` a 0 y el observable original.
 - Los dos aplican TREX y post-selección en el posprocesado.
 
-Valores provisionales de aleatorizaciones y disparos: los del laboratorio SLC de `material/`
-(decisión del vigilante, P3 a).
+Aleatorizaciones (`num_randomizations=`) y disparos (`program.shots`) los fija `ejecutar_qpu.py` como
+parámetros (decisión del vigilante, 14:20, Q3); el sustituto acepta cualquier valor.
 """
 
 from __future__ import annotations
@@ -49,8 +49,7 @@ from qiskit_addon_utils.noise_management.post_selection.transpiler.passes import
 from samplomatic.transpiler import generate_boxing_pass_manager
 from samplomatic.utils import find_unique_box_instructions
 
-NUM_RANDOMIZATIONS = 128  # provisional (laboratorio SLC)
-SHOTS_POR_ALEATORIZACION = 64  # provisional (laboratorio SLC); es el `shots` del QuantumProgram
+NUM_RANDOMIZATIONS = 128  # por defecto si no llega num_randomizations= (ejecutar_qpu.py siempre lo pasa)
 X_PULSE_TYPE = "rx"
 CIRCUITOS = ("circuit", "espejo", "espejo_corto")
 
@@ -270,9 +269,6 @@ def _preparar(nombre, escalas, program, boxed_circuit, observable_isa_, modelo, 
         raise ValueError("layout= y observable= (virtual) son obligatorios en preparar_items")
     if isinstance(boxed_circuit, dict):
         raise ValueError("boxed_circuit es solo el circuito `circuit` encajonado (ya no un dict)")
-    if program.shots != SHOTS_POR_ALEATORIZACION:
-        raise ValueError(f"El programa tiene shots={program.shots}; el sustituto espera "
-                         f"{SHOTS_POR_ALEATORIZACION}")
     layout = [int(q) for q in layout]
     if not observable.apply_layout(layout, num_qubits=backend.num_qubits).equiv(observable_isa_):
         raise ValueError("observable (virtual) con layout no coincide con observable_isa")

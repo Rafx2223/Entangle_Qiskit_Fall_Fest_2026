@@ -29,6 +29,7 @@ import guardia_qpu  # noqa: F401,E402
 import json  # noqa: E402
 
 NUM_RANDOMIZATIONS_PRUEBA = 4  # decisión del vigilante (REVISAR.md, 13:05)
+SHOTS_PRUEBA = 64              # disparos por aleatorización de la prueba (los de la decisión de 13:05)
 BACKEND_FALSO = "FakeTorino"
 METODO_SIM = "matrix_product_state"
 
@@ -80,8 +81,9 @@ def main(depuracion=False):
     ruta_nl = carpeta / "aprendizaje_sustituto.json"
     rl.guardar_aprendizaje(mapas, ruta_nl)
 
-    for opciones in (E.OPCIONES_SLC, E.OPCIONES_PNA):
-        opciones["num_randomizations"] = NUM_RANDOMIZATIONS_PRUEBA
+    # Tamaño de la prueba (decisión del vigilante, 13:05): 4 aleatorizaciones × 64 disparos.
+    E.NUM_RANDOMIZATIONS_SLC = E.NUM_RANDOMIZATIONS_PNA = NUM_RANDOMIZATIONS_PRUEBA
+    E.SHOTS_POR_ALEATORIZACION = SHOTS_PRUEBA
     program, metadatos = E.construir_programa(problema_, modelo, backend, pipelines)
     ruta_meta = carpeta / "metadatos_executor.json"
     ruta_meta.write_text(json.dumps(metadatos, indent=2, ensure_ascii=False), encoding="utf-8")

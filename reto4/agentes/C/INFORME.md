@@ -27,6 +27,33 @@ Sin espejos (`INCLUIR_ESPEJO = INCLUIR_ESPEJO_CORTO = False`) el Executor baja a
 total a ≥ 84 s. Cada espejo añade 4 elementos (≈ 8,4 s). La elección SLC/PNA se hace con el espejo
 corto (INTERFAZ v2).
 
+### Tabla para elegir disparos y aleatorizaciones (decisión del vigilante, 14:20)
+
+Configuración por defecto desde las 14:20: espejo corto sí, espejo completo no (`circuit` y
+`espejo_corto`, con mitigado y sin mitigar, en SLC y en PNA: 4 elementos por estrategia). Disparos
+por aleatorización (`SHOTS_POR_ALEATORIZACION`, global) y aleatorizaciones (`NUM_RANDOMIZATIONS_SLC`,
+`NUM_RANDOMIZATIONS_PNA`) son parámetros de `qpu/ejecutar_qpu.py`. **Los elige el integrador** con
+esta tabla, que imprime el `DRY_RUN` (FakeTorino, `plan_20261128_144320.json`; aprendizaje de ruido
+fijo: 76 s).
+
+| Disparos/aleat. | Aleat./elemento | SLC | PNA | Total con aprendizaje |
+|---|---|---|---|---|
+| 4 | 256 | 1 s | 1 s | 78 s (1,3 min) |
+| 4 | 1024 | 4 s | 4 s | 84 s (1,4 min) |
+| 4 | 4096 | 17 s | 17 s | 109 s (1,8 min) |
+| 16 | 256 | 4 s | 4 s | 84 s (1,4 min) |
+| 16 | 1024 | 17 s | 17 s | 109 s (1,8 min) |
+| 16 | 4096 | 67 s | 67 s | 210 s (3,5 min) |
+| 64 | 256 | 17 s | 17 s | 109 s (1,8 min) |
+| 64 | 1024 | 67 s | 67 s | 210 s (3,5 min) |
+| 64 | 4096 | 268 s | 268 s | 611 s (10,2 min) |
+
+Mezclar: aprendizaje + SLC de una fila + PNA de otra. Con el espejo completo se suman 2 elementos por
+estrategia (+50 % en esas columnas). Cota inferior: no incluye el tiempo fijo por trabajo ni el
+tiempo fijo por circuito, que no conocemos. Con pocos disparos y muchas aleatorizaciones puede dominar.
+Las cifras se calculan con las duraciones de FakeTorino; en la QPU se recalculan con las del backend
+real.
+
 Fórmula: `t ≈ Σ disparos · (rep_delay + T_circuito)`, con rep_delay = 250 µs y T_circuito sacado de
 las duraciones medianas de CZ, SX y medida del backend (detalle en `qpu/ejecutar_qpu.py`). Es una
 cota inferior: no incluye el tiempo fijo por trabajo. Contraste: con la configuración del laboratorio
