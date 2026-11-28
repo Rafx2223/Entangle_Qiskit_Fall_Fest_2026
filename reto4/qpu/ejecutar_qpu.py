@@ -165,16 +165,29 @@ def construir_programa(problema_, modelo, backend, pipelines):
 #   con la configuración del laboratorio SLC (64 aleatorizaciones, 5 profundidades) la fórmula da
 #   ≈ 3,2 min, y el cuaderno cita «about 3 minutes».
 def tiempos_backend(backend):
+    """Duraciones medianas y rep_delay. Nunca falla: si falta un dato, ese término vale 0 y se anota
+    en "avisos" (la estimación es solo informativa y no debe impedir el envío)."""
     t = backend.target
+    avisos = []
 
     def mediana(op):
-        d = [p.duration for p in t[op].values() if p is not None and p.duration]
+        try:
+            d = [p.duration for p in t[op].values() if p is not None and p.duration]
+        except KeyError:
+            d = []
+        if not d:
+            avisos.append(f"sin duración de '{op}' (cuenta como 0 s)")
+            return 0.0
         return float(np.median(d))
 
-    rep = getattr(backend.configuration(), "default_rep_delay", None) if hasattr(
-        backend, "configuration") else None
+    try:
+        rep = backend.configuration().default_rep_delay
+    except Exception:  # noqa: BLE001 (cualquier backend sin ese dato)
+        rep = None
+    if rep is None:
+        avisos.append("sin default_rep_delay (cuenta como 0 s)")
     return {"t_cz": mediana("cz"), "t_1q": mediana("sx"), "t_medida": mediana("measure"),
-            "rep_delay": float(rep) if rep is not None else None}
+            "rep_delay": float(rep) if rep is not None else 0.0, "avisos": avisos}
 
 
 def plan_aprendizaje(problema_, backend):
@@ -247,6 +260,8 @@ def imprimir_plan(backend, layout, usados, pa, pe, instancia):
     total = pa["segundos_qpu"] + pe["segundos_qpu"]
     print(f"TOTAL estimado ≥ {total:.0f} s ({total / 60:.1f} min) de QPU (cota inferior, sin "
           "tiempo fijo por trabajo)")
+    for aviso in pa["tiempos_backend"]["avisos"]:
+        print(f"AVISO estimación: {aviso}")
     print("=" * 78)
 
 
@@ -301,9 +316,15 @@ def modo_qpu():
     from qiskit_ibm_runtime import Executor, QiskitRuntimeService
     from qiskit_ibm_runtime.noise_learner_v3 import NoiseLearnerV3
 
+    service = QiskitRuntimeService(instance=instancia)
+    flujo_qpu(service, instancia, NoiseLearnerV3, Executor)
+
+
+def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
+    """La rama real, con el servicio y las clases recibidos como argumentos (así se puede probar
+    con dobles locales en qpu/prueba_flujo_qpu.py sin tocar la guardia)."""
     from elegir_qubits import elegir_cadena
 
-    service = QiskitRuntimeService(instance=instancia)
     jobs = cargar_jobs()
     comun, pipelines, usados = cargar_modulos()
 
@@ -335,7 +356,7 @@ def modo_qpu():
                                "layout": layout, "fecha": ahora().isoformat(),
                                "opciones": OPCIONES_APRENDIZAJE}
         guardar_jobs(jobs)
-        print(f"Enviado aprendizaje: {trabajo_nl.job_id()} (guardado en qpu/jobs.json)")
+        print(f"Enviado aprendizaje: {trabajo_nl.job_id()} (guardado en {RUTA_JOBS})")
     if trabajo_nl.backend().name != backend.name:
         sys.exit(f"El aprendizaje es de {trabajo_nl.backend().name}, no de {backend.name}")
     print("Esperando el resultado del aprendizaje...")
@@ -360,7 +381,7 @@ def modo_qpu():
                         "metadatos": str(ruta_meta.relative_to(RAIZ)).replace("\\", "/"),
                         "modulos": usados}
     guardar_jobs(jobs)
-    print(f"Enviado Executor: {trabajo_ex.job_id()} (guardado en qpu/jobs.json). "
+    print(f"Enviado Executor: {trabajo_ex.job_id()} (guardado en {RUTA_JOBS}). "
           "Cuando termine: .venv\\Scripts\\python.exe qpu\\posprocesar.py")
 
 

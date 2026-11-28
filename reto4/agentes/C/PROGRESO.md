@@ -124,3 +124,28 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - **En marcha (segundo plano):** `prueba_local.py` de verdad (opción 1: ruido FakeTorino, rx ideal,
   4 aleatorizaciones, 1536 disparos), tarea bb3crcgs6, desde 13:19, carpeta
   `resultados/qpu/prueba_local_20261128_131930/`.
+
+## 2026-11-28 13:25 · Bucle de revisión (decisión del vigilante)
+- El vigilante pidió en el chat: «haz un bucle de revisión durante los próximos 30 mins para
+  confirmar que no haya errores». Hasta ≈ 13:55, mientras corre C5, reviso mis scripts en varias
+  pasadas, con prioridad en la rama de QPU real (`modo_qpu`), que no se puede ejecutar.
+- El vigilante añadió: «caso tengas dudas o cosas que preguntarme, pregunta al final del bucle». Las
+  dudas que salgan se agrupan para el final de la revisión.
+- También lanzado: un revisor independiente (subagente que solo lee, sin conocer mis conclusiones)
+  sobre los seis scripts de `qpu/`.
+- **Pasada 1 (13:25–13:28), rama real:**
+  - Riesgo corregido: si el backend real no diera `default_rep_delay` (o faltaran duraciones), la
+    estimación del plan fallaba con `None + float` **antes** de enviar el aprendizaje. Ahora
+    `tiempos_backend` nunca falla: ese término vale 0 y el plan imprime un AVISO. Probado con un backend
+    sin `configuration()`.
+  - `modo_qpu()` separado en comprobaciones de entorno más servicio y `flujo_qpu(service, instancia,
+    NoiseLearnerV3, Executor)`, para poder probar la lógica real con dobles locales sin tocar la guardia
+    ni `QPU_PERMITIDO`.
+  - `qpu/prueba_flujo_qpu.py` (nuevo): servicio doble con FakeTorino, NoiseLearner doble (valida las
+    opciones con `NoiseLearnerV3Options` y devuelve el aprendizaje sustituto) y Executor doble (no simula).
+    **Los 4 casos pasan:** (4) «no» → nada enviado ni `jobs.json`; (1) nuevo → aprendizaje y Executor;
+    (2) repetir → reutiliza los dos sin reenviar; (3) solo aprendizaje → lo reutiliza con su backend y su
+    cadena, y envía el Executor. Las 4 llamadas a `service.backend` llevan `use_fractional_gates=True`.
+    Archivos en `resultados/qpu/prueba_flujo_20261128_132716/`.
+  - Cosmético: los mensajes «guardado en qpu/jobs.json» muestran ahora la ruta real.
+  - `DRY_RUN` repetido tras los cambios: mismo plan (`plan_20261128_132800.json`).
