@@ -61,12 +61,27 @@ if VERSION == "v2":
     RUTA_JOBS = CARPETA / "jobs_pna_v2.json"
     ALEAT_APRENDIZAJE = 64
     CADENA_NUEVA = True  # elegir_cadena de C (qpu/elegir_qubits.py) con la calibración del momento
+elif VERSION == "v3":
+    # v3 (integrador, 28/11 ~23:50): configuración de PNA de la v2 + HERMANOS rx = 3π/16 y 5π/16
+    # (qpu/REGLA_HERMANOS.md), en la misma cuenta, cadena y aprendizaje que el lote SLC hermanos_1
+    # (se reutiliza su NoiseLearnerV3: resultados/pna/qpu/jobs_pna_v3.json lo lleva ya apuntado).
+    SHOTS = 64
+    OPCIONES = dict(max_err_terms=10_000, max_obs_terms=50_000, search_step=8, num_processes=8, K=30,
+                    num_randomizations=2048, num_randomizations_base_extra=32,
+                    num_randomizations_sin_mitigar=64, variantes_K=(1, 10, 30))
+    RUTA_JOBS = CARPETA / "jobs_pna_v3.json"
+    ALEAT_APRENDIZAJE = None
+    CADENA_NUEVA = False
 else:
     OPCIONES = dict(max_err_terms=10_000, max_obs_terms=10_000, K=300, num_randomizations=4096,
                     num_randomizations_base_extra=39, num_randomizations_sin_mitigar=32)
     RUTA_JOBS = CARPETA / "jobs_pna.json"
     ALEAT_APRENDIZAJE = None  # las de C
     CADENA_NUEVA = False
+
+
+HERMANOS = {"hermano_3pi16": (3 / 16, 0.837844), "hermano_5pi16": (5 / 16, 0.541565)} if VERSION == "v3" else {}
+MARGEN_S, FACTOR_REAL = 30, 1.3  # uso real ≈ 1,26 × la estimación en hermanos_1 (169 s frente a 134 s)
 
 
 def ahora():
@@ -94,10 +109,16 @@ def problema(backend, layout):
 
     circuit, _, obs = build_problem()
     enc, unicos = {}, {}
-    for nombre, qc in (("circuit", circuit), ("espejo_corto", espejo_corto())):
+    circuitos = [("circuit", circuit), ("espejo_corto", espejo_corto())]
+    if HERMANOS:
+        from problema import NUM_QUBITS, NUM_TROTTER_STEPS, construct_ising_circuit
+
+        circuitos += [(h, construct_ising_circuit(NUM_QUBITS, NUM_TROTTER_STEPS, f * np.pi))
+                      for h, (f, _) in HERMANOS.items()]
+    for nombre, qc in circuitos:
         enc[nombre], unicos[nombre] = encajonar(transpilar(qc, backend, layout))
     refs = {n: sorted(r for r in (ref_de(i) for i in u) if r) for n, u in unicos.items()}
-    if refs["circuit"] != refs["espejo_corto"]:
+    if any(r != refs["circuit"] for r in refs.values()):
         raise RuntimeError(f"Los circuitos no comparten capas únicas: {refs}")
     u = unicos["circuit"]
     if ref_de(u[-1]) is not None or "measure" not in u[-1].operation.body.count_ops():
@@ -114,6 +135,11 @@ def construir(prob, modelo, backend):
     meta = preparar_items(program, enc["circuit"], prob["observable_isa"], modelo, backend,
                           boxed_espejo_corto=enc["espejo_corto"], layout=prob["layout"],
                           observable=prob["observable"], **OPCIONES)
+    meta["hermanos"] = {}
+    for h, (f, exacto) in HERMANOS.items():
+        mh = preparar_items(program, enc[h], prob["observable_isa"], modelo, backend, layout=prob["layout"],
+                            observable=prob["observable"], elementos=("circuit",), **OPCIONES)
+        meta["hermanos"][h] = {"rx_en_pi": f, "exacto": exacto, "meta": mh}
     return program, json.loads(json.dumps(meta))
 
 
@@ -125,7 +151,9 @@ def plan_executor(program, meta, prob, backend):
     n2q = {n: sum(1 for i in b.data if i.operation.name == "box" and "cz" in i.operation.body.count_ops())
            for n, b in prob["encajonados"].items()}
     filas, aleat_tot, seg = [], 0, 0.0
-    for circ, m in meta["circuitos"].items():
+    todos = list(meta["circuitos"].items()) + [(h, d["meta"]["circuitos"]["circuit"])
+                                               for h, d in meta.get("hermanos", {}).items()]
+    for circ, m in todos:
         dur = n2q[circ] * (tb["t_cz"] + 2 * tb["t_1q"]) + 2 * tb["t_medida"]
         al = sum(int(np.prod(program.items[i].shape)) for i in m["indices_mitigado"] + [m["indice_sin_mitigar"]])
         s = m["pna"]
@@ -182,7 +210,7 @@ def servicio():
         sys.exit("Falta $env:IBM_INSTANCE con la instancia de IBM Quantum. No se envía nada.")
     from qiskit_ibm_runtime import QiskitRuntimeService
 
-    return QiskitRuntimeService(instance=instancia)
+    return QiskitRuntimeService(instance=instancia, name=os.environ.get("IBM_CUENTA") or None)
 
 
 def modo_enviar():
@@ -242,6 +270,15 @@ def modo_enviar():
     program, meta = construir(prob, modelo, backend)
     pe = plan_executor(program, meta, prob, backend)
     imprimir_plan(pe)
+    try:
+        restante = service.usage().get("usage_remaining_seconds")
+    except Exception as exc:  # noqa: BLE001
+        sys.exit(f"No se pudo leer el saldo de la cuenta ({exc}). No se envía nada.")
+    necesario = FACTOR_REAL * pe["segundos_estimados"] + MARGEN_S
+    print(f"Saldo de la cuenta: {restante} s; necesario ≈ {necesario:.0f} s "
+          f"({FACTOR_REAL} × estimación + {MARGEN_S} s de margen)")
+    if restante is not None and necesario > restante:
+        sys.exit("NO CABE en el saldo de la cuenta. No se envía el Executor.")
     if not confirmar(f"Trabajo 2 · Executor en {backend.name}: {pe['elementos']} elementos, {pe['disparos']} "
                      f"disparos, ≈ {pe['segundos_estimados']:.0f} s de QPU estimados"):
         sys.exit("Cancelado. El aprendizaje queda guardado para reutilizarlo.")
@@ -282,6 +319,18 @@ def modo_posprocesar():
     salida = {}
     for nombre, mapa in (("con_trex", res_nl), ("sin_trex", None)):
         salida[nombre] = posprocesar(res, meta, mapa)
+    if meta.get("hermanos"):
+        salida_h = {}
+        for h, d in meta["hermanos"].items():
+            r = {nombre: posprocesar(res, d["meta"], mapa) for nombre, mapa in (("con_trex", res_nl), ("sin_trex", None))}
+            var = {**{k: v for k, v in r["sin_trex"]["variantes"]["circuit"].items() if k not in ("por_K",)},
+                   **{k: v for k, v in r["con_trex"]["variantes"]["circuit"].items() if k not in ("por_K",)}}
+            salida_h[h] = {"rx_en_pi": d["rx_en_pi"], "exacto": d["exacto"], "variantes": var,
+                           "por_K": r["con_trex"]["variantes"]["circuit"].get("por_K")}
+            print(f"HERMANO {h} (exacto {d['exacto']:.4f}): " + "; ".join(
+                f"{k} {v['valor']:.4f} ± {v['error']:.4f} (sesgo {v['valor'] - d['exacto']:+.4f})"
+                for k, v in sorted(var.items()) if isinstance(v, dict) and "valor" in v))
+        salida["HERMANOS"] = salida_h
     datos = {"fecha": ahora(), "jobs": jobs, "resultado": salida,
              "AVISO": "Valores de hardware. El exacto local NO se usa para elegir nada (regla 3)."}
     ruta = CARPETA / f"posprocesado_{jobs['executor']['job_id']}.json"

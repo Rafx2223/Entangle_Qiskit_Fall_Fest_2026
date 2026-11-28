@@ -74,7 +74,7 @@ def main():
             por_id[jid] = d
     pna = []
     for jid, d in sorted(por_id.items(), key=lambda kv: kv[1]["fecha"]):
-        r = min(d["resultado"].values(), key=lambda x: abs(x["espejo_corto"]["valor"] - 1))
+        r = min((v for k, v in d["resultado"].items() if k in ("con_trex", "sin_trex")), key=lambda x: abs(x["espejo_corto"]["valor"] - 1))
         pna.append({"id": jid, "backend": d["jobs"]["executor"]["backend"], "version": f"v{len(pna) + 1}",
                     "C": r["circuit"], "M": r["espejo_corto"], "variante": r["circuit"]["variante"]})
     etiquetas = ["sim. ruido\n(FakeTorino)"] + [f"{e['nombre']}\n({e['backend'].replace('ibm_', '')})" for e in ejec] + \

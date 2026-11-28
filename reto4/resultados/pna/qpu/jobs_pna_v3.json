@@ -1,0 +1,42 @@
+{
+  "aprendizaje": {
+    "job_id": "dc5l4e6q4uuc73aafbc0",
+    "backend": "ibm_kingston",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "fecha": "2026-11-28T23:14:16.364411+01:00",
+    "opciones": {
+      "num_randomizations": 32,
+      "shots_per_randomization": 128,
+      "layer_pair_depths": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "bit_flip_checks": {
+        "post_circuit": {
+          "enable": true,
+          "strategy": "edge",
+          "x_pulse_type": "rx"
+        }
+      }
+    },
+    "nota": "reutilizado del lote SLC hermanos_1 (misma cuenta cuenta2 y cadena)"
+  }
+}

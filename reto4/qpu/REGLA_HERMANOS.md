@@ -62,6 +62,21 @@ corrección). Sin improvisar.
   hardware todavía (solo la simulación de A9, que no se usa para elegir nada).
 - Implementación: qpu/ejecutar_qpu.py (QPU_HERMANOS=si), qpu/posprocesar.py y qpu/evaluar_hermanos.py.
 
+## PNA con hermanos (fijado 28/11 ~23:55, ANTES de tener datos de PNA con hermanos)
+Ejecución: src/pna/qpu_pna.py con PNA_VERSION=v3 (configuración de la v2 + hermanos 3π/16 y 5π/16),
+reutilizando el aprendizaje y la cadena del lote SLC hermanos_1 (misma cuenta).
+- Candidatas PNA, en este orden de preferencia: node_trex (la que eligió B en la v2), edge_trex,
+  node_sin_trex, edge_sin_trex, sin_ps_trex, sin_ps_sin_trex.
+- Paso 1 y Paso 2: idénticos a los de SLC (MAE sobre los dos hermanos; primera compatible ≤ 1σ con la
+  mejor; corrección del sesgo interpolado solo si los dos sesgos tienen el mismo signo y |b| > 2σ).
+- Valor PNA: media ponderada (inflada por χ²) de TODAS las ejecuciones PNA (v1, v2, v3) con la variante
+  elegida y espejo corto |M − 1| ≤ 0,05; si se corrige, se resta el sesgo interpolado (supuesto: común a
+  las ejecuciones del mismo chip, como en SLC) y se suma su σ en cuadratura.
+- Valor final: qpu/estimacion_final.py, efectos aleatorios (DerSimonian–Laird) entre SLC (su regla de
+  hermanos) y PNA (esta regla). Si los dos métodos quedan compatibles, τ = 0 y es la media ponderada.
+- Si la ejecución v3 no se hace o falla: PNA con la regla de B (espejo corto más cerca de 1), como en
+  estimacion_final.py a las 23:35.
+
 ## Lo que NO se hará
 - Mirar el exacto del objetivo para elegir, ni el grader.
 - Añadir candidatas, cambiar el orden o el umbral después de ver los hermanos.
