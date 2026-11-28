@@ -136,3 +136,6 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
   80 ms/disparo (mismo valor con la misma semilla). Con 128 × 64, un elemento ≈ 11 min con MPS.
 - `boxed_circuit` no conserva `.layout` (comprobado): `preparar_items` no puede deducir el layout.
 - Pregunta en `REVISAR.md`.
+- ~13:35 · Instrucción del vigilante: «cuando termines de hacer esto, haz un bucle de revisión para
+  comprobar que todo es correcto y apuntas las preguntas que te plantees al final del bucle de
+  revisión». Pendiente de hacer al terminar A4 (o antes, si el vigilante lo pide).
