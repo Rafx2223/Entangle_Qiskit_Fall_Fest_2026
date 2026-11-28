@@ -3,3 +3,143 @@
 Una entrada por vuelta del bucle, la más reciente abajo: hora, tarea, qué se hizo, cifras,
 archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la entrada empieza por
 `LISTO PARA SINCRONIZAR` e incluye el hash del commit.
+
+## 11:00 · B1 · Arranque (hecho)
+- Rama `agente-b-pna` comprobada con `git status`.
+- `src/comprobar_entorno.py`: `ENTORNO OK`. Espejo ideal 1,000000; espejo ruidoso sin mitigar
+  (FakeTorino) 0,6590 en 34,8 s (más lento que los ~10 s orientativos de CLAUDE.md).
+- `src/comun/` aún no existe en la rama → sigo con B2.
+- Siguiente: B2 (PNA en pequeño, 6 qubits, 2 pasos, modelo sintético).
+
+## 11:03 · B2 · PNA en pequeño (hecho)
+- Firma real (qiskit-addon-pna 0.2.0): `generate_noise_mitigating_observable(noisy_circuit,
+  observable, refs_to_noise_model_map=None, *, max_err_terms, max_obs_terms, search_step=4,
+  num_processes=1, print_progress=False, atol=1e-8, batch_size=1, inject_noise_before=True,
+  mp_start_method='spawn')`. Ojo para B3: con circuito encajonado, `inject_noise_before=True` por
+  defecto, mientras que `encajonar` de INTERFAZ usa `inject_noise_site="after"` (a revisar en B3).
+- Código del quickstart leído del cuaderno oficial (`docs/guides/quickstart.ipynb` del repo
+  Qiskit/qiskit-pna). Reproducido tal cual: 207 términos, ideal 0,8073, ruidoso 0,6431,
+  PNA 0,8071 (igual que lo publicado), 7,4 s.
+- Nuestro circuito (copia de `construct_ising_circuit` con ruido antes de cada CZ; comprobado que
+  sin ruido es el mismo operador), 6 q, 2 pasos, Z2Z3 (mid = n//2): exacto 0,75000; ruidoso
+  0,68991; PNA 0,74989 (|err| 0,06009 → 0,00011), 4 términos, 4,3 s. Espejo: 0,85651 → 0,99967,
+  32 términos, 4,9 s. Modelo sintético con la receta del quickstart (tasas U[0,1)·2e‑3).
+- Archivos: `src/pna/b2_pna_pequeno.py`, `resultados/pna/b2_pna_pequeno.json`,
+  `resultados/pna/modelo_sintetico_b2.json`.
+- `src/comun/` sigue sin llegar a la rama → B3 bloqueada; aviso al vigilante y espero.
+
+## 11:13–12:36 · B3 bloqueada (esperando)
+- Vueltas a las 11:13, 11:35 y 12:36: ni `src/comun/` ni `resultados/comun/` en la rama ni en
+  `origin` (no hay rama de A en el remoto). Aviso al vigilante en cada vuelta.
+
+## 12:48 · Decisión del vigilante sobre pull y push
+- Pregunta de 12:46 en `REVISAR.md` (RESPONDIDA). El vigilante: «sube la rama de b, donde podrás
+  seguir trabajando con libertad de push». Subo `agente-b-pna` con `git push origin agente-b-pna`
+  tras cada commit mío. No hago pull (sin autorización expresa; regla 7).
+- Siguiente: B3 en cuanto llegue `src/comun/`.
+
+## 13:27 · Documento LaTeX de B2
+- Por orden del vigilante, guardado su LaTeX en `agentes/B/pna_tex/pna_b2.tex` (commit 26a30cc,
+  subido). Sin compilar: no hay LaTeX en el PC (pregunta en `REVISAR.md`).
+
+## 13:32 · Ampliación del contrato de `preparar_items` (del integrador, vía el vigilante)
+- La firma de `preparar_items` (INTERFAZ §4) no cambia, pero en `**opciones` recibe:
+  `boxed_espejo=`, `boxed_espejo_corto=` (4 pasos adelante + 4 atrás, ideal 1), `layout=` y
+  `observable=` (virtual). Usar esos mismos nombres en `src/pna/pipeline.py` y añadir también el
+  espejo corto como elemento. `INTERFAZ.md` de esta rama aún no lo recoge.
+- Aplica a B3, que sigue esperando a `src/comun/`. Dudas de detalle en `REVISAR.md`.
+
+## 13:41 · Decisiones del vigilante
+- Mientras falte `src/comun/`: esperar (no adelantar B3 ni B4).
+- Contrato de B3 respondido (detalles en `REVISAR.md`, 13:32): espejo corto mitigado y sin mitigar,
+  clave `"espejo_corto"` en `posprocesar`; los tres circuitos con el mismo `observable_isa` y error
+  claro si la disposición final no coincide con `layout`; `layout=`/`observable=` obligatorios,
+  `boxed_espejo=`/`boxed_espejo_corto=` opcionales (`None` → no se añade, clave con `None`).
+- LaTeX: compilarlo solo cuando esté en espera; el reto va primero. Pendiente autorizar la descarga
+  de tectonic (`REVISAR.md`, 13:45).
+
+## 14:42 · PDF del LaTeX de B2 (en espera de A)
+- Tectonic 0.17.0 (descargado por el vigilante) no trae `quantikz2`; el vigilante eligió la opción c
+  y descargó quantikz de CTAN. Copiada `tikzlibraryquantikz2.code.tex` (v1.0.1, CC-BY 4.0) junto al
+  `.tex` y compilado: `agentes/B/pna_tex/pna_b2.pdf`, 3 páginas. Defecto: comillas «» y · del
+  subtítulo con glifos equivocados (pregunta en `REVISAR.md`, 14:42).
+- 14:44, decisión del vigilante: el PDF se queda así; en futuros documentos para tectonic/XeTeX, sin
+  `fontenc` T1 ni `inputenc`.
+
+## 14:54 · B3 sigue bloqueada
+- `origin/main` trae `INTERFAZ.md` v2 (f5273c9 y ca05978, leído con `git show`; no está aún en mi
+  rama): coincide con lo respondido a las 13:41. Novedades: en la QPU el `layout` sale de
+  `qpu/elegir_qubits.py` (C); `"error"` = desviación típica / √(aleatorizaciones), el del Executor
+  aparte como `"error_executor"`; el espejo corto se usa para elegir entre SLC y PNA.
+- `src/comun/` y `resultados/comun/` siguen sin existir en ninguna rama (tampoco en `origin/main`).
+
+## 15:02–15:20 · B3 · en curso
+- 15:02: el vigilante trajo `main` con el código común de A (merge `6b6423d`). Instrucción del
+  integrador: B3 ya; nada de LaTeX hasta acabarla; `num_randomizations=` en `preparar_items`.
+- Cambios en mi rama en `CLAUDE.md`, `GUIA_MULTIAGENTE.md` y `PROMPT_BUCLE.md` respecto a `main`:
+  solo el commit `ba735bc` (11:07, autor `h0urz`, coautor Claude): la excepción de push de B. No lo
+  hizo este bucle de B. No los vuelvo a tocar.
+- `src/pna/b3_clasico.py`: espejo corto, max_err = max_obs = 1000, `inject_noise_before=False`
+  (encajonar usa site "after" y el simulador de A pone el ruido tras cada CZ; PNA ordena los qubits
+  de la caja igual que el modelo de A): 1000 términos, ‖Õ‖₁ 1,442, **18 s**. Mayor: Z6Z7 × 1,1667.
+- Valores decididos por el vigilante a las 15:18 (`REVISAR.md`). Términos con X/Y del top 10 del espejo
+  corto: 0,069 = 4,8 % de ‖Õ‖₁ (< 5 %) → solo base Z, con todos los términos diagonales en Z.
+- `src/pna/pipeline.py` (contrato v2 + `num_randomizations`) y `src/pna/b3_prueba.py` (como
+  `slc/prueba_15q.py`). Prueba en seco del espejo corto: correcta.
+- **Corriendo en segundo plano (15:20):** `b3_prueba.py 1234 espejo_corto` (2048 × 1 mitigado + 512 × 1
+  sin mitigar, MPS). Luego `circuit`.
+
+## 15:31 · B3 · espejo corto hecho, `circuit` corriendo
+- Espejo corto (semilla 1234, 15 q, FakeTorino + modelo de A3, MPS sin truncamiento): **PNA 1,0183 ±
+  0,0123** (|error| 0,018 = 1,5 σ); sin mitigar 0,8398 ± 0,0240. Propagación 19,8 s; Executor 23 s
+  (mucho menos que SLC: sin signos de PEC). Õ: 33 términos diagonales en Z = 81,8 % de ‖Õ‖₁; medidos
+  ‖Õ_Z‖₁ = 1,180. X/Y del top 10: 4,8 % (< 5 %) → solo base Z.
+  → `resultados/pna/b3_15q_espejo_corto_s1234.json`.
+- **Corriendo desde 15:21:** `b3_prueba.py 1234 circuit` (lleva > 10 min; la salida va con búfer, no
+  sé aún si está en la propagación o en el Executor).
+
+## 15:33 · B3 · `circuit` hecho
+- `circuit` (semilla 1234, mismas condiciones): **PNA 0,7379 ± 0,0211**; exacto (solo calibrar) 0,6953 →
+  |error| 0,0426 = 2,0 σ; sin mitigar 0,5820 ± 0,0360. Propagación 18,8 s; Executor 674 s (11 min).
+  Õ: 1000 términos, ‖Õ‖₁ 1,414; 19 diagonales en Z = 85,8 %; X/Y del top 10 = 3,9 % (< 5 %) → solo Z.
+  → `resultados/pna/b3_15q_circuit_s1234.json`. Posibles causas del 2 σ en `INFORME.md` (no comprobadas).
+- Bases de medida (`get_measurement_bases`): con la regla del vigilante, 1 (Z) en los dos circuitos;
+  si se midieran los K mayores términos: 10 → 6 bases, 30 → 16, 100 → 35 (espejo corto, `b3_clasico`).
+- B3 marcada: espejo corto ≈ 1 con el modelo inyectado (1,018 ± 0,012) y fila de PNA de `circuit`.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 15:34 · B3 · pipeline PNA · commit `a6d92ed`
+- **Para C:** `src/pna/pipeline.py` → `preparar_items(program, boxed_circuit, observable_isa, modelo,
+  backend, layout=..., observable=..., boxed_espejo=..., boxed_espejo_corto=..., num_randomizations=...)`
+  y `posprocesar(resultado, metadatos, resultado_aprendizaje)`, con el contrato v2 (espejos opcionales →
+  None; layout comprobado en los tres circuitos con la función de A; error claro si falta `layout` u
+  `observable`). Opciones extra: `num_randomizations_sin_mitigar` (512), `max_err_terms` /
+  `max_obs_terms` (1000), `num_processes` (4). Crear `QuantumProgram(shots=1, noise_maps=modelo)`.
+- 2 elementos por circuito (mitigado: Õ diagonal en base Z, 2048 × 1; sin mitigar: Z6Z7 en Z, 512 × 1),
+  `noise_scales` = 0 en todas las refs. Si los términos X/Y del top 10 de Õ pesan > 5 % de ‖Õ‖₁,
+  `preparar_items` lanza ValueError (hay que preguntar).
+- Parte clásica: ~20 s por circuito (multiproceso: `if __name__ == "__main__":`). Uso de ejemplo:
+  `src/pna/b3_prueba.py`.
+- Cifras: espejo corto 1,018 ± 0,012 (sin mitigar 0,840); `circuit` 0,738 ± 0,021 (exacto 0,695, 2,0 σ).
+
+## 15:35 · B4 reducido · en curso
+- B3 hecha antes de las 16:00 → B4 reducido (integrador): barrido de `max_obs_terms` (1000; 10 000;
+  50 000), solo CPU, con `max_err_terms` = 1000 fijo (valor de B3). `src/pna/b4_barrido.py`.
+- **Corriendo en segundo plano desde 15:35.**
+
+## 15:42 · B4 reducido · hecho
+- Barrido terminado (`resultados/pna/b4_barrido_max_obs.json`, figura
+  `resultados/pna/figuras/b4_max_obs.png`, scripts `b4_barrido.py` y `b4_figura.py`). Tabla en
+  `INFORME.md`. CPU: 19 → 33 → 93 s (espejo corto) y 18 → 39 → 133 s (`circuit`). Coef. de Z6Z7 estable
+  (< 3·10⁻⁴); ‖Õ_Z‖₁ cambia < 1 %; con 50 000 el espejo corto pasa el umbral del 5 % de X/Y.
+- **Recomendada: 1000 / 1000** (la del pipeline). B4 marcada (versión reducida que pidió el
+  integrador: sin barrer `max_err_terms`, `search_step` ni términos medidos, y sin simular).
+- Siguiente: B5 a las 16:30.
+
+## 16:06 · Semillas de B3 (decisión del vigilante, 15:43)
+- Espejo corto, semillas 1235 y 1236 (~1 min cada una): 1,0070 ± 0,0127 y 1,0137 ± 0,0124. Media de 3:
+  **1,0130 ± 0,0072** (dispersión 0,0057; 1,8 σ de 1).
+- `circuit`, semillas 1235 y 1236 en paralelo (~20 min): 0,7356 y 0,7333. Media de 3: **0,7356 ± 0,0122**
+  (dispersión 0,0023); exacto 0,6953 → **3,3 σ**: sesgo sistemático. Causa probable y corrección
+  recomendada (sin cambiar el pipeline) en `INFORME.md`: términos X/Y de Õ no medidos (14,2 % de ‖Õ‖₁).
+- `src/pna/b3_semillas.py` → `resultados/pna/b3_semillas.json`.
+- `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
