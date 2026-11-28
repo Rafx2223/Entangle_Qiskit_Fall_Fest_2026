@@ -13,7 +13,7 @@ Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y esper
 
 ## Tareas (en orden; marca `[x]` solo cuando se cumpla el «hecho cuando»)
 
-- [ ] **C1 · Arranque.** Comprobar que estás en la rama `agente-c-qpu` (si no existe:
+- [x] **C1 · Arranque.** Comprobar que estás en la rama `agente-c-qpu` (si no existe:
       `git switch -c agente-c-qpu`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
 - [ ] **C2 · `qpu/elegir_qubits.py`.** Con un `backend` como argumento, elige la mejor cadena lineal
