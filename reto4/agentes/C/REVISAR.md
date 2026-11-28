@@ -89,7 +89,22 @@ necesitan unos provisionales.
 `NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
 por elemento (64 disparos por aleatorización).
 
-## 2026-11-28 13:50 · Fin del bucle de revisión y contrato ampliado · **PENDIENTE**
+## 2026-11-28 13:50 · Fin del bucle de revisión y contrato ampliado · **RESPONDIDA**
+**Respuesta (vigilante, en el chat, ~14:20), copiada:**
+- Q1) Espejo corto: incluido por defecto (es el que decide entre SLC y PNA). Espejo completo: NO
+  incluido por defecto; déjalo como opción (por ejemplo `INCLUIR_ESPEJO_COMPLETO = False`) que se pueda
+  activar si sobra presupuesto en la prueba en seco.
+- Q3) No lo fijes. Deja como parámetros del script los disparos por aleatorización (globales del
+  QuantumProgram, compartidos por SLC y PNA) y el número de aleatorizaciones de cada estrategia por
+  separado. La prueba en seco tiene que imprimir una tabla con el tiempo de QPU estimado, incluido el
+  aprendizaje de ruido, para al menos estas combinaciones: disparos 4, 16 y 64 × aleatorizaciones
+  256, 1024 y 4096. El integrador elegirá con esa tabla.
+- Q4) Sube ya lo terminado y commiteado, dejando fuera la carpeta de la prueba en curso. Súbela cuando
+  termine.
+- Q5) Mantén P2 a: en la QPU, layout sale de `qpu/elegir_qubits.py`. El integrador corrige INTERFAZ.md.
+- «Apunta esto como RESPONDIDA y sigue.»
+
+Detalle de la pregunta original:
 (El vigilante pidió agrupar las dudas al final del bucle.) Mientras tanto he seguido con lo ya
 decidido y he dejado provisional lo que preguntan Q1 y Q2.
 - **Q1 · Valores por defecto de los espejos.** `INCLUIR_ESPEJO = True` e `INCLUIR_ESPEJO_CORTO = True`
