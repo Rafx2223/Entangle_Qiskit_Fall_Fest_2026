@@ -193,5 +193,9 @@ def simulador_con_modelo(modelo, qubits_ref, method="automatic", seed=None):
     qubits_pares = {q for k in por_par if k[0] != "err" for q in k}
     assert qubits_pares and "cz" in nm.noise_instructions and set(nm.noise_qubits) == qubits_pares, \
         "NoiseModel vacío o incompleto"
-    kw ={"seed_simulator": seed} if seed is not None else {}
+    kw = {"seed_simulator": seed} if seed is not None else {}
+    if method == "matrix_product_state":
+        # Sin truncamiento (decisión del vigilante): sin dimensión de enlace máxima y umbral por defecto.
+        kw |= {"matrix_product_state_max_bond_dimension": None,
+               "matrix_product_state_truncation_threshold": 1e-16}
     return AerSimulator(method=method, noise_model=nm, **kw)

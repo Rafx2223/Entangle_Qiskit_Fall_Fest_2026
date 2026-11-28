@@ -139,3 +139,20 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
 - ~13:35 · Instrucción del vigilante: «cuando termines de hacer esto, haz un bucle de revisión para
   comprobar que todo es correcto y apuntas las preguntas que te plantees al final del bucle de
   revisión». Pendiente de hacer al terminar A4 (o antes, si el vigilante lo pide).
+
+## 28/11/2026 ~14:05 · A4 · 15 qubits en curso
+
+- Respuestas del vigilante (MPS, 8192 × 1, criterio a 2σ, espejo corto, contrato) en `REVISAR.md`.
+  Siguiente después de A4: el bucle de revisión.
+- **MPS sin truncamiento frente a statevector** (`src/slc/comprobar_mps.py`, espejo 6 qubits, 128 × 64,
+  semilla 1234): **bits medidos idénticos**; espejo SLC 1,0212 ± 0,0325 y sin mitigar 0,9197 ± 0,0047
+  con los dos métodos (diferencia 0 σ). → `resultados/slc/comprobar_mps.json`.
+- `src/slc/pipeline.py`: `preparar_items` / `posprocesar` con el contrato aprobado (`boxed_espejo`,
+  `boxed_espejo_corto`, `layout`, `observable` en `**opciones`, documentado en la docstring) y
+  `espejo_corto()` (4 + 4 pasos). Metadatos JSON-serializables (reversers y resumen de post-selección
+  incluidos); comprobado pasándolos por `json.dumps/loads`. Valor principal: post-selección
+  "node" + TREX (si hay mapa de medida) + γ, como la celda 46 del laboratorio.
+- **Espejo corto:** mismas 2 capas únicas de CZ (refs del modelo), **γ = 1,553 (γ² 2,41)**.
+- **Corriendo en segundo plano (5 procesos en paralelo, `src/slc/prueba_15q.py`, 8192 × 1, MPS):**
+  `circuit` s1234, espejo s1234, espejo corto s1234 (mitigado + sin mitigar); espejo s1235 y s1236
+  (solo mitigado).

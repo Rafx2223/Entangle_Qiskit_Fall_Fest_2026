@@ -152,7 +152,7 @@ las dos: `error` = opción 1 y `error_executor` = la de la librería.)
    misma media. Resolverlo ANTES de pasar a 15 qubits y repetir las 3 semillas de la versión pequeña.
 3. Push: solo en `LISTO PARA SINCRONIZAR` y al final.
 
-## 28/11/2026 13:30 · A4 (15 qubits) · **PENDIENTE**
+## 28/11/2026 13:30 · A4 (15 qubits) · **RESPONDIDA**
 
 **Datos.** 15 qubits con el modelo de A3: γ de SLC del espejo = 4,12 (γ² 16,9) y de `circuit` = 1,79
 (γ² 3,2). Plantilla con 24 qubits. Aer: statevector 5,6 s/disparo, MPS 80 ms/disparo. Con 128 × 64
@@ -180,3 +180,18 @@ firma, propongo pasar lo que falta en `**opciones`: `boxed_espejo=`, `layout=` y
 (virtual). `boxed_circuit` es el de `circuit`. Alternativa: que C llame a `preparar_items` una vez
 por circuito (pero entonces `posprocesar` no puede devolver `espejo` y `circuit` a la vez). ¿Cómo lo
 hago? (Esto lo decide el integrador, porque afecta a C.)
+
+**Respuesta (vigilante, ~13:45).** «Haz A4 primero con estas respuestas, después ejecuta la revisión.»
+1. Aer: `matrix_product_state`, **sin truncamiento** (sin `max_bond_dimension` y con el umbral de
+   truncamiento por defecto o 0). Comprobar una vez con un caso pequeño que da lo mismo que
+   statevector y apuntarlo.
+2. Simulación: **8192 × 1**. Plan de ahorro aceptado: 3 semillas para el espejo mitigado y 1 para los
+   otros 3 elementos.
+3. **Criterio de A4 cambiado:** el espejo mitigado debe ser compatible con 1 a 2σ, con la barra por
+   aleatorización (ya no 1 ± 0,05). Si no lo es, parar y preguntar.
+4. **Espejo corto:** además del completo, un espejo de 4 pasos hacia delante + 4 hacia atrás (misma
+   profundidad que `circuit`, ideal 1). Comprobar que tiene las mismas 2 capas únicas y dar su γ. No
+   tocar `src/problema.py`: crearlo en mi código. En `preparar_items` entra como un elemento más.
+5. **Contrato aprobado por el integrador:** firma sin cambios; `preparar_items` recibe en
+   `**opciones` `boxed_espejo=`, `boxed_espejo_corto=`, `layout=` y `observable=` (virtual).
+   Documentarlo en la docstring; el integrador actualiza `INTERFAZ.md`.
