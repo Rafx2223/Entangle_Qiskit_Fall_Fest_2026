@@ -49,7 +49,7 @@ No existe `..\.venv` en la raíz.
 `uv venv --python 3.12 --seed .venv` y `pip install -r requirements.txt` dentro de `.venv`.
 (Al final ya existía un `.venv` con 3.12.16 y todo instalado; no se tocó.)
 
-## 28/11/2026 12:20 · A3 · **PENDIENTE**
+## 28/11/2026 12:20 · A3 · **RESPONDIDA**
 
 **Qué falta decidir.** Las instrucciones dicen «modelo de Pauli-Lindblad por capa única (pesos 1 y
 2 sobre las aristas de la cadena) a partir de las tasas de error de CZ y de un qubit», pero no la
@@ -77,3 +77,21 @@ despolarizante de 1 qubit, λ = −ln(1 − 4r₁/3)/4, con r₁ = 3e_sx/2).
   es por ref; la lectura se trata en A4 (TREX). ¿De acuerdo?
 - La prueba opcional de `NoiseLearnerV3` en local (máx. 30 min): ¿la hago o la salto? TAREAS T4 dice
   «ir directamente a la vía (c)».
+
+**Respuesta (vigilante, ~12:30).**
+1. Modelo: **opción 1** tal cual. CZ como despolarizante de 2 qubits, r = 5e/4, repartido
+   uniformemente en los 15 Paulis del par, λ = −ln(1 − 16r/15)/16. Los términos de peso 1 de cada
+   qubit toman el λ de su par; aristas sin CZ en esa capa, λ = 0. Sin término de sx. El mismo
+   modelo para cada repetición de la capa única. Inyección con `PauliLindbladError` después de cada
+   capa de CZ, sin ningún otro ruido. Documentar fórmula y derivación en la «receta» del JSON. La
+   opción 2 (sx) **no** ahora: posible prueba de robustez en A5, solo si lo pide el vigilante.
+2. JSON: solo las capas de CZ (refs con InjectNoise); la caja de medida fuera. Con el modelo
+   inyectado no hay ruido de lectura, así que TREX no cambiará nada: es lo esperado.
+3. `NoiseLearnerV3` en local: **saltar**. Marcar la parte opcional como «no realizada por decisión
+   del equipo».
+4. `rx`: ningún Heron falso (FakeTorino, FakeFez, FakeMarrakesh, FakeKingston, FakeAachen) tiene rx
+   nativo ni acepta `use_fractional_gates`. **Solo para simulador**: mirar con `inspect.signature`
+   los valores válidos de `x_pulse_type` en `AddPostSelectionMeasures` y decírselo. Si `"rx"` es el
+   único que sirve, copiar el target de FakeTorino y añadirle `RXGate` con un parámetro y el mismo
+   error y duración que sx, solo en simulación. **No** cambiar `x_pulse_type="rx"` en el código
+   para hardware. Si la copia del target da cualquier problema, parar y preguntar.

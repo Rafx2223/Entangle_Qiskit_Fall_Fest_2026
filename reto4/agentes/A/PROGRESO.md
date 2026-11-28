@@ -46,3 +46,29 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
   qubits locales (no se puede sin QPU). Su docstring dice «indexed in physical qubit order», que
   encaja con la convención ordenada.
 - Siguiente: A3 (modelo de ruido, vía c).
+
+## 28/11/2026 ~12:35 · A3 · en curso
+
+- Respuesta del vigilante a la receta (opción 1) apuntada en `REVISAR.md`. Parte opcional de
+  `NoiseLearnerV3` en local: **no realizada por decisión del equipo**.
+- `x_pulse_type` de `AddPostSelectionMeasures` (inspeccionado): solo `"xslow"` (por defecto,
+  `XSlowGate`) y `"rx"` (20 × `RX(π/20)`). Comunicado al vigilante; se usa en A4.
+- **Corriendo en segundo plano:** `src/comun/modelo_ruido.py` (construye, guarda e inyecta el modelo).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 12:32 · A3 · hecha · commit `271f71a`
+
+- `src/comun/modelo_ruido.py` → `resultados/comun/modelo_ruido_FakeTorino.json` (receta y derivación
+  en el campo `receta`) y `resultados/comun/inyeccion_FakeTorino.json` (comprobaciones). 532 s.
+- Modelo: refs `rcbaA` y `r1eaA`, 159 generadores cada una, **105 no nulos** (7 CZ × 15 Paulis),
+  γ por capa (PEC completo) 1,0639 y 1,0690. Mismo modelo construido desde `circuit` y desde el
+  espejo. Se carga con `cargar_modelo` y coincide término a término.
+- Comprobaciones con el modelo **cargado del JSON**:
+  - todo término con λ > 0 está dentro de un CZ de su capa (assert);
+  - aplanado sin ruido = referencia exacta para los dos circuitos (diferencia < 1e-9);
+  - espejo con `PauliLindbladError` en Aer (10 000 disparos, semilla 1234): **0,7190 ± 0,0039**;
+    con muestreo independiente (`PauliLindbladMap.sample` + `Statevector`, 1550 muestras):
+    0,7190 ± 0,0098; diferencia 0,003 σ;
+  - `circuit` con ruido inyectado: 0,6162 ± 0,0021 (16 cajas con ruido; el espejo tiene 32).
+- Para B y C: `from comun.modelo_ruido import construir_modelo, circuito_compacto` (el circuito
+  compacto de 15 qubits con el ruido inyectado sirve como «QPU simulada» con modelo conocido).
+- Siguiente: A4 (SLC), versión pequeña (6 qubits, 2 pasos) primero.
