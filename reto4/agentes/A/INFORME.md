@@ -124,6 +124,63 @@ con `check_result` sale de los job IDs de la QPU, no de aquí.
    rápido) y fijar la semilla con `Executor(..., options={"simulator": {"seed_simulator": s}})`.
    Las simulaciones largas, en bloques que se guarden por separado.
 
+## Comprobación 3 · normalización por espejo (A7, 28/11 18:15–19:16)
+
+**Pregunta.** ¿Recupera C/M (circuit mitigado / espejo corto mitigado) el valor exacto mejor que C
+cuando el modelo con el que se mitiga NO coincide con el ruido real?
+
+**Montaje (solo simulador).**
+- Ruido verdadero: `resultados/comun/modelo_ruido_ibm_kingston_20261128.json` **completo**, incluida la
+  diafonía en aristas sin CZ (12–15 % de la tasa), con su layout y `FakeKingston`. Se inyecta con
+  `src/slc/ruido_capa.py`, que pone un `PauliLindbladError` de 14 qubits tras las CZ de cada caja (16
+  por circuito), con Aer MPS sin truncamiento y sin más ruido. `simulador_con_modelo` no podía con la
+  diafonía; se eligió la opción b) del vigilante (`REVISAR.md`, 18:23). Validación: con el modelo
+  recortado a las CZ, el método por capa y el método por CZ coinciden (espejo corto sin mitigar
+  0,9294 ± 0,0041 frente a 0,9307 ± 0,0042, −0,21σ).
+- Modelo de mitigación: el mismo con todas las tasas × s (`PauliLindbladMap.scale_rates`). Se usa en
+  `preparar_items` (cotas, local_scales, γ) y en `noise_maps` del `QuantumProgram`.
+- SLC con las opciones de la QPU (lote v2: las del laboratorio con `incluir_sin_mitigar=False`),
+  4096 aleatorizaciones × 1 disparo, variante sin post-selección y sin TREX. Una semilla por punto
+  (301–306).
+- σ(C/M) = |C/M|·√((σC/C)² + (σM/M)²), porque son ejecuciones independientes. El exacto
+  (Statevector, 0,69531) **solo calibra** (regla 3).
+- Criterio, fijado antes de ver los datos: para s ≠ 1, «no empeora» si |C/M − ex| ≤ |C − ex| + σ(C/M).
+  En s = 1, C y C/M deben ser compatibles con el exacto (a 2σ o menos, la convención de este informe).
+
+| s | γ circuit | γ espejo corto | C ± σ | M ± σ (ideal 1) | C/M ± σ | \|C − ex\| | \|C/M − ex\| | Criterio |
+|---|---|---|---|---|---|---|---|---|
+| 0,8 | 1,374 | 1,281 | 0,6415 ± 0,0190 | 0,9761 ± 0,0130 | 0,6572 ± 0,0213 | 0,0538 (2,83σ) | 0,0381 (1,78σ) | no empeora ✔ |
+| 1,0 (control) | 1,488 | 1,363 | 0,7026 ± 0,0205 | 1,0099 ± 0,0143 | 0,6957 ± 0,0226 | 0,0073 (0,35σ) | 0,0004 (0,02σ) | los dos compatibles ✔ |
+| 1,2 | 1,611 | 1,451 | 0,7174 ± 0,0225 | 1,0291 ± 0,0160 | 0,6971 ± 0,0244 | 0,0221 (0,98σ) | 0,0018 (0,07σ) | no empeora ✔ |
+
+Los σ de las columnas de error son los de cada estimador: σ(C) para C y σ(C/M) para C/M.
+Tiempo de Executor: `circuit`, entre 1064 y 1259 s; espejo corto, entre 51 y 140 s.
+
+**Conclusión: la normalización ayuda, o como mínimo no empeora.** El criterio se cumple con s = 0,8 y
+con s = 1,2, y en s = 1 las dos son compatibles con el exacto. En los dos casos desajustados C/M queda
+más cerca del exacto que C:
+- **s = 1,2 (sobrecorrección):** el espejo corto recoge casi todo el exceso de `circuit`. En
+  logaritmos, +0,029 frente a +0,031. El error baja de 0,022 a 0,002.
+- **s = 0,8 (corrección corta):** el espejo corto solo recoge alrededor del 30 % del defecto de
+  `circuit` (ln M = −0,024 frente a ln(C/ex) = −0,080). El error baja de 0,054 a 0,038, y C/M sigue a 1,78σ.
+
+Es decir, la hipótesis de un factor multiplicativo parecido en los dos circuitos se cumple bien
+cuando se sobrecorrige y solo en parte cuando se corrige de menos.
+
+**Límites.**
+- Una sola semilla por punto, y la mejora de s = 0,8 (0,016) es menor que σ(C/M). Con un solo punto
+  no es significativa.
+- **s = 0,9 no se ejecutó.** La prioridad era s = 1,0, 0,8 y 1,2 (decisión del integrador y del
+  vigilante), y no cabía antes de las 19:30: `circuit` tarda unos 18 min solo.
+- La 1.ª tanda (3 procesos a la vez) dejó el PC sin memoria (mínimo 12 MB) y la sesión anterior se
+  cerró de golpe. El resto se ejecutó de 1 en 1.
+- El simulador no tiene ruido de lectura ni fugas. En la QPU, M lleva además TREX y post-selección;
+  esta prueba solo cubre el desajuste de escala del modelo de capas.
+- Datos: `resultados/slc/comprobacion3/` (`c3_*_4096x1_semilla*.json`, `resumen_v2.json` con las 3
+  filas; `resumen.json` es el parcial con 2 filas; `validacion_ruido_capa.json`, que cuenta mal los
+  errores insertados: pone 0, son 16). Código: `src/slc/comprobacion3.py`, `comprobacion3_resumen.py`,
+  `comprobacion3_validar.py` y `ruido_capa.py`.
+
 ## Archivos
 
 - Código: `src/comun/` (preparación, E/S y construcción del modelo, referencia) y `src/slc/`
