@@ -196,7 +196,7 @@ hago? (Esto lo decide el integrador, porque afecta a C.)
    `**opciones` `boxed_espejo=`, `boxed_espejo_corto=`, `layout=` y `observable=` (virtual).
    Documentarlo en la docstring; el integrador actualiza `INTERFAZ.md`.
 
-## 28/11/2026 14:30 · git · **PENDIENTE**
+## 28/11/2026 14:30 · git · **RESPONDIDA**
 
 **Qué pasa.** En mi rama `agente-a-slc` hay un commit que **no he hecho yo**: `5b4fe40` «Guardar SLC
 del espejo corto con 15 qubits (semilla 1234, 8192 x 1)», 14:28:05, autor Miguel Álvarez, con
@@ -207,3 +207,7 @@ contenido es correcto, pero alguien más escribe en mi rama o en mi carpeta.
 **Pregunta.** ¿Hay otra sesión de Claude (u otra persona) trabajando en esta carpeta o en esta rama?
 Si sigue, podemos pisarnos los archivos. ¿La paras, o sigo yo como si nada (sin rehacer ese commit)?
 Mientras tanto, las 4 simulaciones de 15 qubits siguen corriendo en segundo plano: no lanzo nada nuevo.
+
+**Respuesta (vigilante, ~14:35).** «No, sigue tú.» Sigo yo, sin rehacer `5b4fe40`. Nota: existe una
+copia (fork) de esta conversación, «Noise Busters agente A (fork)», que también ha leído
+`agentes/A/`; si vuelve a escribir aquí, lo aviso.
