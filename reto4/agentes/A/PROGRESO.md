@@ -365,3 +365,13 @@ Preguntas de la revisión en `REVISAR.md`.
 - s = 0,8: C 0,6415 ± 0,0190 (2,83σ); M 0,9761 ± 0,0130; C/M 0,6572 ± 0,0213 (1,78σ). «No empeora»: sí.
 - Resumen parcial: `resultados/slc/comprobacion3/resumen.json` (solo s = 1,0 y 0,8).
 - **Corriendo desde las 18:55, solo:** s = 1,2 `circuit` (semilla 305). Después, s = 1,2 espejo corto (306).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 19:17 · commit `c66bc66` (A7, comprobación 3 completa)
+
+- s = 1,2 terminó de 1 en 1: `circuit` 0,7174 ± 0,0225 (1064 s); espejo corto 1,0291 ± 0,0160 (51 s).
+- Resumen final: `resultados/slc/comprobacion3/resumen_v2.json`. Criterio «no empeora» cumplido con
+  s = 0,8 y 1,2; control s = 1 compatible. |error| de C → C/M: s = 0,8, 0,054 → 0,038; s = 1,2,
+  0,022 → 0,002. Conclusión: **la normalización ayuda (o al menos no empeora)**. Cuando se corrige de
+  menos (s = 0,8), el espejo solo recoge alrededor del 30 % del defecto.
+- s = 0,9 **no se ejecutó** (no cabía antes de las 19:30). Sección «Comprobación 3 · normalización por
+  espejo» en `INFORME.md`; A7 marcada en `AGENTE.md`.
