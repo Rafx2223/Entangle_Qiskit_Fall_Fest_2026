@@ -497,3 +497,11 @@ Preguntas de la revisión en `REVISAR.md`.
   lectura en el simulador). Prueba rápida con 8 aleatorizaciones: funciona (γ 1,491, parte clásica 61 s).
 - **Corriendo desde las 20:47 (de 1 en 1):** 3π/16 (semilla 511) y después 5π/16 (512), 4096 × 1, modelo
   de Kingston con t = 1,0. Previsión: 20–35 min cada uno.
+
+## 28/11/2026 21:16 · A9 · paso 5: 3π/16 hecho, 5π/16 en marcha
+
+- **3π/16** (semilla 511, 4096 × 1, t = s = 1,0): γ 1,491 (γ² 2,222), sesgo acotado 0; Executor 966 s.
+  Las tres variantes (sin post-selección, node, edge; sin TREX) dan lo mismo, porque en simulación se
+  aceptan todos los disparos: **0,7971 ± 0,0197; sesgo −0,0408 (−2,07σ)** frente a 0,837844. Una sola
+  semilla: no comprobado si es fluctuación o sesgo real.
+- **5π/16** (semilla 512): en marcha desde las 21:05 (parte clásica 52 s, γ 1,491).
