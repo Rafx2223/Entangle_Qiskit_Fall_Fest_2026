@@ -364,3 +364,17 @@ la cola (empezarían dentro de > 1 h); se pueden quitar si se decide b) o c).
 **Respuesta (integrador, ~20:15): RESPONDIDA → cierre de A8.** No se lanza nada más de A8 (ni espejos de
 la opción c ni más `circuit`); el caso 2 se informa como no concluyente (pendiente compatible con 0 con
 4096 aleatorizaciones). Resumen en `INFORME.md`, sección A8.
+
+## 28/11/2026 20:48 · A9 · pasos 1–4 ya subidos · **PENDIENTE**
+
+**Qué pasa.** El cambio del integrador (20:44) dice no hacer commit de lo de los pasos 1–4, pero ya
+estaba commiteado y subido a `origin/agente-a-slc` a las 20:39 (commit `7c0a52e`): `src/slc/hermanos.py`
+(hermanos π/8 y 3π/8, `preparar_hermanos`), `resultados/slc/a9/comprobacion_hermanos.json` y
+`resultados/slc/a9/sim_pi_8_8x1_semilla0.json` (prueba rápida). No se puede quitar sin reescribir el
+historial (prohibido). El paso 5 ya no depende de `hermanos.py`.
+
+**Opciones.**
+a) Dejarlo como está, marcado en `PROGRESO.md` como sustituido por el integrador (no usar). Recomendada:
+   no estorba (no lo importa nada de `qpu/` ni del paso 5).
+b) `git rm` de esos archivos en un commit nuevo (sin reescribir el historial).
+c) Otra.

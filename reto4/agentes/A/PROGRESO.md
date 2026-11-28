@@ -479,3 +479,21 @@ Preguntas de la revisión en `REVISAR.md`.
   de lectura). Prueba rápida con 8 aleatorizaciones: funciona (parte clásica 70 s; γ π/8 = 1,491).
 - **Corriendo desde las 20:41 (de 1 en 1, `src/slc/a9_cola.sh`):** π/8 (semilla 501) y después 3π/8 (502),
   4096 × 1. Logs en `resultados/slc/a9/logs/`. Previsión: 20–35 min cada uno.
+
+## 28/11/2026 20:44 · CAMBIO DEL INTEGRADOR · A9
+
+- Los pasos 1–4 los ha hecho el integrador (`qpu/ejecutar_qpu.py` con `QPU_HERMANOS=si`): parar lo de 1–4
+  y no hacer commit de ello. **Ya estaba commiteado y subido** (commit `7c0a52e`, 20:39:
+  `src/slc/hermanos.py`, `resultados/slc/a9/comprobacion_hermanos.json` y la entrada «LISTO PARA
+  SINCRONIZAR · A9 pasos 1–4» de arriba). **Queda sustituido por lo del integrador: no usarlo.** No se ha
+  vuelto a tocar ni a commitear. PREGUNTA en `REVISAR.md` (20:48) sobre si revertirlo.
+- Hermanos nuevos: **rx = 3π/16 (exacto 0,837844) y 5π/16 (exacto 0,541565)**, no π/8 y 3π/8. Solo el
+  paso 5. La simulación de π/8 (semilla 501, en marcha desde las 20:41) se paró a las 20:45 sin resultado;
+  3π/8 no llegó a empezar. Log: `resultados/slc/a9/logs/cola_pi8_cancelada.log`.
+- `src/slc/simular_hermanos.py` reescrito: construye cada hermano con `construct_ising_circuit(15, 8, θ)`
+  de `src/problema.py` (sin depender de `slc/hermanos.py`), comprueba los exactos dados con Statevector
+  (coinciden: 0,837844 y 0,541565) e informa por variante valor ± σ y **sesgo = valor − exacto**.
+  Variantes: sin post-selección, node y edge, **sin TREX** (sin mapa de medida en el modelo y sin ruido de
+  lectura en el simulador). Prueba rápida con 8 aleatorizaciones: funciona (γ 1,491, parte clásica 61 s).
+- **Corriendo desde las 20:47 (de 1 en 1):** 3π/16 (semilla 511) y después 5π/16 (512), 4096 × 1, modelo
+  de Kingston con t = 1,0. Previsión: 20–35 min cada uno.
