@@ -215,4 +215,12 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   oculta con `getpass` en su terminal; yo no la veo).
 - `plan` probado: aprendizaje 2336 circuitos / 299 008 disparos / ≥ 76 s; Executor 212 elementos /
   261 888 disparos / ≈ 94 s. Imports y guardia comprobados. `enviar`/`posprocesar` sin probar con QPU.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 20:05 · B6 · PNA en hardware (ibm_kingston)
+- La persona lanzó `qpu_pna.py` (un primer intento falló antes de enviar nada: `IBM_INSTANCE` con el
+  texto «<instancia>»). Aprendizaje `dc5i605hdvas73br6vv0`, Executor `dc5i7sanj2vs73dlie1g` (219 elementos,
+  266 256 disparos). Posprocesado hecho por la persona; resultados en `resultados/pna/qpu/`.
+- **PNA node sin TREX: espejo corto 1,0045 ± 0,0053; `circuit` 0,7145 ± 0,0074.** Curva K' converge desde
+  K' ≈ 30. TREX sobrecorrige (espejo 1,08–1,20): no usarlo. Tabla en `INFORME.md`.
+- B6 marcada. Pendiente de la persona: apuntar los dos IDs en `results/jobs.json` de la raíz.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

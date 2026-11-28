@@ -169,6 +169,44 @@ Validación del código (FakeTorino + A3, espejo corto, MPS, pocas aleatorizacio
 K' = 1: 1,0118 · 10: 1,0068 · 30: 1,0032 · 100: 1,0030 · 300: 1,0033 (± 0,026–0,029). La curva sale de
 los mismos datos y K' = 300 coincide con el principal (salvo los términos libres).
 
+### B6 · Resultado en HARDWARE: PNA en ibm_kingston (28/11, 19:52–20:02)
+
+Lanzado por la persona con `src/pna/qpu_pna.py` (instrucciones en `agentes/B/LANZAR_PNA.md`).
+- Trabajo 1 · NoiseLearnerV3 **`dc5i605hdvas73br6vv0`** (19:52), cadena
+  `[50, 51, 58, 71, 70, 69, 78, 89, 90, 91, 98, 111, 110, 109, 108]`, opciones de C (32 × 128, 1/2/4/8).
+- Trabajo 2 · Executor **`dc5i7sanj2vs73dlie1g`** (19:56): 219 elementos, 266 256 disparos (16 por
+  aleatorización; base principal 4096, extras 39, sin mitigar 32), Õ con 10 000 términos y K = 300.
+- Archivos en `resultados/pna/qpu/`: `jobs_pna.json`, `modelo_kingston_dc5i605hdvas73br6vv0.json`,
+  `metadatos_20261128_195642.json`, `crudo_dc5i7sanj2vs73dlie1g.npz` (datos en bruto) y
+  `posprocesado_dc5i7sanj2vs73dlie1g.json`.
+
+| Variante | Espejo corto (ideal 1) | `circuit` |
+|---|---|---|
+| Sin mitigar (32 × 16) | 0,8008 ± 0,0280 | 0,5469 ± 0,0411 |
+| PNA sin post-selección, sin TREX | 0,9135 ± 0,0032 | 0,6521 ± 0,0041 |
+| **PNA node, sin TREX** | **1,0045 ± 0,0053** | **0,7145 ± 0,0074** |
+| PNA edge, sin TREX | 0,9672 ± 0,0033 | 0,6884 ± 0,0045 |
+| PNA node + TREX | 1,1975 ± 0,0062 | 0,7669 ± 0,0080 |
+| PNA edge + TREX | 1,1531 ± 0,0039 | 0,7390 ± 0,0049 |
+
+**Curva sesgo–varianza (mismos datos; node sin TREX):**
+
+| K' (términos medidos) | 1 | 10 | 30 | 100 | 300 |
+|---|---|---|---|---|---|
+| espejo corto | 1,0215 ± 0,0043 | 1,0021 ± 0,0052 | 1,0044 ± 0,0053 | 1,0042 ± 0,0053 | 1,0043 ± 0,0053 |
+| `circuit` | 0,7409 ± 0,0069 | 0,7221 ± 0,0073 | 0,7151 ± 0,0073 | 0,7147 ± 0,0073 | 0,7145 ± 0,0073 |
+
+Lectura (criterio del equipo: el espejo corto decide; el exacto local NO se usa con datos de hardware):
+- **node sin TREX** deja el espejo corto en 1,0045 ± 0,0053 (0,8 σ de 1): pasa la validación del punto 3
+  de B6, ahora en hardware. Su `circuit`: **0,7145 ± 0,0074**.
+- La curva converge a partir de K' ≈ 30: medir más términos ya no cambia el valor (< 0,001) y la barra
+  apenas sube (0,0069 → 0,0073). Con K' = 1 (solo reescalar Z6Z7) el espejo se pasa (1,0215).
+- **TREX sobrecorrige** (espejo corto 1,08–1,20 y saltos en `circuit` con K' = 100/300): con este reparto
+  de disparos y bases X/Y los factores de TREX no son fiables. No comprobado por qué; no usarlo.
+- edge sin TREX deja el espejo en 0,967 (≈ 10 σ por debajo de 1): peor que node.
+- Barra: ± 0,0074 en `circuit` con ~133 000 disparos, frente a ± 0,0107 de SLC (edge+TREX, Kingston,
+  262 144 disparos).
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

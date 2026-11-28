@@ -32,7 +32,7 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
       `search_step`, y cuántos términos se miden (10, 30, 100). Ojo: la precisión no siempre mejora
       al subirlos. Tiempo de CPU de cada configuración. Gráficas en `resultados/pna/figuras/`.
       *Hecho cuando*: hay una configuración de PNA recomendada, justificada con números.
-- [ ] **B6 · PNA con bases extra (integrador, 28/11 ~17:15; sustituye a las anteriores, hechas).**
+- [x] **B6 · PNA con bases extra (integrador, 28/11 ~17:15; sustituye a las anteriores, hechas).**
       Con el modelo real `resultados/comun/modelo_ruido_ibm_fez_20261128.json` (su layout), FakeFez y
       `simulador_con_modelo` (MPS sin truncamiento): opción K en `src/pna/pipeline.py` (mide todos los
       términos del top K de Õ, agrupados con `get_measurement_bases`, un elemento por base; contrato
