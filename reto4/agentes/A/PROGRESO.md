@@ -208,5 +208,9 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
   conviene muchas aleatorizaciones con pocos disparos cada una.
 - Tiempo de simulación con 8192 × 1 y 15 qubits: el espejo corto tarda ~17 min por elemento; `circuit`
   y el espejo completo, más de 4 veces eso (MPS crece con el entrelazamiento).
+- ~14:50 · Terminó **espejo s1236 (solo mitigado)**: SLC **1,0430 ± 0,0440** (0,98σ de 1, compatible).
+  Executor 4337 s (72 min) para 1 elemento. Aviso en la salida: «Reached user-specified time out of
+  60 seconds!»: alguna cota de SLC del espejo agotó `timeout=60` (laboratorio). Las cotas no
+  terminadas valen 2 (conservadoras), así que γ puede estar sobreestimado, sin sesgo. Para A5.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
