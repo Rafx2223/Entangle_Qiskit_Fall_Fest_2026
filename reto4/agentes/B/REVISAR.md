@@ -23,7 +23,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   `.claude/` sin seguimiento) y seguir subiéndola tras cada commit mío. Sobre el pull no hay
   autorización expresa: no hago pull (regla 7).
 
-## 13:18 · B3/B4 (bloqueadas) · PENDIENTE
+## 13:18 · B3/B4 (bloqueadas) · RESPONDIDA (13:41, el vigilante)
 - Desde las 11:03 (más de 2 h) no llega `src/comun/` de A a ninguna rama, local ni `origin`. Quedan
   unas 3 h 10 min hasta la hora de cierre (16:30).
 - B4 va después de B3 y AGENTE.md dice «avisa y espera»; adelantar trabajo cambiaría el orden, así
@@ -37,8 +37,9 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   (c) adelantar la parte de B3 que no depende de A: leer la API real de `QuantumProgram`/
       samplomatic y dejar escrito `src/pna/pipeline.py` (`preparar_items`, `posprocesar`), sin poder
       probarlo hasta que llegue `encajonar`.
+- **Respuesta (13:41, el vigilante):** «a) esperar». No adelanto B4 ni B3; espero a `src/comun/`.
 
-## 13:27 · Documento LaTeX de B2 · PENDIENTE
+## 13:27 · Documento LaTeX de B2 · RESPONDIDA a medias (13:41, el vigilante)
 - El vigilante pide guardar su LaTeX en `agentes/B/pna_tex` con su versión compilada, pasarla por el
   chat y subirla. Guardado en `agentes/B/pna_tex/pna_b2.tex` (cifras comprobadas contra
   `resultados/pna/b2_pna_pequeno.json`: ‖O'‖₁² = 1,114² ≈ 1,24 y 1,298² ≈ 1,69).
@@ -49,8 +50,11 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
 - Opciones: (a) lo compila una persona (Overleaf o su PC; necesita `quantikz` reciente para
   `quantikz2`) y deja el PDF en `agentes/B/pna_tex/`; (b) autorizas instalar un compilador, diciendo
   cuál y dónde (p. ej. MiKTeX o `tectonic`); (c) se queda solo el `.tex`.
+- **Respuesta (13:41, el vigilante):** «b, aunque de momento priorizamos el reto sobre el resto de
+  cosas; lo harás solo cuando estés en espera». Falta decir qué compilador, dónde y autorizar la
+  descarga concreta: nueva pregunta abajo.
 
-## 13:32 · B3 · ampliación del contrato · PENDIENTE
+## 13:32 · B3 · ampliación del contrato · RESPONDIDA (13:41, integrador vía el vigilante)
 - Recibido del integrador: `preparar_items` recibe en `**opciones` `boxed_espejo=`,
   `boxed_espejo_corto=` (4+4 pasos, ideal 1), `layout=` y `observable=` (virtual); añadir el espejo
   corto como elemento.
@@ -59,3 +63,24 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   (`boxed_circuit`, `boxed_espejo`, `boxed_espejo_corto`) se miden con el mismo `observable_isa`
   (Z6Z7 en el mismo layout)? (3) ¿Las cuatro opciones son obligatorias o pueden faltar (p. ej.
   `boxed_espejo_corto=None` → no se añade)?
+- **Respuesta (13:41, integrador vía el vigilante):**
+  1. Sí: el espejo corto va igual que espejo y `circuit`, mitigado y sin mitigar. `posprocesar`
+     devuelve una clave más, `"espejo_corto": {"valor", "error"}`, con las mismas variantes.
+  2. Sí: los tres se miden con Z6Z7 en el mismo `observable_isa` (mismo layout de `src/comun`).
+     Comprobarlo: si la disposición final de algún circuito no coincide con `layout`, lanzar un
+     error claro (no corregirlo) y preguntar.
+  3. `layout=` y `observable=` obligatorios (si faltan, error claro). `boxed_espejo=` y
+     `boxed_espejo_corto=` opcionales: si son `None`, no se añade el elemento, los metadatos lo
+     indican y `posprocesar` devuelve esa clave con valor `None`.
+
+## 13:45 · Compilar el LaTeX de B2 (solo en espera) · PENDIENTE
+- Falta elegir compilador, dónde instalarlo y autorizar la descarga concreta.
+- Propuesta: `tectonic` 0.17.0 (publicado el 27/07/2026), un solo ejecutable, sin instalador ni
+  cambios en el sistema. Archivo `tectonic-0.17.0-x86_64-pc-windows-msvc.zip`, 21 060 223 bytes
+  (≈ 21 MB), de las releases oficiales de GitHub (`tectonic-typesetting/tectonic`). Se descomprime en
+  la carpeta temporal de esta sesión (fuera del repositorio, nada que commitear). Al compilar la
+  primera vez, tectonic descarga de su servidor los paquetes de TeX que use el documento (tamaño no
+  comprobado, decenas de MB). No comprobado que su colección traiga `quantikz` con la biblioteca
+  `quantikz2`; si no la trae, lo diré y no la parchearé.
+- Alternativa: MiKTeX (instalador del sistema, fuera de esta carpeta, cientos de MB).
+- Necesito: «sí» a descargar ese zip (y los paquetes que pida tectonic), o la alternativa que prefieras.

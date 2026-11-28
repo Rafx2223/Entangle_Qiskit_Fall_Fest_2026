@@ -48,3 +48,12 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `observable=` (virtual). Usar esos mismos nombres en `src/pna/pipeline.py` y añadir también el
   espejo corto como elemento. `INTERFAZ.md` de esta rama aún no lo recoge.
 - Aplica a B3, que sigue esperando a `src/comun/`. Dudas de detalle en `REVISAR.md`.
+
+## 13:41 · Decisiones del vigilante
+- Mientras falte `src/comun/`: esperar (no adelantar B3 ni B4).
+- Contrato de B3 respondido (detalles en `REVISAR.md`, 13:32): espejo corto mitigado y sin mitigar,
+  clave `"espejo_corto"` en `posprocesar`; los tres circuitos con el mismo `observable_isa` y error
+  claro si la disposición final no coincide con `layout`; `layout=`/`observable=` obligatorios,
+  `boxed_espejo=`/`boxed_espejo_corto=` opcionales (`None` → no se añade, clave con `None`).
+- LaTeX: compilarlo solo cuando esté en espera; el reto va primero. Pendiente autorizar la descarga
+  de tectonic (`REVISAR.md`, 13:45).
