@@ -8,7 +8,8 @@
 
 El código común de A llega a tu rama cuando una persona lo sincroniza. **No lo esperes parado**: en
 cada vuelta, mira si existen `src/comun/preparacion.py` y `resultados/comun/modelo_ruido_FakeTorino.json`.
-Si no, sigue con B2. **No copies ni reescribas `src/comun/`**: es de A.
+Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilante y espera.
+**No copies ni reescribas `src/comun/`**: es de A.
 
 ## Tareas (en orden; marca `[x]` solo cuando se cumpla el «hecho cuando»)
 

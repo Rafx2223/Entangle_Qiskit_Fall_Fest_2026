@@ -14,7 +14,7 @@ de referencia y de plan B, pero no son el núcleo.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
 - [ ] **D2 · Línea base (T2 de `TAREAS.md`).** Sin mitigar y con TREX, `FakeTorino` y `FakeFez`,
       5 semillas, los dos circuitos. **Comprobar que TREX se aplica de verdad** en modo local; si no,
-      apuntarlo en `REVISAR.md` y usar el TREX del posprocesado de `qiskit-addon-utils`.
+      **para y pregunta** (una opción a proponer: el TREX del posprocesado de `qiskit-addon-utils`).
       *Hecho cuando*: las filas están en `agentes/D/INFORME.md`.
 - [ ] **D3 · ZNE (T3 de `TAREAS.md`).** Factores pequeños: (1; 1,5; 2; 3) si la herramienta admite
       factores no enteros (Mitiq sí); si no, (1, 3). **No usar 5.** Extrapolación lineal y

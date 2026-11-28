@@ -29,3 +29,12 @@ y siguiente paso.
   formato del modelo de ruido y contrato de los pipelines), `agentes/A…D/` (tareas y registros de
   cada agente), sección 7 de `CLAUDE.md` y el prompt multiagente en `PROMPT_BUCLE.md`. Prohibidos
   también `git pull`, `merge` y `rebase` para los agentes.
+
+## 28/11/2026: regla de no suponer nada
+
+- Decisión del equipo: los agentes **nunca adivinan ni suponen**. Ante cualquier duda paran,
+  preguntan en el chat (`PREGUNTA:`), la apuntan como `PENDIENTE` en su `REVISAR.md` y esperan la
+  respuesta del vigilante. Nueva sección 8 de `CLAUDE.md`, paso 0 del protocolo y prompts actualizados.
+- Quitadas de las tareas las decisiones que antes tomaba el agente solo (PEC a mano, TREX
+  alternativo, cerrar tareas sin cumplir el «hecho cuando», adaptarse a la interfaz, elegir mejoras).
+- Las guías piden que cada vigilante se quede con su portátil y mire el chat cada 10–15 minutos.

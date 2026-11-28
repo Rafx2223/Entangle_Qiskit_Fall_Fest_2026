@@ -1,8 +1,9 @@
 # INTERFAZ: lo que comparten los agentes (modo multiagente)
 
 Este archivo fija qué carpeta es de quién y qué forma tienen las piezas que unos agentes usan de
-otros. **Solo lo editan personas.** Si un agente necesita cambiar algo de aquí, lo propone en su
-`agentes/<X>/REVISAR.md`, se adapta y documenta la diferencia en su `agentes/<X>/INFORME.md`.
+otros. **Solo lo editan personas.** Si a un agente algo de aquí no le encaja (por ejemplo, con la API
+real), **no se adapta por su cuenta**: para y pregunta a su vigilante (`CLAUDE.md`, sección 8), y
+una persona decide y, si hace falta, edita este archivo.
 
 ## 1. Carpetas y dueños
 

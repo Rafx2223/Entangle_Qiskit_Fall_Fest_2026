@@ -1,8 +1,12 @@
 # CLAUDE.md: reto 4 «Noise Busters» (IBM, Fall Fest 2026), trabajo autónomo
 
-Responde y escribe siempre en **español**. Trabajas sin supervisión desde que te lancen hasta la
-hora límite de abajo. Nadie va a contestar a tus preguntas mientras trabajas: **no te quedes
-esperando nunca**. Si dudas, apúntalo en `REVISAR.md` y sigue con otra tarea.
+Responde y escribe siempre en **español**. Trabajas desde que te lancen hasta la hora límite de
+abajo, con una persona del equipo (el **vigilante**) pendiente de ti.
+
+**La regla más importante: nunca adivines ni supongas nada.** Ante **cualquier** duda, por pequeña
+que sea, **no tomes la decisión tú**: pregunta al vigilante en el chat y **espera su respuesta**
+antes de seguir con esa decisión. El procedimiento está en la sección 8. Es preferible perder
+tiempo esperando que construir sobre una suposición equivocada.
 
 ## 0. Horario (el único sitio donde se fijan las horas; cámbialas aquí si hace falta)
 
@@ -52,9 +56,11 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
 9. **No supongas nada.** Lo que no hayas comprobado ejecutándolo, márcalo como «no comprobado».
    No inventes APIs: mira la firma real (`inspect.signature`, `help()`) o la documentación
    oficial antes de usar una función de samplomatic, SLC, PNA o qiskit-mitigation (son
-   librerías nuevas que cambian).
-10. **Nunca te quedes parado.** Si una tarea falla tres veces seguidas, apúntala en `REVISAR.md`
-    con el error y pasa a la siguiente.
+   librerías nuevas que cambian). Si después de mirarlo sigues sin estar seguro, **pregunta**
+   (sección 8).
+10. **Si algo falla, pregunta.** Si una tarea falla tres veces seguidas, o una instrucción de las
+    tareas no se puede cumplir tal cual está escrita, **no busques tú un camino alternativo**: para
+    y pregunta (sección 8), explicando el error y las opciones que ves.
 
 ## 3. Entorno
 
@@ -81,6 +87,8 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
 
 ## 4. Protocolo de cada vuelta del bucle
 
+0. **Si tienes una pregunta pendiente sin respuesta** (sección 8), no hagas nada más en esta
+   vuelta: recuérdasela al vigilante en una línea y espera. No avances con otras tareas.
 1. Mira la hora (`date` en Bash). Si has llegado a la **hora de cierre** (sección 0), ve directo a la
    tarea T9. Si has llegado a la **hora límite**, haz el último commit y **detén el bucle**.
 2. Lee `PROGRESO.md` (lo último que hiciste) y `TAREAS.md` (qué falta).
@@ -90,8 +98,8 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
 4. **Verifica** ejecutándolo. Una tarea solo está hecha si su «hecho cuando» se cumple de verdad.
 5. Marca la tarea en `TAREAS.md`, añade una entrada a `PROGRESO.md` (hora, qué hiciste, cifras,
    archivos, siguiente paso) y haz commit: `git add -A` y `git commit -m "<asunto en imperativo>"`.
-6. Si ya están todas hechas, mejora la estrategia ganadora (más semillas, otro backend falso,
-   ajuste fino de parámetros) y actualiza `INFORME.md`.
+6. Si ya están todas hechas, **no elijas tú la siguiente mejora**: pregunta al vigilante qué hacer
+   (sección 8), proponiendo opciones (más semillas, otro backend falso, ajuste fino de parámetros).
 
 ## 5. Formato de los resultados
 
@@ -128,11 +136,46 @@ tu `agentes/<X>/AGENTE.md` e `INTERFAZ.md` manda sobre `TAREAS.md` y sobre la se
   donde las secciones 2, 4 y 5 los nombran, usa los tuyos.
 - **Escribe solo en tus carpetas** (`INTERFAZ.md`, sección 1). Puedes leer todo lo demás. No copies
   ni reescribas el código de otro agente: úsalo tal cual o usa un sustituto propio en tu carpeta.
-- **Cumple el contrato** de `INTERFAZ.md`. Si no encaja con la API real, propón el cambio en tu
-  `REVISAR.md`, adáptate y explícalo en tu `INFORME.md`. No edites `INTERFAZ.md`.
-- **No esperes a otros agentes.** Si te falta algo suyo, sigue con lo que no dependa de ello y vuelve
-  a mirar en la siguiente vuelta: una persona sincroniza las ramas cada 1–1,5 horas.
+- **Cumple el contrato** de `INTERFAZ.md`. Si no encaja con la API real, **no lo cambies por tu
+  cuenta**: para y pregunta (sección 8). No edites `INTERFAZ.md`.
+- **Si te falta el trabajo de otro agente**, sigue con las tareas de tu `AGENTE.md` que no dependan
+  de él (eso ya está decidido, no es una suposición) y vuelve a mirar en la siguiente vuelta: una
+  persona sincroniza las ramas cada 1–1,5 horas. Si no te queda ninguna tarea que no dependa de él,
+  avisa al vigilante y espera.
 - Cuando un commit tuyo deba llegar a los demás (código común, pipeline terminado), empieza la entrada
   de tu `PROGRESO.md` por **`LISTO PARA SINCRONIZAR`** e incluye el hash del commit.
-- Comprueba con `git status` al empezar cada vuelta que sigues en tu rama. Si no, apúntalo en tu
-  `REVISAR.md` y vuelve a ella con `git switch` (sin perder cambios).
+- Comprueba con `git status` al empezar cada vuelta que sigues en tu rama. Si no, **no cambies de
+  rama tú**: para y pregunta al vigilante (sección 8).
+
+## 8. Dudas: pregunta y espera (obligatorio)
+
+**Cuándo preguntar.** Siempre que tengas que elegir algo que no esté escrito de forma explícita en
+este archivo, en tu `AGENTE.md`, en `TAREAS.md` o en `INTERFAZ.md`. Por ejemplo:
+
+- Una instrucción admite varias interpretaciones, o no se puede cumplir tal como está escrita.
+- La API real no coincide con lo que dicen las tareas o el contrato.
+- Una tarea falla tres veces, o un resultado no cumple su «hecho cuando».
+- Tendrías que elegir un valor (parámetro, umbral, número de disparos, método) que no viene dado.
+- Te planteas saltarte un paso, cambiar el orden de las tareas o hacer algo que no está en ellas.
+- No sabes si un resultado es correcto.
+
+Si dudas de si algo es una duda, **es una duda: pregunta**.
+
+**Cómo preguntar.**
+
+1. Para la tarea afectada. No la sigas «mientras tanto» con una suposición.
+2. Escribe en el chat un mensaje que empiece por **`PREGUNTA:`**, con: la tarea; qué has encontrado
+   (con el error o las cifras); las opciones que ves, con sus pros y contras; y qué necesitas que
+   decida el vigilante. Una pregunta concreta, que se pueda contestar rápido.
+3. Apúntala también en tu `REVISAR.md` como **`PENDIENTE`** (hora, tarea, pregunta) y haz commit,
+   para que quede constancia aunque se corte la sesión.
+4. **Espera la respuesta.** Mientras la pregunta esté pendiente, no avances con ninguna tarea (paso
+   0 de la sección 4). Si sigue sin respuesta en la siguiente vuelta, recuérdala en una línea.
+5. Cuando el vigilante conteste, cambia la entrada de `REVISAR.md` a **`RESPONDIDA`**, copia la
+   respuesta y quién decidió, y sigue exactamente lo que se ha decidido. Apunta la decisión en tu
+   `PROGRESO.md`.
+
+**Lo que no es una duda** (puedes hacerlo sin preguntar): lo que está escrito de forma explícita
+en los archivos de instrucciones, como el orden de las tareas, los valores fijados (por ejemplo
+`layer_pair_depths=[1, 2, 4, 8]` o los factores de ZNE) o usar sustitutos propios mientras no
+llegue el código de otro agente.

@@ -9,6 +9,7 @@ Tú **no** ejecutas nada en la QPU: escribes y pruebas con backends falsos los s
 una persona. Hasta que lleguen `src/comun/`, `src/slc/pipeline.py` y `src/pna/pipeline.py` (los
 sincroniza una persona), usa sustitutos propios en `qpu/_sustitutos.py` que cumplan el contrato.
 En cada vuelta, mira si ya existen los de verdad y cámbiate a ellos. **No los copies ni los edites.**
+Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y espera.
 
 ## Tareas (en orden; marca `[x]` solo cuando se cumpla el «hecho cuando»)
 
@@ -28,6 +29,7 @@ En cada vuelta, mira si ya existen los de verdad y cámbiate a ellos. **No los c
          `shots_per_randomization=128`, `layer_pair_depths=[1, 2, 4, 8]` (opción `[1, 2, 4, 8, 16]`),
          post-selección `"edge"` con `x_pulse_type="rx"`. La opción `post_selection` está obsoleta
          desde runtime 0.49: comprobar en local que la versión instalada la acepta y apuntar el aviso.
+         Si no la acepta, **para y pregunta**.
       2. Justo después y en el mismo backend: **un solo** trabajo del `Executor` con los elementos de
          SLC y de PNA (espejo y `circuit`), vía `preparar_items` de cada pipeline.
       *Hecho cuando*: `DRY_RUN` imprime un plan coherente con `FakeTorino`.

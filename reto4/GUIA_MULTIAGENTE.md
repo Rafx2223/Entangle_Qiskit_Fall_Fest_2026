@@ -15,8 +15,13 @@ Esta guía es para las **personas**. Los agentes leen `CLAUDE.md`, `INTERFAZ.md`
 Tres agentes (A, B, C) es lo recomendable: más añade coordinación sin mucha ganancia. Además hace
 falta:
 
-- **Un vigilante por portátil**: lanza el agente, contesta los permisos de la primera vuelta y hace
-  los `push` y `merge` de su portátil.
+- **Un vigilante por portátil**: lanza el agente, contesta los permisos, **contesta sus preguntas**
+  y hace los `push` y `merge` de su portátil. Los agentes tienen prohibido adivinar: ante cualquier
+  duda escriben `PREGUNTA:` en el chat y **se paran hasta que el vigilante responde**
+  (`CLAUDE.md`, sección 8). Por eso el vigilante tiene que estar junto a su portátil toda la
+  sesión y mirar el chat al menos cada 10–15 minutos: cada pregunta sin contestar es tiempo de
+  agente perdido. Las dudas de estrategia (qué método, qué parámetros, cambios en
+  `INTERFAZ.md`) se consultan con el coordinador antes de contestar.
 - **Un integrador** (puede ser uno de los vigilantes): junta las ramas en `main`.
 - **Un único responsable de la QPU**: solo él envía trabajos reales, con los scripts de C.
 
@@ -68,7 +73,8 @@ usad portátiles con Windows para los agentes.
 
 Lanzad los agentes a la vez, cada uno con su prompt de `PROMPT_BUCLE.md` (modo multiagente). B y C
 empiezan con trabajo que no depende de A (B2, C2–C3 con sustitutos). Vigilad la primera vuelta de
-cada uno como dice `LEEME_PRIMERO.md`.
+cada uno como dice `LEEME_PRIMERO.md`, y quedaos con ellos el resto de la sesión para contestar sus
+preguntas. Cada respuesta queda registrada en el `REVISAR.md` del agente como `RESPONDIDA`.
 
 ## 4. Sincronización
 

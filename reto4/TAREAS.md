@@ -7,7 +7,7 @@
 **Secundarias** (solo con el núcleo hecho): T2, T3, T7.
 
 Marca `[x]` solo cuando se cumpla el «hecho cuando». Las cifras y los detalles van en
-`PROGRESO.md`, y las dudas en `REVISAR.md`. Las horas de cierre y límite están en `CLAUDE.md`,
+`PROGRESO.md`. Ante cualquier duda, **pregunta y espera** (`CLAUDE.md`, sección 8). Las horas de cierre y límite están en `CLAUDE.md`,
 sección 0.
 
 ## Núcleo
@@ -30,8 +30,9 @@ sección 0.
         inject_noise_site="after", ...)` y `find_unique_box_instructions` (deben salir 2 capas
         únicas de 2 qubits). Comprobar que el espejo tiene las mismas 2 capas únicas.
       - Opcional, máximo 30 min: probar si `NoiseLearnerV3(mode=<AerSimulator>)` o
-        `qiskit-noise-learning` funcionan en local. Si no, apuntarlo en `REVISAR.md` y seguir:
-        los tutoriales de IBM no tienen versión en simulador de este paso.
+        `qiskit-noise-learning` funcionan en local. Si no funcionan, sigue con la vía (c), que ya
+        es el camino decidido (los tutoriales de IBM no tienen versión en simulador de este paso).
+        Si funcionan, **pregunta** antes de usarlos en lugar de la vía (c).
       *Hecho cuando*: hay un modelo por capa única guardado en `resultados/` y está documentado
       cómo se construyó.
 - [ ] **T5 · Laboratorio SLC portado.** Rehacer el flujo de `material/SLC_magnetization_partner_lab.ipynb`
@@ -39,13 +40,15 @@ sección 0.
       local → TREX + post-selección + reescalado por γ) para 15 qubits, 8 pasos y el observable
       Z6Z7, con el modelo de T4.
       - **Primero, una versión pequeña** (6 qubits, 2 pasos) para comprobar que el `Executor`
-        local acepta programas con samplex y cuánto tarda. Si no los acepta, apuntarlo en
-        `REVISAR.md` y aplicar el muestreo de PEC a mano (circuitos twirleados + signos + γ).
+        local acepta programas con samplex y cuánto tarda. Si no los acepta, **para y
+        pregunta** (una opción a proponer: aplicar el muestreo de PEC a mano, con circuitos
+        twirleados, signos y γ).
       - Ojo con los dos inversores (canónico para `trex_factors`, virtual para
         `executor_expectation_values`) y con ligar **todas** las refs de `noise_scales`.
       - Barrer `bias_tolerance` en 0; 0,001; 0,01; 0,03; 0,1 y apuntar γ² y el sesgo acotado.
-      *Hecho cuando*: con el modelo inyectado de T4, el espejo mitigado da 1 ± 0,05 (o queda
-      explicado en `REVISAR.md` por qué no) y hay fila de SLC para `circuit`.
+      *Hecho cuando*: con el modelo inyectado de T4, el espejo mitigado da 1 ± 0,05 y hay fila
+      de SLC para `circuit`. Si no llega a 1 ± 0,05, **para y pregunta** antes de dar la tarea por
+      cerrada o de cambiar nada.
 - [ ] **T6 · PNA.** Mismo modelo de ruido con `qiskit_addon_pna.generate_noise_mitigating_observable`
       (mirar la firma real). Barrer `max_err_terms` y `max_obs_terms` (p. ej. 1 000; 10 000;
       50 000) y el número de términos que se miden. Al ejecutar, **todas** las `noise_scales` a 0
@@ -87,7 +90,7 @@ sección 0.
       Luego TREX solo (`resilience_level=1` del `EstimatorV2` de qiskit-ibm-runtime en modo
       local, o equivalente). **Comprobar que TREX se aplica de verdad**: en modo local las
       opciones de resiliencia pueden ignorarse. Si el valor con TREX sale igual que sin él,
-      apuntarlo en `REVISAR.md` y usar el TREX del posprocesado de `qiskit-addon-utils`.
+      **para y pregunta** (una opción a proponer: el TREX del posprocesado de `qiskit-addon-utils`).
       *Hecho cuando*: las filas están en `INFORME.md`.
 - [ ] **T3 · ZNE de referencia.** ZNE con plegado de puertas (`qiskit_mitigation.GateFolding`;
       ver el bloque de código de `material/noise_busters.ipynb`, incluido el apaño

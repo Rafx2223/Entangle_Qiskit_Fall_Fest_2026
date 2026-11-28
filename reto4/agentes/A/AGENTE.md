@@ -21,14 +21,17 @@ B y C dependen de tu código común. **Tu primera prioridad es que `src/comun/` 
 - [ ] **A3 · Modelo de ruido (T4 de `TAREAS.md`, vía c).** Construir el modelo de Pauli-Lindblad
       por capa única a partir de las tasas del backend falso, inyectarlo de forma controlada y
       guardarlo con `guardar_modelo` en `resultados/comun/modelo_ruido_FakeTorino.json`.
-      Opcional, máximo 30 min: probar `NoiseLearnerV3` o `qiskit-noise-learning` en local.
+      Opcional, máximo 30 min: probar `NoiseLearnerV3` o `qiskit-noise-learning` en local. Si no
+      funcionan, sigue con la vía (c), que es la decidida; si funcionan, **pregunta** antes de
+      usarlos en su lugar.
       *Hecho cuando*: el JSON existe, se carga con `cargar_modelo`, y hay otra entrada
       `LISTO PARA SINCRONIZAR`.
 - [ ] **A4 · SLC (T5 de `TAREAS.md`).** Versión pequeña primero (6 qubits, 2 pasos), luego 15 qubits
       con el modelo de A3. Escribir `src/slc/pipeline.py` con `preparar_items` y `posprocesar`
       según `INTERFAZ.md`, sección 4.
-      *Hecho cuando*: con el modelo inyectado, el espejo mitigado da 1 ± 0,05 (o queda explicado en
-      `REVISAR.md` por qué no), hay fila de SLC para `circuit` y otra entrada `LISTO PARA SINCRONIZAR`.
+      *Hecho cuando*: con el modelo inyectado, el espejo mitigado da 1 ± 0,05, hay fila de
+      SLC para `circuit` y otra entrada `LISTO PARA SINCRONIZAR`. Si no llega a 1 ± 0,05, o el
+      `Executor` local no acepta programas con samplex, **para y pregunta**.
 - [ ] **A5 · Barridos de SLC.** `bias_tolerance` en 0; 0,001; 0,01; 0,03; 0,1, con γ² y sesgo
       acotado; número de aleatorizaciones; más tiempo de CPU para los límites (`evolution_max_terms`,
       `timeout`). Si sobra tiempo: SLC + DD. Gráficas en `resultados/slc/figuras/`.

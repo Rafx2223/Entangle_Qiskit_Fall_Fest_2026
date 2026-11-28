@@ -1,6 +1,7 @@
-# LÉEME PRIMERO: cómo dejar a Claude trabajando solo en el reto 4
+# LÉEME PRIMERO: cómo poner a Claude a trabajar en el reto 4
 
-Esta carpeta hace que un agente de Claude Code trabaje solo hasta la **hora límite** fijada en
+Esta carpeta hace que un agente de Claude Code trabaje, con una persona vigilando y contestando sus
+preguntas, hasta la **hora límite** fijada en
 `CLAUDE.md`, sección 0 (ahora: **sábado 28/11/2026, 17:00**; cierre desde las 16:30). Cambia esas
 dos horas allí si lo lanzas en otro momento: es el único sitio donde están.
 Monta y prueba en **simulador** el mejor pipeline de mitigación para «Noise Busters» y deja listo un
@@ -78,7 +79,11 @@ Tiempo de preparación: unos 20 minutos, más 10 minutos de prueba vigilada.
    «permitir siempre». **No permitas** nada fuera de la carpeta, `git push` ni nada que hable de
    tokens o cuentas. Un permiso sin contestar deja el bucle parado hasta la hora límite: por eso
    hay que vigilar esta primera vuelta.
-4. Cuando veas un commit hecho y que empieza la T4 sin preguntar, ya puedes irte. (El orden es
+4. **No te vayas.** El agente tiene prohibido adivinar: ante cualquier duda escribe en el chat un
+   mensaje que empieza por **`PREGUNTA:`** y **se para hasta que contestes**. Quédate cerca del
+   portátil toda la sesión, mira el chat al menos cada 10–15 minutos y contesta claro y concreto
+   (elige una de las opciones que te da o di exactamente qué hacer). Si la duda es de estrategia y
+   no lo tienes claro, consúltalo con el coordinador antes de contestar. (El orden de tareas es
    T0 → T1 → T4 → T5 → T6 → T8 → T9; T2, T3 y T7 solo si sobra tiempo.)
 
 Mientras tanto, el resto del equipo puede ir montando el pipeline de hardware en paralelo: el
