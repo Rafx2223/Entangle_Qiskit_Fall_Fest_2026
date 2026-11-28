@@ -181,6 +181,53 @@ cuando se sobrecorrige y solo en parte cuando se corrige de menos.
   errores insertados: pone 0, son 16). Código: `src/slc/comprobacion3.py`, `comprobacion3_resumen.py`,
   `comprobacion3_validar.py` y `ruido_capa.py`.
 
+## A8 · calibrar la escala del modelo con el espejo corto (28/11 19:20–20:38, cerrada por el integrador)
+
+**Idea.** Mitigar con el modelo aprendido × s para varias s, medir el espejo corto M(s), buscar s* con
+M(s*) = 1 (solo con el espejo) y tomar C(s*). Motivo: en A7, `circuit` resultó ~3 veces más sensible
+que el espejo a un error de escala del modelo, así que C/M solo corrige ~30 % cuando se mitiga de menos.
+
+**Montaje (solo simulador).** El de A7 (`slc.ruido_capa`, FakeKingston, Aer MPS sin truncamiento, SLC
+con las opciones de la QPU, variante sin post-selección ni TREX, 4096 × 1). Modelo aprendido L = el de
+ibm_kingston; ruido verdadero = L × t; mitigación con L × s, s ∈ {1,0; 1,1; 1,2; 1,3}. Caso 1: t = 1,15;
+caso 2 (control): t = 1,0. Ajuste lineal ponderado de M(s); s* = (1 − a)/b con σ propagada desde σ(M)
+(comprobada con un Monte Carlo del ajuste: coincide con el intervalo del 68 %). Código:
+`src/slc/comprobacion_a8.py` (`ejecutar` no usa el exacto; `analizar` lo usa solo al final) y
+`src/slc/a8_cola.sh`. Criterio fijado antes: caso 1 válido si |C(s*) − ex| ≤ 2σ y
+|C(s*) − ex| < |C(1) − ex|; caso 2, s* compatible con 1 a 2σ y C(s*) a ≤ 2σ del exacto.
+
+| Espejo corto M(s) | s = 1,0 | s = 1,1 | s = 1,2 | s = 1,3 | Ajuste M = a + b·s | s* |
+|---|---|---|---|---|---|---|
+| Caso 1, t = 1,15 | 0,9899 ± 0,0146 | 1,0053 ± 0,0154 | 1,0008 ± 0,0164 | 1,0221 ± 0,0171 | b = 0,091 ± 0,071; χ²/gl 0,43/2 (p 0,81) | **1,100 ± 0,091** |
+| Caso 2, t = 1,0 | 1,0152 ± 0,0142 | 1,0011 ± 0,0154 | 1,0114 ± 0,0162 | 1,0162 ± 0,0172 | b = 0,008 ± 0,070; χ²/gl 0,57/2 (p 0,75) | −0,19 ± 11,4: **no determinado** |
+| γ_M (γ²) | 1,363 (1,859) | 1,406 (1,978) | 1,451 (2,104) | 1,496 (2,239) | | |
+
+- **Caso 1:** s* = 1,100 ± 0,091, compatible con el t = 1,15 real (0,55σ) pero también con 1 (1,10σ).
+  Residuos del ajuste (σ): −0,07 / 0,34 / −0,51 / 0,22, sin señal de no linealidad.
+- **Caso 2: no concluyente.** La pendiente es compatible con 0 con 4096 aleatorizaciones, así que s* no
+  queda determinado. Extrapolar C(s) hasta s* = −0,19 daría un C(s*) con un error enorme y las
+  condiciones del control se cumplirían en vacío: **no se da por cumplido.**
+- **`circuit` del caso 1 con s = 1,0** (el único que se ejecutó; semilla 411): C(1) = **0,7062 ± 0,0205**,
+  γ_C = 1,488 (γ² 2,214). |C(1) − ex| = 0,0109 (0,53σ). C/M en s = 1: 0,7134 ± 0,0232 (|C/M − ex| =
+  0,0181, 0,78σ). Executor 2109 s (casi el doble que en A7, con < 0,6 GB de memoria disponible).
+- **C(s*) no se calculó:** sin los demás `circuit` del caso 1 no hay tramo para interpolar, así que el
+  criterio del caso 1 no se puede evaluar. **El método queda sin aprobar ni rechazar.**
+
+**Limitaciones.**
+- **Estadística (la principal).** La pendiente de M(s) es de ~0,1 por unidad de s (A7: ~0,13 entre 0,8
+  y 1,2) y, con σ_M ≈ 0,015 (4096 × 1) en una rejilla de 0,3 de ancho, σ(b) ≈ 0,07: la pendiente se
+  mide a ~1,3σ como mucho y s* sale con ± 0,09 en el mejor caso. Para σ(s*) ≈ 0,05 haría falta
+  σ_M ≈ 0,005 (unas 9 veces más aleatorizaciones, ~37 000 por espejo) o una rejilla más ancha (y
+  suponer que M(s) sigue siendo lineal en ella).
+- La linealidad de C(s) solo se iba a comprobar en el caso 1 (instrucción del integrador, 19:56): en el
+  caso 2 solo estaban previstos s = 1,0 y 1,1, con extrapolación lineal si s* < 1. Al cerrarse A8 no se
+  ejecutó ninguno de esos `circuit`.
+- Un solo punto de `circuit`: con σ ≈ 0,02 no se ve el efecto de mitigar de menos un 15 % (en A7,
+  mitigar de menos un 20 % movió C −0,054). No comprobado si aquí la diferencia es ruido.
+- Igual que en A7: sin ruido de lectura ni fugas, una semilla por punto.
+- Datos: `resultados/slc/a8/` (`a8_*_4096x1_semilla*.json`, `resumen.json` sin el `circuit`,
+  `resumen_v2.json` con él, `logs/`).
+
 ## Archivos
 
 - Código: `src/comun/` (preparación, E/S y construcción del modelo, referencia) y `src/slc/`

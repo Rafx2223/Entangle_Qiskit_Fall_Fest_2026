@@ -1,0 +1,117 @@
+{
+ "AVISO": "Exactos de los HERMANOS (se pueden usar para validar). El del objetivo solo se comprueba contra el valor dado por el integrador (regla 3).",
+ "fecha": "2026-11-28T20:38:20+01:00",
+ "comprobacion_objetivo": {
+  "theta": 0.7853981633974483,
+  "exacto": 0.695312499999996,
+  "esperado": 0.6953125,
+  "coincide_1e-9": true
+ },
+ "hermanos": {
+  "pi_8": {
+   "theta": 0.39269908169872414,
+   "exacto": 0.9187138893470669,
+   "trivial": false,
+   "capas": {
+    "n_cajas": [
+     17,
+     17
+    ],
+    "identicas_2q": true,
+    "cajas_distintas": [],
+    "refs_objetivo": [
+     "r8fbA",
+     "rcfaA"
+    ],
+    "refs_hermano": [
+     "r8fbA",
+     "rcfaA"
+    ],
+    "cajas_con_puertas_1q_distintas": 16,
+    "instrucciones_fuera_de_cajas": [
+     0,
+     0
+    ],
+    "refs_hermano_igual_modelo": true
+   }
+  },
+  "3pi_8": {
+   "theta": 1.1780972450961724,
+   "exacto": 0.32347361065292446,
+   "trivial": false,
+   "capas": {
+    "n_cajas": [
+     17,
+     17
+    ],
+    "identicas_2q": true,
+    "cajas_distintas": [],
+    "refs_objetivo": [
+     "r8fbA",
+     "rcfaA"
+    ],
+    "refs_hermano": [
+     "r8fbA",
+     "rcfaA"
+    ],
+    "cajas_con_puertas_1q_distintas": 16,
+    "instrucciones_fuera_de_cajas": [
+     0,
+     0
+    ],
+    "refs_hermano_igual_modelo": true
+   }
+  }
+ },
+ "layout": [
+  50,
+  51,
+  58,
+  71,
+  70,
+  69,
+  78,
+  89,
+  90,
+  91,
+  98,
+  111,
+  110,
+  109,
+  108
+ ],
+ "refs_modelo_kingston": [
+  "r8fbA",
+  "rcfaA"
+ ],
+ "preparar_hermanos": {
+  "pi_8": {
+   "theta": 0.39269908169872414,
+   "exacto": 0.9187138893470669,
+   "observable_isa": [
+    [
+     "ZZ",
+     [
+      78,
+      89
+     ],
+     1.0
+    ]
+   ]
+  },
+  "3pi_8": {
+   "theta": 1.1780972450961724,
+   "exacto": 0.32347361065292446,
+   "observable_isa": [
+    [
+     "ZZ",
+     [
+      78,
+      89
+     ],
+     1.0
+    ]
+   ]
+  }
+ }
+}

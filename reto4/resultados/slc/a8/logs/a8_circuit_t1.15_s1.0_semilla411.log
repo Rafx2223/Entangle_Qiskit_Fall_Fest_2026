@@ -1,0 +1,4 @@
+Optimal spacetime partitioning not implemented! Just partitioning list of noisy boxes.
+t=1.15 s=1.0 circuit: γ = 1.4880 (γ² 2.214), sesgo acotado 0.00e+00, parte clásica 57 s
+  sin_ps_sin_trex: 0.70621 ± 0.02047 | Executor 2109 s
+guardado: resultados\slc\a8\a8_circuit_t1.15_s1.00_4096x1_semilla411.json (2166 s)

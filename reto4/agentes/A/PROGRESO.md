@@ -436,3 +436,38 @@ Preguntas de la revisión en `REVISAR.md`.
   PREGUNTA en `REVISAR.md` (20:01) sobre el caso 2.
 - **Lanzados (20:01, de 1 en 1):** `circuit` caso 1, s = 1,0 / 1,2 / 1,1 / 1,3 (semillas 411–414), y
   después caso 2, s = 1,0 / 1,1 (415–416). Los del caso 2 se pueden quitar antes de que empiecen.
+
+## 28/11/2026 20:15 · INSTRUCCIÓN DEL INTEGRADOR: cierre de A8 y nueva tarea A9 (circuitos hermanos)
+
+- A8: dejar terminar el `circuit` en marcha (caso 1, s = 1,0) y no lanzar ningún otro (ni espejos de la
+  opción c ni más `circuit`). Resumen en `INFORME.md`, commit y push. Hecho: cola parada a las 20:15
+  (el proceso del `circuit` siguió solo); la PREGUNTA del caso 2 (`REVISAR.md`, 20:01) queda resuelta
+  por esta instrucción.
+- A9: circuitos hermanos (mismo circuito, otro ángulo de rx; exacto conocido). Pasos 1–4 de código y
+  LISTO PARA SINCRONIZAR; después, paso 5 (simulación de cada hermano, de 1 en 1).
+
+## 28/11/2026 20:38 · A8 cerrada
+
+- `circuit` caso 1, s = 1,0 (semilla 411): C = 0,7062 ± 0,0205, γ 1,488, Executor 2109 s (memoria
+  disponible < 0,6 GB durante buena parte). |C − ex| = 0,0109 (0,53σ); C/M en s = 1 = 0,7134 ± 0,0232.
+- Resumen final en `INFORME.md` (sección A8): caso 1 s* = 1,100 ± 0,091; caso 2 no concluyente; C(s*) no
+  calculado (falta el resto de `circuit`); método ni aprobado ni rechazado; limitación de estadística.
+  `resultados/slc/a8/resumen_v2.json`.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 20:40 · A9 pasos 1–4 (circuitos hermanos)
+
+- `src/slc/hermanos.py`: `circuito_hermano(θ)` usa **el mismo constructor** que el objetivo
+  (`problema.construct_ising_circuit`, que ya acepta el ángulo; no se ha reescrito nada).
+- Exactos (Statevector): θ = π/4 → **0,6953125000** (coincide con el valor dado, 1e-9); θ = π/8 →
+  **0,918714**; θ = 3π/8 → **0,323474**. Ninguno trivial con |valor| < 0,2 o > 0,95 (π/8 queda cerca del
+  límite superior).
+- Capas con el layout de Kingston (FakeKingston, `transpilar` + `encajonar` de `comun.preparacion`):
+  los dos hermanos tienen las mismas **17 cajas** que el objetivo (16 de CZ y la de medidas), **idénticas
+  caja a caja** en refs de InjectNoise, anotaciones, qubits, CZ y medidas; refs = las del modelo de
+  Kingston; nada fuera de las cajas. Solo cambian las puertas de 1 qubit dentro de las 16 cajas de CZ
+  (el ángulo de rx). **El modelo aprendido vale tal cual.** `resultados/slc/a9/comprobacion_hermanos.json`.
+- Para el integrador: `preparar_hermanos(backend, layout)` → `{nombre: {theta, boxed, observable,
+  observable_isa, exacto, layout}}`; por cada hermano, `preparar_items(program, h["boxed"],
+  h["observable_isa"], modelo, backend, layout=h["layout"], observable=h["observable"], ...)`. Da
+  ValueError si las capas no coinciden con las del objetivo. No se ha tocado `qpu/` ni `src/comun/`.
+- Siguiente: paso 5 (simulación de cada hermano, 4096 × 1, t = 1,0, de 1 en 1).
