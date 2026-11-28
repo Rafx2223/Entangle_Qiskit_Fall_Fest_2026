@@ -160,7 +160,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
 - Decisión sobre (4): el contrato v2 dice «cada circuito incluido lleva dos elementos: mitigado y
   sin mitigar», así que uso un elemento sin mitigar aparte de 512 × 1 en Z.
 
-## 15:40 · B3 y B4 hechas, B5 a las 16:30 · PENDIENTE
+## 15:40 · B3 y B4 hechas, B5 a las 16:30 · RESPONDIDA (15:43, el vigilante)
 - No queda tarea hasta la hora de cierre (CLAUDE.md §4.6: no elijo yo la siguiente mejora).
 - Opciones (tiempos medidos en B3):
   (a) 2 semillas más de `circuit` (~11 min cada una, en paralelo) para ver si el 2,0 σ es estadístico;
@@ -170,3 +170,9 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   (d) PNA del espejo completo (no lo pide el contrato para decidir; ~20+ min);
   (e) compilar otra cosa de LaTeX / nada y esperar a B5.
 - Recomendación: (a) + (c), que no tocan el pipeline.
+- **Respuesta (15:43, el vigilante):** (0) LISTO PARA SINCRONIZAR con `pipeline.py` y push, si no
+  estaba (ya estaba: entrada de 15:34, commit `a6d92ed`, subido en `0dfa93b`). (1) (c) 2 semillas más
+  del espejo corto. (2) (a) 2 semillas más de `circuit` en paralelo. (3) Con 3 semillas: media, barra
+  combinada, dispersión entre semillas y σ de `circuit` respecto al exacto; si sigue a ~2 σ, explicar
+  como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
+  el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
