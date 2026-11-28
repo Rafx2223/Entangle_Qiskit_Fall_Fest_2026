@@ -1,0 +1,63 @@
+{
+ "AVISO": "Simulación con el modelo de A3 inyectado. El exacto solo se usa para |error| (regla 3).",
+ "fecha": "2026-11-28T15:45:46+01:00",
+ "bloques": [
+  {
+   "semilla": 2001,
+   "valor": 0.7321463276735245,
+   "error": 0.03608575506135189,
+   "error_executor": 0.036076943986855674,
+   "n": 2048,
+   "gamma": 1.789302719660356,
+   "segundos_executor": 706.9628875255585
+  },
+  {
+   "semilla": 2002,
+   "valor": 0.6430306648779404,
+   "error": 0.036905957849283924,
+   "error_executor": 0.03689694650551651,
+   "n": 2048,
+   "gamma": 1.789302719660356,
+   "segundos_executor": 705.8750493526459
+  },
+  {
+   "semilla": 2003,
+   "valor": 0.6832200814328117,
+   "error": 0.03655148441114234,
+   "error_executor": 0.03654255961930838,
+   "n": 2048,
+   "gamma": 1.789302719660356,
+   "segundos_executor": 705.889280796051
+  },
+  {
+   "semilla": 2004,
+   "valor": 0.7146726683018414,
+   "error": 0.036256476602611255,
+   "error_executor": 0.03624762384296211,
+   "n": 2048,
+   "gamma": 1.789302719660356,
+   "segundos_executor": 705.508097410202
+  }
+ ],
+ "slc": {
+  "valor": 0.6932674355715295,
+  "error": 0.01822562507744022,
+  "desv_entre_bloques": 0.039134105731558726,
+  "aleatorizaciones": 8192,
+  "gamma": 1.789302719660356,
+  "abs_error_calibracion": 0.0020450644284665254
+ },
+ "sin_mitigar": {
+  "valor": 0.6318359375,
+  "error": 0.01713168269809322,
+  "error_executor": 0.017127499647683387,
+  "valor_media_por_aleatorizacion": 0.6318359375,
+  "n_aleatorizaciones_usadas": 2048,
+  "n_aleatorizaciones_excluidas": 0,
+  "disparos_aceptados_min": 1,
+  "disparos_aceptados_max": 1,
+  "aviso_ponderar": false,
+  "abs_error_calibracion": 0.063476562499996
+ },
+ "comparacion_A3_sin_mitigar_sigmas": 0.9059106307810397
+}

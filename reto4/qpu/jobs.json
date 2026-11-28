@@ -1,0 +1,69 @@
+{
+  "aprendizaje": {
+    "job_id": "dc5fdluq4uuc73aa7ae0",
+    "backend": "ibm_fez",
+    "layout": [
+      88,
+      89,
+      90,
+      91,
+      98,
+      111,
+      110,
+      109,
+      108,
+      107,
+      106,
+      105,
+      104,
+      103,
+      96
+    ],
+    "fecha": "2026-11-28T16:44:23.956509+01:00",
+    "opciones": {
+      "num_randomizations": 32,
+      "shots_per_randomization": 128,
+      "layer_pair_depths": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "bit_flip_checks": {
+        "post_circuit": {
+          "enable": true,
+          "strategy": "edge",
+          "x_pulse_type": "rx"
+        }
+      }
+    }
+  },
+  "executor": {
+    "job_id": "dc5fi4dhdvas73br3c2g",
+    "backend": "ibm_fez",
+    "layout": [
+      88,
+      89,
+      90,
+      91,
+      98,
+      111,
+      110,
+      109,
+      108,
+      107,
+      106,
+      105,
+      104,
+      103,
+      96
+    ],
+    "fecha": "2026-11-28T16:53:53.803287+01:00",
+    "metadatos": "resultados/qpu/metadatos_executor_20261128_165351.json",
+    "modulos": {
+      "comun": "src/comun/preparacion.py",
+      "SLC": "src/slc/pipeline.py",
+      "PNA": "src/pna/pipeline.py"
+    }
+  }
+}

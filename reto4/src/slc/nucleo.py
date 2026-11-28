@@ -125,6 +125,7 @@ def valor_item(datum, prep, mitigado, post_selector=None, estrategia_ps=None, ma
       con 0 disparos aceptados se excluyen y se cuentan.
     - "error_executor": la barra de la librería (trata los disparos como independientes).
     - "aviso_ponderar": True si los disparos aceptados por aleatorización varían más de un factor 2.
+    - "fraccion_disparos_aceptados": disparos aceptados / disparos totales (1 sin post-selección).
     mapa_medida=None -> sin TREX.
     """
     kw = {}
@@ -156,6 +157,7 @@ def valor_item(datum, prep, mitigado, post_selector=None, estrategia_ps=None, ma
         "valor_media_por_aleatorizacion": float(vu.mean()) if vu.size else float("nan"),
         "n_aleatorizaciones_usadas": int(vu.size),
         "n_aleatorizaciones_excluidas": int(n_total - vu.size),
+        "fraccion_disparos_aceptados": float(aceptados.sum() / (n_total * datum["meas"].shape[-2])),
         "disparos_aceptados_min": int(acept_u.min()) if vu.size else 0,
         "disparos_aceptados_max": int(acept_u.max()) if vu.size else 0,
         "aviso_ponderar": bool(vu.size and acept_u.max() > 2 * acept_u.min()),

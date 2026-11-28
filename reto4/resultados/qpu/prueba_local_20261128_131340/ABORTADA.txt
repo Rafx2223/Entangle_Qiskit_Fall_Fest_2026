@@ -1,0 +1,6 @@
+Prueba local ABORTADA (agente C, 2026-11-28).
+
+Se paró a medias porque sus metadatos (metadatos_executor.json) guardan un "layout" erróneo:
+qpu/_sustitutos.py:layout_desde_medidas tomaba el índice de clbit del cuerpo de la caja como clbit
+exterior. Corregido en el commit siguiente. No usar estos archivos. La prueba buena es la
+siguiente carpeta prueba_local_* (ver agentes/C/PROGRESO.md).

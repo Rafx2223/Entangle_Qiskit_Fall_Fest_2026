@@ -223,5 +223,114 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
 - `resultados/slc/15q_espejo_s1235_8192x1.json` y `15q_espejo_s1236_8192x1.json`: espejo completo,
   15 qubits, SLC, 8192 × 1, solo mitigado: 1,0229 ± 0,0440 y 1,0430 ± 0,0440; media 1,0330 ± 0,0311.
   A4 sigue sin cerrar.
+
+## 28/11/2026 ~15:50 · simulaciones perdidas, `circuit` relanzado en bloques y A5 reducido hecho
+
+- Instrucción del vigilante: subir los resultados **sin** entradas `LISTO PARA SINCRONIZAR`.
+- ~15:27 · La sesión anterior de Claude Code se cerró y **murieron sus tareas en segundo plano**:
+  `circuit` s1234 y espejo s1234 (≈ 2 h de cálculo perdidas; Aer no guarda resultados parciales) y el
+  primer barrido de A5. No las paré yo.
+- Decisión del vigilante: relanzar solo `circuit`, repartido en bloques que se guardan por separado.
+  `prueba_15q.py` admite ahora modo 2 (solo sin mitigar; archivo `_sin.json`). Prueba de tiempo
+  (`circuit`, 64 × 1, 1 proceso): **0,23 s/disparo** (`resultados/slc/15q_circuit_s1_64x1.json`).
+- **Corriendo en segundo plano:** `circuit` mitigado 4 × 2048 × 1 (semillas 2001–2004) y sin mitigar
+  2048 × 1 (semilla 2005), 5 procesos.
+- **A5 reducido** (decisión del vigilante; ver `REVISAR.md` ~15:05), `src/slc/barrido_bias.py`:
+  - `circuit`: γ² 3,202 / 3,135 / 2,812 / 2,447 / 1,806 para tolerancia 0 / 0,001 / 0,01 / 0,03 /
+    0,1 (sesgo acotado 0 / 9,8e-4 / 9,99e-3 / 0,0299 / 0,100). Cotas en 26 + 19 s.
+  - espejo corto: γ² 2,416 / 2,398 / 2,229 / 1,977 / 1,524 (sesgo 0 / 8,1e-4 / 9,9e-3 / 0,030 /
+    0,0997). Cotas en 13 + 12 s.
+  - **Con `timeout=300`, resultados idénticos** (las cotas terminan en < 30 s: el timeout no se
+    agota en estos dos circuitos). Cotas que quedan en 2: 174 (`circuit`) y 82 (espejo corto) de 2544.
+  - `src/slc/figuras_a5.py` → `resultados/slc/figuras/a5_gamma2_frente_sesgo.png` y
+    `resultados/slc/a5_resumen.json` (tabla CALCULADA de aleatorizaciones: espejo corto k(0,02) ≈ 3 500,
+    k(0,01) ≈ 14 000; espejo completo ≈ 40 000 y ≈ 159 000).
+  - Recomendación en `INFORME.md`: `bias_tolerance = 0,001`, `timeout = 60`.
+- `INFORME.md`: tabla con sin mitigar (A3), SLC espejo corto, SLC espejo completo (2 semillas);
+  fila de `circuit` pendiente de los bloques.
+
+## 28/11/2026 15:50 · A4 y A5 (reducido) hechas
+
+- ~15:45 · Terminaron los 5 bloques de `circuit` (706 s de Executor cada uno; ~0,34 s/disparo con 5
+  procesos a la vez). `src/slc/juntar_circuit.py` → `resultados/slc/15q_circuit_combinado.json`:
+  - **SLC `circuit`: 0,6933 ± 0,0182** (8192 aleatorizaciones; bloques 0,7321 / 0,6430 / 0,6832 /
+    0,7147, desv. 0,039); |error| de calibración **0,0020 (0,11σ)**.
+  - Sin mitigar: 0,6318 ± 0,0171 (|error| 0,064).
+  - **Revisión:** sin mitigar con el Executor (ruido tras cada CZ) frente a A3 (circuito compacto,
+    ruido tras cada capa, 0,6162 ± 0,0021): **0,91σ**. Las dos inyecciones son equivalentes.
+- **A4 hecha** con el criterio del vigilante: espejo mitigado compatible con 1 a 2σ (completo
+  1,0330 ± 0,0311, 1,06σ, 2 semillas; corto 1,0145 ± 0,0130, 1,1σ) y fila de SLC para `circuit`.
+  Sin entrada `LISTO PARA SINCRONIZAR` por instrucción del vigilante (solo subir resultados).
+- **A5 hecha en versión reducida** (decidida por el vigilante): configuración recomendada en
+  `INFORME.md` (`bias_tolerance = 0,001`, `timeout = 60`), justificada con γ²; tabla calculada de
+  aleatorizaciones, ahora con `circuit`: σ = 1,65, k(0,02) ≈ 6 800, k(0,01) ≈ 27 200.
+- Siguiente: terminar el bucle de revisión y apuntar sus preguntas; A6 desde las 16:30.
+
+## 28/11/2026 ~15:55 · bucle de revisión terminado
+
+Comprobado (ejecutándolo):
+1. `elegir_layout` determinista en FakeTorino (5 semillas, `VF2Layout` `SOLUTION_FOUND`). En la QPU:
+   llamarlo una sola vez.
+2. MPS sin truncamiento = statevector bit a bit (`resultados/slc/comprobar_mps.json`).
+3. Ruido del Executor (por CZ) = ruido de A3 (por capa): `circuit` sin mitigar 0,6318 ± 0,0171 frente a
+   0,6162 ± 0,0021 (0,91σ).
+4. `agregar_item`: ahora da error si el observable necesita más de una base.
+5. Contrato del integrador (`layout`/`observable` obligatorios, espejos opcionales → None, layout
+   comprobado en los tres circuitos).
+6. **TREX en `posprocesar`** (mapa de medida sintético, `circuit` 16 × 1): con tasas nulas el valor
+   coincide exactamente con el sin TREX (0,894651); con tasa X 0,01 por qubit sale 0,931163 =
+   0,894651 × e^(4·0,01), el factor teórico de Z6Z7.
+7. Barra de error por aleatorización coherente con la dispersión entre semillas y entre bloques.
+No comprobado (sin QPU): que `NoiseLearnerV3Results` del hardware dé mapas con la convención local
+ordenada y que `resultado[-1]` sea la caja de medidas.
+Preguntas de la revisión en `REVISAR.md`.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 ~16:00 · commit `37ee94a` (A4 y A5 completas + revisión)
+
+- Respuestas del vigilante a la revisión (RESPONDIDA en `REVISAR.md`), aplicadas:
+  1. Tiempo de QPU: «no estimado; lo calcula C con el backend real» en `INFORME.md`.
+  2. `referencia_local.json` se queda; `INFORME.md` explica que el exacto solo calibra el simulador y
+     que el valor enviado sale de los job IDs de la QPU.
+  3. `posprocesar`: principal «node» + TREX + γ; también «edge» y sin post-selección, con y sin TREX;
+     ahora cada variante trae `fraccion_disparos_aceptados` (comprobado: 7 variantes; 1,000 en
+     simulación porque no hay rechazos).
+  4. Espejo completo con `timeout=300`: no se lanza.
+  5. `INFORME.md`: fórmula **N ≈ γ²·s²/ε²** con s medido (`circuit` 0,922; espejo corto 0,757;
+     espejo completo 0,968) y tabla de ejemplo con el γ de FakeTorino.
+- Todo en `origin/agente-a-slc` para que el integrador lo fusione en `main`: código de `src/comun/` y
+  `src/slc/` (pipeline con el contrato del integrador), resultados de `resultados/comun/` y
+  `resultados/slc/`, e `INFORME.md` con la configuración recomendada.
+- Siguiente: A6 a las 16:30.
+
+## 28/11/2026 16:09 · decisión del integrador: 2 semillas más del espejo corto
+
+- Opción 1 elegida: espejo corto, semillas 1235 y 1236, solo mitigado, 8192 × 1, en paralelo.
+  **Corriendo en segundo plano desde las 16:09.** Límite duro 16:30: lo que no termine se para y se
+  apunta como no disponible.
+- La 3.ª semilla del espejo completo (s1234) **se paró por decisión del integrador** (así consta en
+  `INFORME.md`).
+- Después, A6: informe final con las 3 semillas del espejo corto (media, barra combinada y dispersión
+  entre semillas), último commit, `LISTO PARA SINCRONIZAR` y push antes de las 17:00.
+
+## 28/11/2026 16:13 · espejo corto con 3 semillas y A6 hecha
+
+- Terminaron las 2 semillas a las ~16:11 (118 s y 133 s de Executor, sin otros procesos):
+  s1235 1,0160 ± 0,0130 (1,23σ); s1236 1,0062 ± 0,0131 (0,47σ).
+- `src/slc/juntar_espejo_corto.py` → `resultados/slc/15q_espejo_corto_combinado.json`: **espejo corto
+  1,0122 ± 0,0075** (barra combinada √(Σσ²)/3), dispersión entre semillas 0,0053, a 1,63σ de 1
+  (compatible a 2σ). Las 3 semillas quedan por encima de 1: no significativo, anotado como riesgo.
+- **A6:** `INFORME.md` completo: resumen, configuración recomendada, tabla final (con el |error| de
+  la fila sin mitigar de A3, calculado: espejo 0,281, `circuit` 0,079), riesgos al pasar a la QPU (8
+  puntos) y lista de archivos.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 16:14 · commit `78494f0` (cierre del agente A)
+
+- A1–A6 marcadas en `AGENTE.md` (A5 en versión reducida, decidida por el vigilante).
+- Para fusionar en `main`: `src/comun/`, `src/slc/` (pipeline SLC con el contrato del integrador),
+  `resultados/comun/`, `resultados/slc/` y `agentes/A/` (informe final, progreso y decisiones).
+- Resultados clave (simulación, FakeTorino + modelo conocido): SLC `circuit` 0,6933 ± 0,0182
+  (|error| 0,0020); espejo corto 1,0122 ± 0,0075 (3 semillas); espejo completo 1,033 ± 0,031
+  (2 semillas). Recomendación para la QPU y riesgos en `agentes/A/INFORME.md`.
+- Último push de la sesión. Bucle detenido.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)

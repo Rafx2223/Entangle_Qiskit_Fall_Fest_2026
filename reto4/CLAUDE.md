@@ -51,9 +51,6 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
    de tu `agentes/<X>/AGENTE.md` (modo multiagente, sección 7). **Nunca** `git pull`, `merge` ni
    `rebase` (los hacen las personas). **Nunca**
    `git push`, `--force`, `--no-verify` ni reescribir el historial.
-   **Única excepción:** el agente B puede subir su rama con la orden exacta
-   `git push origin agente-b-pna`, justo después de un commit suyo y con `git status` limpio.
-   Ningún otro push (otra rama, `main`, `upstream`, opciones extra) está permitido.
 8. **No borres** resultados anteriores: si rehaces algo, guarda la versión nueva al lado
    (`_v2`, `_v3`...).
 9. **No supongas nada.** Lo que no hayas comprobado ejecutándolo, márcalo como «no comprobado».
