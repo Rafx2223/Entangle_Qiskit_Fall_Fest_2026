@@ -177,7 +177,31 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 17:20 · B6 · falta el modelo de ibm_fez y el commit de CLAUDE.md · PENDIENTE
+## 17:42 · B6 · la regla del 5 % choca con K = 10 y K = 30 · PENDIENTE
+- Parte clásica con el modelo de Kingston (`src/pna/b6_clasico.py`, FakeKingston, layout del archivo,
+  max_err = max_obs = 1000; `resultados/pna/b6_clasico_kingston.json`). Fracción de ‖Õ‖₁ SIN medir:
+
+  | K | espejo corto: bases / sin medir (solo top K / + libres) | `circuit`: bases / sin medir |
+  |---|---|---|
+  | 10 | 7 / 11,5 % / 11,4 % | 8 / 9,3 % / 9,2 % |
+  | 30 | 17 / 9,2 % / 8,7 % | 16 / 7,7 % / 7,5 % |
+  | 100 | 40 / 6,6 % / 5,8 % | 40 / 5,5 % / 4,9 % |
+  | 150 | 48 / 5,5 % / 4,5 % | 56 / 4,7 % / 4,0 % |
+  | 200 | 59 / 4,7 % / 3,6 % | 74 / 4,0 % / 3,3 % |
+
+  («+ libres» = además, los términos de Õ diagonales en alguna de esas bases, sin coste extra.)
+- Con la regla nueva (error si > 5 % sin medir), K = 10 y K = 30 dan error en los dos circuitos: el
+  punto 2 y el punto 3 de B6 no se pueden cumplir a la vez.
+- Opciones: (a) mantener el 5 % y validar con el K mínimo que lo cumple (espejo corto ~150 con libres,
+  48 bases; `circuit` ~100 con libres, 40 bases); (b) umbral configurable: validar K = 10 y 30 con la
+  comprobación desactivada o solo como aviso, apuntando la fracción, y que el espejo corto decida;
+  (c) subir el umbral (p. ej. 12 %). Y: (d) ¿aprovecho los términos «libres»? (recomiendo sí).
+- Recomendación: (b) + (d). La cota de ‖·‖₁ es el peor caso; en el estado ideal la cola de términos
+  pequeños aportaba ~0 (B3, `b6_sesgo.json`).
+
+## 17:20 · B6 · falta el modelo de ibm_fez y el commit de CLAUDE.md · RESPONDIDA a medias
+- 17:35: el vigilante hizo merge de `main` (`b7302c8`): ya tengo los modelos de Kingston y Fez.
+  Sigue abierto: el commit de `CLAUDE.md` (bloquea el push).
 - B6 pide `resultados/comun/modelo_ruido_ibm_fez_20261128.json`. No existe en mi rama (que ya tiene
   `9a6362c` por el merge `366e07c`) ni en `origin/main`; los `resultados/qpu/plan_*.json` no guardan
   las tasas (solo resúmenes del aprendizaje `dc5fdluq4uuc73aa7ae0`). No puedo leerlo de IBM (regla 1).

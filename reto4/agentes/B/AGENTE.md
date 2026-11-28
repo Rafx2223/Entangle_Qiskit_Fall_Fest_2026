@@ -41,5 +41,9 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
       coste (~262 000 disparos, γ² SLC = 7,5): σ de PNA en `circuit`, K y reparto de disparos.
       *Hecho cuando*: pipeline probado, tabla en INFORME, recomendación (lanzar PNA o no) y
       **LISTO PARA SINCRONIZAR** con push.
+      *Actualización (17:35):* modelo PRINCIPAL `modelo_ruido_ibm_kingston_20261128.json` con
+      FakeKingston; comprobación con el de Fez (FakeFez). Referencia SLC en Kingston: Executor
+      `dc5funthdvas73br3q30`, edge+TREX ± 0,0107 en `circuit` con 262 144 disparos (4 × 4096 × 16),
+      γ² = 2,2. `posprocesar` debe seguir dando node/edge y con/sin TREX.
 - [x] **B5 · Cierre (desde la hora de cierre).** `agentes/B/INFORME.md` completo: tabla,
       configuración recomendada, riesgos al pasar a la QPU. Último commit.
