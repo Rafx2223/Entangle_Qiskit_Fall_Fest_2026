@@ -3,7 +3,7 @@
 Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora · tarea ·
 **PENDIENTE** o **RESPONDIDA** · la pregunta · las opciones · (cuando llegue) la respuesta y quién decidió.
 
-## 12:46 · B3 (bloqueada) · PENDIENTE
+## 12:46 · B3 (bloqueada) · RESPONDIDA (12:48, el vigilante)
 - El vigilante pide en el chat: «Vuelve a hacer pull, lee AGENTE.md de nuevo y commit».
 - Conflicto: CLAUDE.md regla 7 y el prompt del bucle dicen «nunca `git pull`, `merge` ni `rebase`
   (los hacen las personas)».
@@ -18,3 +18,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
 - Segunda duda: `git status` nunca está limpio del todo porque `.claude/` (fuera de mis rutas) está
   sin seguimiento. ¿Cuento como «limpio» que solo quede `.claude/` sin seguimiento, para poder hacer
   `git push origin agente-b-pna`?
+- **Respuesta del vigilante (12:48):** «sube la rama de b, donde podrás seguir trabajando con
+  libertad de push». Decisión: subir `agente-b-pna` con `git push origin agente-b-pna` (con solo
+  `.claude/` sin seguimiento) y seguir subiéndola tras cada commit mío. Sobre el pull no hay
+  autorización expresa: no hago pull (regla 7).

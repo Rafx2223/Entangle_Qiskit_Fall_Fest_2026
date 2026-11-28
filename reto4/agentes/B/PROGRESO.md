@@ -27,3 +27,13 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Archivos: `src/pna/b2_pna_pequeno.py`, `resultados/pna/b2_pna_pequeno.json`,
   `resultados/pna/modelo_sintetico_b2.json`.
 - `src/comun/` sigue sin llegar a la rama → B3 bloqueada; aviso al vigilante y espero.
+
+## 11:13–12:36 · B3 bloqueada (esperando)
+- Vueltas a las 11:13, 11:35 y 12:36: ni `src/comun/` ni `resultados/comun/` en la rama ni en
+  `origin` (no hay rama de A en el remoto). Aviso al vigilante en cada vuelta.
+
+## 12:48 · Decisión del vigilante sobre pull y push
+- Pregunta de 12:46 en `REVISAR.md` (RESPONDIDA). El vigilante: «sube la rama de b, donde podrás
+  seguir trabajando con libertad de push». Subo `agente-b-pna` con `git push origin agente-b-pna`
+  tras cada commit mío. No hago pull (sin autorización expresa; regla 7).
+- Siguiente: B3 en cuanto llegue `src/comun/`.
