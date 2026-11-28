@@ -46,5 +46,25 @@
     "descripcion": "circuit + espejo corto (4+4), mitigado y sin mitigar; cadena [88..96]",
     "commit": "3e0b0c1 + cambios locales (PNA fuera)",
     "registro_detallado": "reto4/qpu/jobs.json"
+  },
+  {
+    "job_id": "dc5ftgts2omc738gncc0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T17:20+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, lote rafa_2)",
+    "disparos": 299008,
+    "circuitos": 2336,
+    "commit": "e4f549d",
+    "registro_detallado": "reto4/resultados/qpu/lote/rafa_2/jobs.json"
+  },
+  {
+    "job_id": "dc5funthdvas73br3q30",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T17:20+01:00",
+    "tipo": "Executor (reto 4, SLC, lote rafa_2)",
+    "disparos": 262144,
+    "circuitos": 16384,
+    "commit": "e4f549d",
+    "registro_detallado": "reto4/resultados/qpu/lote/rafa_2/jobs.json"
   }
 ]
