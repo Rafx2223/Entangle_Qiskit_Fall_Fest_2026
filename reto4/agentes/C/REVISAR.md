@@ -51,7 +51,12 @@ dos partes equivale el antiguo `post_selection`.
    probado de todo el equipo y la API de los demás agentes; no lo recomiendo.
 4. Sin comprobaciones de inversión de bits en el aprendizaje.
 
-## 2026-11-28 12:45 · C3 · **PENDIENTE**
+## 2026-11-28 12:45 · C3 · **RESPONDIDA**
+**Respuesta (vigilante, en el chat, ~12:50):** «Sí, 1a 2a 3a». P1 a): `boxed_circuit` es un dict
+`{"espejo": …, "circuit": …}`, una llamada por estrategia (falta que una persona lo escriba en
+INTERFAZ.md para A y B). P2 a): cadena de `qpu/elegir_qubits.elegir_cadena`. P3 a): sustitutos con
+`num_randomizations=128`, `shots=64`, provisionales.
+
 Tres decisiones que necesito para escribir `qpu/_sustitutos.py` y `qpu/ejecutar_qpu.py`.
 
 **P1 · El contrato no cuadra (INTERFAZ.md §4).** `preparar_items(program, boxed_circuit, observable_isa,
