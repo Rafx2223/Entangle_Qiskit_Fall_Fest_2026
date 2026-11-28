@@ -231,6 +231,28 @@ A5 reducido. «A5 reducido» = solo CPU, sin simulaciones de Aer:
 Fuera: barrer aleatorizaciones (medido) y SLC + DD. No tocar la simulación de `circuit`.
 Si `compute_local_scales` da `IndexError` con tolerancias grandes, se trata como en la celda 36 del
 laboratorio: «no mitigar nada», γ = 1 y sesgo = el mayor sesgo acotado visto.
-Plan horario (propuesto en el chat): a las 15:30, estimar lo que les queda a las simulaciones con una
+Plan horario (propuesto en el chat, ya superado: las simulaciones murieron al cerrarse la sesión y
+`circuit` se relanzó en bloques): a las 15:30, estimar lo que les queda a las simulaciones con una
 prueba corta de coste por disparo; a las 16:30, parar lo que siga corriendo, apuntarlo en
 `INFORME.md` y hacer A6.
+
+## 28/11/2026 15:55 · bucle de revisión · **PENDIENTE** (preguntas al final de la revisión)
+
+1. **Tiempo de QPU estimado (columna de `INFORME.md`, CLAUDE.md §5).** No tengo una fórmula ni datos
+   de duración por disparo en Heron. Opciones: a) me dais la fórmula o los valores (p. ej.
+   t ≈ disparos totales × (duración del circuito + rep_delay) + sobrecoste por trabajo); b) dejo
+   «no estimado» y lo calcula C con el backend real. ¿Cuál?
+2. **Referencia exacta en el repositorio público.** `resultados/comun/referencia_local.json` (solo
+   calibración) está subido a GitHub, que es público. Cualquiera puede calcularlo, pero contiene el
+   valor exacto de `circuit`. ¿Lo dejamos, o lo sacamos del seguimiento de git (sin borrar el archivo,
+   regla 8)?
+3. **Variante principal de `posprocesar`:** «node» + TREX + γ, como la celda 46 del laboratorio
+   (NoiseLearnerV3 aprende con post-selección «edge»). ¿Se queda «node» o preferís «edge»?
+4. **Espejo completo:** sus cotas agotan `timeout=60` (aviso en la salida), lo que puede inflar su
+   γ (4,12). A5 reducido no lo barrió. ¿Lanzo ahora un barrido del espejo completo con `timeout=300`
+   (calculo < 15 min, solo CPU) o lo dejamos?
+5. **Aleatorizaciones en la QPU** (para C/integrador, no lo decido yo): según la tabla calculada,
+   error ±0,02 necesita ≈ 6 800 aleatorizaciones en `circuit`, ≈ 3 500 en el espejo corto y ≈ 40 000 en
+   el completo. ¿Se lo paso a C así, en `INFORME.md`?
+Aviso: a las 16:30 empieza A6 (cierre). Si alguna sigue sin respuesta, la dejo en el informe como
+pendiente.

@@ -265,5 +265,24 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
   `INFORME.md` (`bias_tolerance = 0,001`, `timeout = 60`), justificada con γ²; tabla calculada de
   aleatorizaciones, ahora con `circuit`: σ = 1,65, k(0,02) ≈ 6 800, k(0,01) ≈ 27 200.
 - Siguiente: terminar el bucle de revisión y apuntar sus preguntas; A6 desde las 16:30.
+
+## 28/11/2026 ~15:55 · bucle de revisión terminado
+
+Comprobado (ejecutándolo):
+1. `elegir_layout` determinista en FakeTorino (5 semillas, `VF2Layout` `SOLUTION_FOUND`). En la QPU:
+   llamarlo una sola vez.
+2. MPS sin truncamiento = statevector bit a bit (`resultados/slc/comprobar_mps.json`).
+3. Ruido del Executor (por CZ) = ruido de A3 (por capa): `circuit` sin mitigar 0,6318 ± 0,0171 frente a
+   0,6162 ± 0,0021 (0,91σ).
+4. `agregar_item`: ahora da error si el observable necesita más de una base.
+5. Contrato del integrador (`layout`/`observable` obligatorios, espejos opcionales → None, layout
+   comprobado en los tres circuitos).
+6. **TREX en `posprocesar`** (mapa de medida sintético, `circuit` 16 × 1): con tasas nulas el valor
+   coincide exactamente con el sin TREX (0,894651); con tasa X 0,01 por qubit sale 0,931163 =
+   0,894651 × e^(4·0,01), el factor teórico de Z6Z7.
+7. Barra de error por aleatorización coherente con la dispersión entre semillas y entre bloques.
+No comprobado (sin QPU): que `NoiseLearnerV3Results` del hardware dé mapas con la convención local
+ordenada y que `resultado[-1]` sea la caja de medidas.
+Preguntas de la revisión en `REVISAR.md`.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
