@@ -88,4 +88,13 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `slc/prueba_15q.py`). Prueba en seco del espejo corto: correcta.
 - **Corriendo en segundo plano (15:20):** `b3_prueba.py 1234 espejo_corto` (2048 × 1 mitigado + 512 × 1
   sin mitigar, MPS). Luego `circuit`.
+
+## 15:31 · B3 · espejo corto hecho, `circuit` corriendo
+- Espejo corto (semilla 1234, 15 q, FakeTorino + modelo de A3, MPS sin truncamiento): **PNA 1,0183 ±
+  0,0123** (|error| 0,018 = 1,5 σ); sin mitigar 0,8398 ± 0,0240. Propagación 19,8 s; Executor 23 s
+  (mucho menos que SLC: sin signos de PEC). Õ: 33 términos diagonales en Z = 81,8 % de ‖Õ‖₁; medidos
+  ‖Õ_Z‖₁ = 1,180. X/Y del top 10: 4,8 % (< 5 %) → solo base Z.
+  → `resultados/pna/b3_15q_espejo_corto_s1234.json`.
+- **Corriendo desde 15:21:** `b3_prueba.py 1234 circuit` (lleva > 10 min; la salida va con búfer, no
+  sé aún si está en la propagación o en el Executor).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
