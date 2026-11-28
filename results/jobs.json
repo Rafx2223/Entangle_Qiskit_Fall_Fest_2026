@@ -216,5 +216,53 @@
     "descripcion": "circuit + espejo corto, mitigado y sin mitigar; PNA node + TREX: espejo corto 1,0019 ± 0,0023, circuit 0,7022 ± 0,0042",
     "commit": "adb3811 (resultados en 1895c02)",
     "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna_v2.json"
+  },
+  {
+    "job_id": "dc5l4e6q4uuc73aafbc0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T23:14:16.364411+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, lote hermanos_1, cuenta2)",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "registro_detallado": "reto4/resultados/qpu/lote/hermanos_1/jobs.json"
+  },
+  {
+    "job_id": "dc5l78uq4uuc73aafeq0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T23:20:20.113980+01:00",
+    "tipo": "Executor (SLC + hermanos 3π/16, 5π/16) (reto 4, lote hermanos_1, cuenta2)",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "registro_detallado": "reto4/resultados/qpu/lote/hermanos_1/jobs.json"
   }
 ]

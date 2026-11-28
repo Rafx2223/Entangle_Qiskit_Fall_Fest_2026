@@ -1,0 +1,1038 @@
+{
+  "SLC": {
+    "estrategia": "SLC",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "opciones": {
+      "evolution_max_terms": 1000,
+      "timeout": 60,
+      "eigval_max_qubits": 18,
+      "atol": 1e-08,
+      "bias_tolerance": 1e-06,
+      "num_randomizations": 8192,
+      "shots_per_randomization": 16,
+      "x_pulse_type": "rx"
+    },
+    "circuitos": {
+      "circuit": {
+        "indice_mitigado": 0,
+        "indice_sin_mitigar": null,
+        "gamma": 1.4917650258467496,
+        "gamma_pec_completo": 2.246290075443833,
+        "sesgo_acotado": 0.0,
+        "coste_muestreo": 2.2253628923397297,
+        "reverser_meas": {
+          "IIIIIIIZZIIIIII": [
+            [
+              [
+                "IIIIIIIZZIIIIII",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "reverser_canon": {
+          "IIIIIIIIIIIIIZZ": [
+            [
+              [
+                "IIIIIIIIIIIIIZZ",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "post_selector": {
+          "primary_cregs": [
+            "meas",
+            "spec"
+          ],
+          "measure_map": {
+            "28": [
+              "meas",
+              0
+            ],
+            "27": [
+              "meas",
+              1
+            ],
+            "26": [
+              "meas",
+              2
+            ],
+            "25": [
+              "meas",
+              3
+            ],
+            "24": [
+              "meas",
+              4
+            ],
+            "23": [
+              "meas",
+              5
+            ],
+            "22": [
+              "meas",
+              6
+            ],
+            "21": [
+              "meas",
+              7
+            ],
+            "36": [
+              "meas",
+              8
+            ],
+            "41": [
+              "meas",
+              9
+            ],
+            "42": [
+              "meas",
+              10
+            ],
+            "43": [
+              "meas",
+              11
+            ],
+            "44": [
+              "meas",
+              12
+            ],
+            "45": [
+              "meas",
+              13
+            ],
+            "46": [
+              "meas",
+              14
+            ],
+            "16": [
+              "spec",
+              0
+            ],
+            "17": [
+              "spec",
+              1
+            ],
+            "20": [
+              "spec",
+              2
+            ],
+            "29": [
+              "spec",
+              3
+            ],
+            "37": [
+              "spec",
+              4
+            ],
+            "40": [
+              "spec",
+              5
+            ],
+            "47": [
+              "spec",
+              6
+            ],
+            "56": [
+              "spec",
+              7
+            ]
+          },
+          "edges": [
+            [
+              16,
+              23
+            ],
+            [
+              17,
+              27
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              21,
+              36
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              37
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              36,
+              41
+            ],
+            [
+              37,
+              45
+            ],
+            [
+              40,
+              41
+            ],
+            [
+              41,
+              42
+            ],
+            [
+              42,
+              43
+            ],
+            [
+              43,
+              44
+            ],
+            [
+              43,
+              56
+            ],
+            [
+              44,
+              45
+            ],
+            [
+              45,
+              46
+            ],
+            [
+              46,
+              47
+            ]
+          ],
+          "post_selection_suffix": "_ps"
+        },
+        "num_capas_unicas_cz": 2
+      },
+      "espejo_corto": {
+        "indice_mitigado": 1,
+        "indice_sin_mitigar": null,
+        "gamma": 1.321490148171981,
+        "gamma_pec_completo": 2.246290075443833,
+        "sesgo_acotado": 0.0,
+        "coste_muestreo": 1.7463362117156997,
+        "reverser_meas": {
+          "IIIIIIIZZIIIIII": [
+            [
+              [
+                "IIIIIIIZZIIIIII",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "reverser_canon": {
+          "IIIIIIIIIIIIIZZ": [
+            [
+              [
+                "IIIIIIIIIIIIIZZ",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "post_selector": {
+          "primary_cregs": [
+            "meas",
+            "spec"
+          ],
+          "measure_map": {
+            "28": [
+              "meas",
+              0
+            ],
+            "27": [
+              "meas",
+              1
+            ],
+            "26": [
+              "meas",
+              2
+            ],
+            "25": [
+              "meas",
+              3
+            ],
+            "24": [
+              "meas",
+              4
+            ],
+            "23": [
+              "meas",
+              5
+            ],
+            "22": [
+              "meas",
+              6
+            ],
+            "21": [
+              "meas",
+              7
+            ],
+            "36": [
+              "meas",
+              8
+            ],
+            "41": [
+              "meas",
+              9
+            ],
+            "42": [
+              "meas",
+              10
+            ],
+            "43": [
+              "meas",
+              11
+            ],
+            "44": [
+              "meas",
+              12
+            ],
+            "45": [
+              "meas",
+              13
+            ],
+            "46": [
+              "meas",
+              14
+            ],
+            "16": [
+              "spec",
+              0
+            ],
+            "17": [
+              "spec",
+              1
+            ],
+            "20": [
+              "spec",
+              2
+            ],
+            "29": [
+              "spec",
+              3
+            ],
+            "37": [
+              "spec",
+              4
+            ],
+            "40": [
+              "spec",
+              5
+            ],
+            "47": [
+              "spec",
+              6
+            ],
+            "56": [
+              "spec",
+              7
+            ]
+          },
+          "edges": [
+            [
+              16,
+              23
+            ],
+            [
+              17,
+              27
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              21,
+              36
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              37
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              36,
+              41
+            ],
+            [
+              37,
+              45
+            ],
+            [
+              40,
+              41
+            ],
+            [
+              41,
+              42
+            ],
+            [
+              42,
+              43
+            ],
+            [
+              43,
+              44
+            ],
+            [
+              43,
+              56
+            ],
+            [
+              44,
+              45
+            ],
+            [
+              45,
+              46
+            ],
+            [
+              46,
+              47
+            ]
+          ],
+          "post_selection_suffix": "_ps"
+        },
+        "num_capas_unicas_cz": 2
+      }
+    },
+    "_items_programa": [
+      0,
+      1
+    ]
+  },
+  "SLC_hermano_3pi16": {
+    "estrategia": "SLC",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "opciones": {
+      "evolution_max_terms": 1000,
+      "timeout": 60,
+      "eigval_max_qubits": 18,
+      "atol": 1e-08,
+      "bias_tolerance": 1e-06,
+      "num_randomizations": 8192,
+      "shots_per_randomization": 16,
+      "x_pulse_type": "rx"
+    },
+    "circuitos": {
+      "circuit": {
+        "indice_mitigado": 2,
+        "indice_sin_mitigar": null,
+        "gamma": 1.4931978078969104,
+        "gamma_pec_completo": 2.246290075443833,
+        "sesgo_acotado": 0.0,
+        "coste_muestreo": 2.229639693508311,
+        "reverser_meas": {
+          "IIIIIIIZZIIIIII": [
+            [
+              [
+                "IIIIIIIZZIIIIII",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "reverser_canon": {
+          "IIIIIIIIIIIIIZZ": [
+            [
+              [
+                "IIIIIIIIIIIIIZZ",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "post_selector": {
+          "primary_cregs": [
+            "meas",
+            "spec"
+          ],
+          "measure_map": {
+            "28": [
+              "meas",
+              0
+            ],
+            "27": [
+              "meas",
+              1
+            ],
+            "26": [
+              "meas",
+              2
+            ],
+            "25": [
+              "meas",
+              3
+            ],
+            "24": [
+              "meas",
+              4
+            ],
+            "23": [
+              "meas",
+              5
+            ],
+            "22": [
+              "meas",
+              6
+            ],
+            "21": [
+              "meas",
+              7
+            ],
+            "36": [
+              "meas",
+              8
+            ],
+            "41": [
+              "meas",
+              9
+            ],
+            "42": [
+              "meas",
+              10
+            ],
+            "43": [
+              "meas",
+              11
+            ],
+            "44": [
+              "meas",
+              12
+            ],
+            "45": [
+              "meas",
+              13
+            ],
+            "46": [
+              "meas",
+              14
+            ],
+            "16": [
+              "spec",
+              0
+            ],
+            "17": [
+              "spec",
+              1
+            ],
+            "20": [
+              "spec",
+              2
+            ],
+            "29": [
+              "spec",
+              3
+            ],
+            "37": [
+              "spec",
+              4
+            ],
+            "40": [
+              "spec",
+              5
+            ],
+            "47": [
+              "spec",
+              6
+            ],
+            "56": [
+              "spec",
+              7
+            ]
+          },
+          "edges": [
+            [
+              16,
+              23
+            ],
+            [
+              17,
+              27
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              21,
+              36
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              37
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              36,
+              41
+            ],
+            [
+              37,
+              45
+            ],
+            [
+              40,
+              41
+            ],
+            [
+              41,
+              42
+            ],
+            [
+              42,
+              43
+            ],
+            [
+              43,
+              44
+            ],
+            [
+              43,
+              56
+            ],
+            [
+              44,
+              45
+            ],
+            [
+              45,
+              46
+            ],
+            [
+              46,
+              47
+            ]
+          ],
+          "post_selection_suffix": "_ps"
+        },
+        "num_capas_unicas_cz": 2
+      }
+    },
+    "_items_programa": [
+      2
+    ],
+    "hermano": {
+      "nombre": "hermano_3pi16",
+      "rx_en_pi": 0.1875,
+      "exacto": 0.8378444514525619
+    }
+  },
+  "SLC_hermano_5pi16": {
+    "estrategia": "SLC",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "opciones": {
+      "evolution_max_terms": 1000,
+      "timeout": 60,
+      "eigval_max_qubits": 18,
+      "atol": 1e-08,
+      "bias_tolerance": 1e-06,
+      "num_randomizations": 8192,
+      "shots_per_randomization": 16,
+      "x_pulse_type": "rx"
+    },
+    "circuitos": {
+      "circuit": {
+        "indice_mitigado": 3,
+        "indice_sin_mitigar": null,
+        "gamma": 1.4931978078969104,
+        "gamma_pec_completo": 2.246290075443833,
+        "sesgo_acotado": 0.0,
+        "coste_muestreo": 2.2296396935083127,
+        "reverser_meas": {
+          "IIIIIIIZZIIIIII": [
+            [
+              [
+                "IIIIIIIZZIIIIII",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "reverser_canon": {
+          "IIIIIIIIIIIIIZZ": [
+            [
+              [
+                "IIIIIIIIIIIIIZZ",
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "post_selector": {
+          "primary_cregs": [
+            "meas",
+            "spec"
+          ],
+          "measure_map": {
+            "28": [
+              "meas",
+              0
+            ],
+            "27": [
+              "meas",
+              1
+            ],
+            "26": [
+              "meas",
+              2
+            ],
+            "25": [
+              "meas",
+              3
+            ],
+            "24": [
+              "meas",
+              4
+            ],
+            "23": [
+              "meas",
+              5
+            ],
+            "22": [
+              "meas",
+              6
+            ],
+            "21": [
+              "meas",
+              7
+            ],
+            "36": [
+              "meas",
+              8
+            ],
+            "41": [
+              "meas",
+              9
+            ],
+            "42": [
+              "meas",
+              10
+            ],
+            "43": [
+              "meas",
+              11
+            ],
+            "44": [
+              "meas",
+              12
+            ],
+            "45": [
+              "meas",
+              13
+            ],
+            "46": [
+              "meas",
+              14
+            ],
+            "16": [
+              "spec",
+              0
+            ],
+            "17": [
+              "spec",
+              1
+            ],
+            "20": [
+              "spec",
+              2
+            ],
+            "29": [
+              "spec",
+              3
+            ],
+            "37": [
+              "spec",
+              4
+            ],
+            "40": [
+              "spec",
+              5
+            ],
+            "47": [
+              "spec",
+              6
+            ],
+            "56": [
+              "spec",
+              7
+            ]
+          },
+          "edges": [
+            [
+              16,
+              23
+            ],
+            [
+              17,
+              27
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              21,
+              36
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              37
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              36,
+              41
+            ],
+            [
+              37,
+              45
+            ],
+            [
+              40,
+              41
+            ],
+            [
+              41,
+              42
+            ],
+            [
+              42,
+              43
+            ],
+            [
+              43,
+              44
+            ],
+            [
+              43,
+              56
+            ],
+            [
+              44,
+              45
+            ],
+            [
+              45,
+              46
+            ],
+            [
+              46,
+              47
+            ]
+          ],
+          "post_selection_suffix": "_ps"
+        },
+        "num_capas_unicas_cz": 2
+      }
+    },
+    "_items_programa": [
+      3
+    ],
+    "hermano": {
+      "nombre": "hermano_5pi16",
+      "rx_en_pi": 0.3125,
+      "exacto": 0.5415654749598219
+    }
+  }
+}
