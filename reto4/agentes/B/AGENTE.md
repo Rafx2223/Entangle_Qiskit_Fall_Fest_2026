@@ -13,7 +13,7 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
 
 ## Tareas (en orden; marca `[x]` solo cuando se cumpla el «hecho cuando»)
 
-- [ ] **B1 · Arranque.** Comprobar que estás en la rama `agente-b-pna` (si no existe:
+- [x] **B1 · Arranque.** Comprobar que estás en la rama `agente-b-pna` (si no existe:
       `git switch -c agente-b-pna`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
 - [ ] **B2 · PNA en pequeño, sin depender de A.** Mirar la firma real de
