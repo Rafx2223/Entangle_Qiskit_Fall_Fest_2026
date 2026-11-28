@@ -63,13 +63,15 @@ from slc.pipeline import (  # noqa: E402
     _reverser_a_json,
     _reverser_de_json,
     _spo_a_json,
+    _spo_de_json,
 )
 
 NOMBRES = ("circuit", "espejo", "espejo_corto")
 OPCIONES_PNA = dict(K=None, max_err_terms=1000, max_obs_terms=1000, num_processes=4,
                     num_randomizations=2048, num_randomizations_base_extra=512,
                     num_randomizations_sin_mitigar=512, umbral_sin_medir=0.05, umbral_como_error=False,
-                    x_pulse_type="rx", inject_noise_before=False)  # True solo como control (B6)
+                    x_pulse_type="rx", inject_noise_before=False,  # True solo como control (B6)
+                    variantes_K=(1, 10, 30, 100, 300))  # curva sesgo-varianza en posprocesar (B6, 19:20)
 # 28/11 16:50, QPU real (ibm_fez, aprendizaje dc5fdluq4uuc73aa7ae0): los términos con X/Y del top 10
 # pesan 7,0 % en circuit y 10,9 % en el espejo corto. Con solo la base Z, PNA quedaría sesgado y el
 # espejo corto no serviría para validarlo: el integrador decide lanzar solo SLC (PNA fuera del trabajo 2).
@@ -102,6 +104,18 @@ def grupos_por_base(virt: SparsePauliOp, K: int | None):
     orden_bases = [principal] + [i for i in range(len(bases)) if i != principal]
     grupos = [virt[asignado == ib] for ib in orden_bases]
     return grupos, asignado >= 0, [bases[i] for i in orden_bases]
+
+
+def rangos_por_base(virt: SparsePauliOp, K: int | None):
+    """Para cada grupo de grupos_por_base, el rango global (0 = mayor |c|) de cada término, en su orden."""
+    orden = np.argsort(np.abs(virt.coeffs))[::-1]
+    rango = np.empty(len(virt), dtype=int)
+    rango[orden] = np.arange(len(virt))
+    if K is None:
+        return [rango[~np.any(virt.paulis.x, axis=1)].tolist()]
+    grupos, _, _ = grupos_por_base(virt, K)
+    etiquetas = {p.to_label(): i for i, p in enumerate(virt.paulis)}
+    return [[int(rango[etiquetas[p.to_label()]]) for p in g.paulis] for g in grupos]
 
 
 def _a_virtual(op_fisico: SparsePauliOp, layout) -> SparsePauliOp:
@@ -184,6 +198,7 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
             raise ValueError(f"{nombre}: refs de las capas {sorted(refs)} ≠ refs del modelo {sorted(modelo)}")
         virt, _, stats = observable_pna(boxed, observable_isa, modelo, layout, o)
         grupos, medido, _ = grupos_por_base(virt, o["K"])
+        rangos = rangos_por_base(virt, o["K"])
         coef = np.abs(virt.coeffs)
         frac_sin = float(1 - coef[medido].sum() / coef.sum())
         stats |= {"K": o["K"], "bases": len(grupos), "terminos_medidos": int(medido.sum()),
@@ -205,6 +220,7 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
             n_al = o["num_randomizations"] if ib == 0 else o["num_randomizations_base_extra"]
             idx = _agregar(program, template, samplex, base_c, n_al)
             elementos_m.append({"indice": idx, "aleatorizaciones": int(n_al), "observable": _spo_a_json(g),
+                                "rangos": rangos[ib],
                                 "reverser_meas": _reverser_a_json(rev_meas),
                                 "reverser_canon": _reverser_a_json(rev_canon)})
         base_s, rev_canon_s, rev_meas_s = _bases_y_reversers(observable, layout, canonical_qubits)
@@ -217,8 +233,23 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
             "reverser_meas_sin": _reverser_a_json(rev_meas_s),
             "reverser_canon_sin": _reverser_a_json(rev_canon_s),
             "post_selector": _resumen_ps_a_json(ps), "num_capas_unicas_cz": len(refs),
+            "canonical_qubits": [int(q) for q in canonical_qubits],
+            "variantes_K": [k for k in o["variantes_K"] if o["K"] is not None and k <= o["K"]],
         }
     return meta
+
+
+def _prep_sub(obs_json, rangos, Kp, layout, canonical_qubits):
+    """prep de valor_item para los términos de una base con rango < Kp (None si no queda ninguno)."""
+    op = _spo_de_json(obs_json)
+    sel = [i for i, r in enumerate(rangos) if r < Kp]
+    if not sel:
+        return None
+    sub = op[sel]
+    obs_canon = map_observable_virtual_to_canonical(sub, list(layout), canonical_qubits)
+    _, rev_canon = get_measurement_bases(obs_canon)
+    _, rev_meas = get_measurement_bases(sub)
+    return {"gamma": 1.0, "reverser_meas": rev_meas, "reverser_canon": rev_canon}
 
 
 def _combinar(partes):
@@ -255,6 +286,19 @@ def posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict:
                 var[clave] = _combinar([valor_item(d, p, False, ps if est else None, est, mapa if trex else None)
                                         for p, d in preps])
         var["sin_mitigar"] = valor_item(ds, prep_s, False)
+        # Curva sesgo-varianza: PNA con solo los K' términos mayores de Õ, con los MISMOS datos.
+        por_K = {}
+        for Kp in m.get("variantes_K", []):
+            subs = [(_prep_sub(e["observable"], e["rangos"], Kp, metadatos["layout"], m["canonical_qubits"]),
+                     resultado_programa[e["indice"]]) for e in elem]
+            subs = [(p, d) for p, d in subs if p is not None]
+            por_K[str(Kp)] = {}
+            for est in ("node", "edge"):
+                for trex in ((False, True) if mapa is not None else (False,)):
+                    clave = f"{est}_{'trex' if trex else 'sin_trex'}"
+                    por_K[str(Kp)][clave] = _combinar(
+                        [valor_item(d, p, False, ps, est, mapa if trex else None) for p, d in subs])
+        var["por_K"] = por_K
         principal = var["node_trex"] if mapa is not None else var["node_sin_trex"]
         salida[nombre] = {**principal, "variante": "node_trex" if mapa is not None else "node_sin_trex",
                           "bases": len(elem)}

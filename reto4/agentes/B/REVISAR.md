@@ -177,7 +177,19 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 19:10 · B6 · cómo seguir · PENDIENTE
+## 19:35 · B6 · ejecución en hardware: quién la lanza y cómo · PENDIENTE
+- La ejecución única está preparada y probada en local (INFORME, «Ejecución única propuesta»).
+- `CLAUDE.md` tiene, sin commit y no hecho por mí, la regla 1 («Solo simuladores») borrada. Siguen en pie
+  la regla 5 (no leer/crear `.env`, `~/.qiskit` ni tokens) y el `CLAUDE.md` del equipo (preguntar siempre
+  antes de enviar a hardware, con `qpu-run`). `guardia_qpu` sigue bloqueando.
+- Preguntas: (1) ¿El borrado de la regla 1 es vuestro y debo commitearlo? Mientras esté sin commit no
+  puedo hacer push. (2) ¿Quién lanza? (a) C con `qpu/ejecutar_qpu.py` (hay que adaptarlo a
+  `indices_mitigado` y a las opciones K/variantes_K), o (b) yo: la cuenta tiene que estar ya guardada por
+  vosotros con `QiskitRuntimeService.save_account` (yo no toco credenciales), activar `QPU_PERMITIDO`
+  lo decidís vosotros, y antes de enviar os enseño el resumen de `qpu-run` (backend, circuitos,
+  disparos, mitigación, segundos de QPU) y espero un «sí» explícito.
+
+## 19:10 · B6 · cómo seguir · RESPONDIDA (19:15: preparar la ejecución única en hardware)
 - Hecho: pipeline con K, análisis del sesgo y `circuit` con 10 000 términos y K = 10 (0,7274 ± 0,0212).
   Falta la validación del punto 3 con el modelo real (Kingston), que `simulador_con_modelo` no admite;
   sin ella, B6 no lleva LISTO PARA SINCRONIZAR.

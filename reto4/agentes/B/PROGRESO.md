@@ -196,4 +196,15 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   extra suman −0,0099 (como predecía el estado ideal). Executor 1976 s (33 min), 7 bases, sin medir 19,4 %.
 - Coste: con 262 144 disparos y reparto óptimo (~94 % a la base principal) σ ≈ 0,002, frente a ± 0,0107
   de SLC; pero el sesgo en simulación (0,02–0,04) supera la barra de SLC. Tabla en `INFORME.md`.
+
+## 19:15–19:35 · B6 · preparación de la ejecución única en hardware (curva sesgo–varianza)
+- Petición del vigilante: comparación en hardware con la curva sesgo–varianza; que la ejecute yo con un
+  entorno para la API key. Le respondo que **no creo ni leo `.env`/tokens** (regla 5) y que no envío a IBM
+  sin el procedimiento `qpu-run` y su aprobación explícita.
+- `pipeline.py`: `variantes_K` (por defecto 1, 10, 30, 100, 300) → `posprocesar` devuelve
+  `variantes[circ]["por_K"][K'][node|edge_trex|sin_trex]` con los mismos datos; `rangos` y
+  `canonical_qubits` en los metadatos.
+- `src/pna/b6_curva.py seco` (Kingston): 212 elementos, 277 248 disparos, 106 s de parte clásica.
+  `b6_curva.py sim 1234` (FakeTorino): curva correcta (K' = 1 → 1,0118; K' ≥ 30 → 1,003). Tablas en INFORME.
+- 19:20: alguien ha quitado la regla 1 («Solo simuladores») de `CLAUDE.md` (sin commit). Pregunta en REVISAR.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

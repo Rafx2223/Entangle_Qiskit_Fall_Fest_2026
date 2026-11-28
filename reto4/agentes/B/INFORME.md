@@ -144,6 +144,31 @@ Estadísticamente PNA es ~5 veces más preciso, pero su **sesgo** en simulación
 (0,02–0,04) es mayor que toda la barra de SLC. Las desviaciones por disparo son de FakeTorino + A3, no de
 Kingston (no comprobado allí).
 
+### B6 · Ejecución única propuesta en hardware: curva sesgo–varianza de PNA (19:20–19:35)
+
+Idea (vigilante, 19:15): una sola ejecución que dé la curva sesgo–varianza que pide el cuaderno. Se
+mide el top K = 300 de Õ (más los términos libres) y `posprocesar` calcula, **con los mismos datos**, PNA
+con solo los K' mayores términos (`variantes["por_K"]`, K' = 1, 10, 30, 100, 300; node/edge, con/sin TREX).
+
+Configuración (`src/pna/b6_curva.py`): Kingston, layout del modelo, `max_err_terms` = `max_obs_terms` =
+10 000, K = 300, `QuantumProgram(shots=16)`, base principal 4096 aleatorizaciones, cada base extra 39,
+sin mitigar 512. Prueba en seco con el modelo real de Kingston (`resultados/pna/b6_curva_seco.json`):
+
+| Circuito | Bases | Elementos | Sin medir (‖Õ‖₁) | Disparos | Parte clásica |
+|---|---|---|---|---|---|
+| `circuit` | 108 | 109 | 8,9 % (de 1,460) | 140 496 | 50 s |
+| espejo corto | 102 | 103 | 5,1 % (de 1,354) | 136 752 | 56 s |
+| **Total** | | **212** | | **277 248** | 106 s |
+
+(Para quedarse en 262 144 como SLC basta con bajar el sin mitigar a 32 aleatorizaciones o la base
+principal a ~3600.) Barra esperada por circuito ≈ ± 0,005 (estimada con las desviaciones por disparo de
+FakeTorino; no comprobado en Kingston).
+
+Validación del código (FakeTorino + A3, espejo corto, MPS, pocas aleatorizaciones: principal 512, extras
+8, sin mitigar 64; 97 bases; `resultados/pna/b6_curva_sim.json`): principal 1,0031 ± 0,0291;
+K' = 1: 1,0118 · 10: 1,0068 · 30: 1,0032 · 100: 1,0030 · 300: 1,0033 (± 0,026–0,029). La curva sale de
+los mismos datos y K' = 300 coincide con el principal (salvo los términos libres).
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

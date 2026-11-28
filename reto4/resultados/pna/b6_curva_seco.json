@@ -1,0 +1,31 @@
+{
+ "backend": "FakeKingston",
+ "modelo": "ibm_kingston_20261128",
+ "config": {
+  "max_err_terms": 10000,
+  "max_obs_terms": 10000,
+  "K": 300
+ },
+ "shots": 16,
+ "circuitos": {
+  "circuit": {
+   "bases": 108,
+   "elementos": 109,
+   "sin_medir": 0.08922179481794534,
+   "norma1": 1.4597789668407477,
+   "disparos": 140496,
+   "segundos_pna": 49.50196862220764
+  },
+  "espejo_corto": {
+   "bases": 102,
+   "elementos": 103,
+   "sin_medir": 0.051471065085735956,
+   "norma1": 1.3543096656547826,
+   "disparos": 136752,
+   "segundos_pna": 55.710920095443726
+  }
+ },
+ "elementos": 212,
+ "disparos_totales": 277248,
+ "fecha": "2026-11-28T19:24:28+01:00"
+}
