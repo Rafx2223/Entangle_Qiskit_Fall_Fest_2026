@@ -236,7 +236,7 @@ Plan horario (propuesto en el chat, ya superado: las simulaciones murieron al ce
 prueba corta de coste por disparo; a las 16:30, parar lo que siga corriendo, apuntarlo en
 `INFORME.md` y hacer A6.
 
-## 28/11/2026 15:55 · bucle de revisión · **PENDIENTE** (preguntas al final de la revisión)
+## 28/11/2026 15:55 · bucle de revisión · **RESPONDIDA** (preguntas al final de la revisión)
 
 1. **Tiempo de QPU estimado (columna de `INFORME.md`, CLAUDE.md §5).** No tengo una fórmula ni datos
    de duración por disparo en Heron. Opciones: a) me dais la fórmula o los valores (p. ej.
@@ -256,3 +256,15 @@ prueba corta de coste por disparo; a las 16:30, parar lo que siga corriendo, apu
    el completo. ¿Se lo paso a C así, en `INFORME.md`?
 Aviso: a las 16:30 empieza A6 (cierre). Si alguna sigue sin respuesta, la dejo en el informe como
 pendiente.
+
+**Respuesta (vigilante, ~16:00).**
+1. Tiempo de QPU: «no estimado; lo calcula C con el backend real» en `INFORME.md`.
+2. `referencia_local.json`: se queda en git. Escribir en `INFORME.md` que el exacto solo sirve para
+   calibrar el simulador y que el valor que se envía sale de los job IDs de la QPU.
+3. Principal: «node» + TREX + γ. Comprobar que `posprocesar` devuelve también «edge» y, para cada
+   variante, la fracción de disparos aceptados. En la QPU elige el integrador con el espejo corto.
+4. Espejo completo con `timeout=300`: **no** lanzarlo.
+5. Aleatorizaciones: pasarlo a C en `INFORME.md` como fórmula, N ≈ γ²·s²/ε², con s = desviación típica
+   por aleatorización medida (para `circuit` y el espejo corto) y γ el de SLC con el modelo aprendido.
+   Incluir la tabla como ejemplo con el γ de FakeTorino y aclarar que en la QPU γ cambiará.
+Después: `LISTO PARA SINCRONIZAR` con el commit de todo esto y push. A las 16:30, A6.
