@@ -184,4 +184,29 @@ Código común en `src/comun/` (firmas de `INTERFAZ.md`, sección 2). Importar d
   hacer (opciones: pararlas y relanzar el espejo con menos aleatorizaciones, o quedarse con el espejo
   corto) antes de tocar nada.
 - **Revisión, pendiente de las simulaciones:** comparar los valores sin mitigar del `Executor`
+  con los de A3 (ver abajo).
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 14:50 · pipeline SLC utilizable (A4 AÚN NO CERRADA)
+
+Commit: el de esta entrada (ver `git log`; código en `8735801` y anteriores). **A4 no está marcada:**
+falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 15:30).
+
+- **Para C:** `src/slc/pipeline.py` → `preparar_items(program, boxed_circuit, observable_isa, modelo,
+  backend, layout=..., observable=..., boxed_espejo=..., boxed_espejo_corto=..., num_randomizations=...)`
+  y `posprocesar(resultado, metadatos, resultado_aprendizaje)`. Contrato del integrador aplicado
+  (espejos opcionales → None; layout comprobado en los tres circuitos). `espejo_corto()` crea el
+  espejo 4 + 4. `QuantumProgram(shots=..., noise_maps=modelo)` lo crea C. Metadatos JSON-serializables.
+  Uso de ejemplo: `src/slc/prueba_15q.py`.
+- **Para B y C:** `slc.nucleo.simulador_con_modelo(modelo, qubits_por_ref, method="matrix_product_state")`
+  (Aer cuyo único ruido es el modelo de A3); `slc.nucleo.valor_item` (barra de error por
+  aleatorización). Semilla del `Executor` local: `options={"simulator": {"seed_simulator": s}}`.
+  MPS sin truncamiento = statevector bit a bit y 70 veces más rápido con 24 qubits. Todo script que use
+  SLC necesita `if __name__ == "__main__":`. Llamar a `elegir_layout` una sola vez.
+- **Cifras (FakeTorino, modelo de A3):** γ de SLC: `circuit` 1,789 (γ² 3,2), espejo 4,116 (γ² 16,9),
+  espejo corto 1,553 (γ² 2,41). Espejo corto, 8192 × 1: SLC 1,0145 ± 0,0130 (1,1σ de 1); sin mitigar
+  0,8667 ± 0,0055. Con γ² ≈ 17, el espejo completo con 128 aleatorizaciones tendría una barra de ±0,35:
+  conviene muchas aleatorizaciones con pocos disparos cada una.
+- Tiempo de simulación con 8192 × 1 y 15 qubits: el espejo corto tarda ~17 min por elemento; `circuit`
+  y el espejo completo, más de 4 veces eso (MPS crece con el entrelazamiento).
+ los valores sin mitigar del `Executor`
   (ruido por CZ) con los de A3 (circuito compacto: espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021).
