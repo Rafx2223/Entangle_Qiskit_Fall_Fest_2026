@@ -9,7 +9,7 @@ B y C dependen de tu código común. **Tu primera prioridad es que `src/comun/` 
 
 ## Tareas (en orden; marca `[x]` solo cuando se cumpla el «hecho cuando»)
 
-- [ ] **A1 · Arranque.** Comprobar que estás en la rama `agente-a-slc` (si no existe:
+- [x] **A1 · Arranque.** Comprobar que estás en la rama `agente-a-slc` (si no existe:
       `git switch -c agente-a-slc`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
 - [ ] **A2 · Código común.** `src/comun/referencia.py` (valores exactos de `circuit` y

@@ -28,7 +28,7 @@ además un cambio sin commitear fuera de `reto4/`: `../.vscode/settings.json`.
    rutas, no lo añadas; si algo parece una credencial (.env, qiskit-ibm.json, un token), para y
    pregunta. Lo que estaba fuera de reto4/ déjalo sin commitear.»
 
-## 28/11/2026 ~12:10 · A1 · **PENDIENTE**
+## 28/11/2026 ~12:10 · A1 · **RESPONDIDA**
 
 **Qué pasa.** No existe `.venv`. Ejecuté `.\preparar_entorno.ps1` (CLAUDE.md §3) y falló en el primer
 paso: no hay `py`, y `python` es solo el alias de la Microsoft Store («Python was not found»).
@@ -43,3 +43,7 @@ No existe `..\.venv` en la raíz.
 2. El vigilante instala Python 3.12 (python.org o winget) y yo vuelvo a ejecutar `preparar_entorno.ps1`.
 3. Usar el 3.15.2 que ya existe: sin descarga, pero no está probado y es probable que algún paquete
    fijado (numpy 2.2.6, qiskit-aer 0.18.4) no tenga ruedas para 3.15.
+
+**Respuesta (vigilante, ~12:15).** «Lo acabo de descargar.» Comprobado: `uv python list` muestra ahora
+`cpython-3.12.16` en `%APPDATA%\uv\python`. Se sigue la opción 1 con ese Python (sin más descargas):
+`uv venv --python 3.12 --seed .venv` y `pip install -r requirements.txt` dentro de `.venv`.
