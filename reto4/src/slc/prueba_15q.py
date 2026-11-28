@@ -4,9 +4,10 @@ Usa el contrato de slc.pipeline (preparar_items / posprocesar) con los metadatos
 como hará C. Un proceso por (semilla, elemento); se lanzan varios en paralelo.
 
 Uso:
-  .venv\\Scripts\\python.exe src\\slc\\prueba_15q.py <semilla> <elemento> [aleat] [disparos] [solo_mitigado]
-  elemento: circuit | espejo | espejo_corto ; solo_mitigado: 1 para no simular el elemento sin mitigar.
-Salida: resultados/slc/15q_<elemento>_s<semilla>_<aleat>x<disparos>.json
+  .venv\\Scripts\\python.exe src\\slc\\prueba_15q.py <semilla> <elemento> [aleat] [disparos] [modo]
+  elemento: circuit | espejo | espejo_corto ; modo: 0 los dos elementos, 1 solo mitigado,
+  2 solo sin mitigar. Para repartir en bloques, lanzar varios procesos con semillas distintas.
+Salida: resultados/slc/15q_<elemento>_s<semilla>_<aleat>x<disparos>[_sin].json
 """
 
 import datetime
@@ -39,7 +40,8 @@ def main():
     semilla, elemento = int(sys.argv[1]), sys.argv[2]
     aleat = int(sys.argv[3]) if len(sys.argv) > 3 else 8192
     disparos = int(sys.argv[4]) if len(sys.argv) > 4 else 1
-    solo_mitigado = len(sys.argv) > 5 and sys.argv[5] == "1"
+    modo = sys.argv[5] if len(sys.argv) > 5 else "0"  # 0: los dos; 1: solo mitigado; 2: solo sin mitigar
+    solo_mitigado, solo_sin = modo == "1", modo == "2"
     t0 = time.time()
 
     backend = FakeTorino()
@@ -65,6 +67,10 @@ def main():
         program = QuantumProgram(shots=disparos, items=[program.items[m["indice_mitigado"]]], noise_maps=modelo)
         m["indice_mitigado"] = 0
         m["indice_sin_mitigar"] = 0  # se ignora abajo
+    if solo_sin:  # solo el elemento sin mitigar (para repartir en más procesos)
+        program = QuantumProgram(shots=disparos, items=[program.items[m["indice_sin_mitigar"]]], noise_maps=modelo)
+        m["indice_mitigado"] = 0  # se ignora abajo
+        m["indice_sin_mitigar"] = 0
 
     sim = simulador_con_modelo(modelo, meta_modelo["qubits_por_ref"], method="matrix_product_state")
     t = time.time()
@@ -74,13 +80,17 @@ def main():
     variantes = salida["variantes"][elemento]
     if solo_mitigado:
         variantes.pop("sin_mitigar")
+    if solo_sin:  # el "principal" saldría de datos sin mitigar con γ: no tiene sentido
+        variantes = {"sin_mitigar": variantes["sin_mitigar"]}
+        salida[elemento] = None
 
     ref = cargar_referencia()
     exacto = {"circuit": ref["circuit"], "espejo": 1.0, "espejo_corto": 1.0}[elemento]
     p = salida[elemento]
-    print(f"{elemento} semilla {semilla}: SLC ({p['variante']}) {p['valor']:.4f} ± {p['error']:.4f} "
-          f"(executor ± {p['error_executor']:.4f}) | |error| vs exacto {abs(p['valor'] - exacto):.4f} = "
-          f"{abs(p['valor'] - exacto) / p['error']:.2f} σ", flush=True)
+    if p is not None:
+        print(f"{elemento} semilla {semilla}: SLC ({p['variante']}) {p['valor']:.4f} ± {p['error']:.4f} "
+              f"(executor ± {p['error_executor']:.4f}) | |error| vs exacto {abs(p['valor'] - exacto):.4f} = "
+              f"{abs(p['valor'] - exacto) / p['error']:.2f} σ", flush=True)
     if not solo_mitigado:
         s = variantes["sin_mitigar"]
         print(f"  sin mitigar {s['valor']:.4f} ± {s['error']:.4f}", flush=True)
@@ -90,10 +100,12 @@ def main():
              "fecha": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
              "backend": "FakeTorino", "elemento": elemento, "semilla": semilla,
              "aleatorizaciones": aleat, "disparos_por_aleatorizacion": disparos,
-             "solo_mitigado": solo_mitigado, "aer": "matrix_product_state sin truncamiento",
+             "solo_mitigado": solo_mitigado, "solo_sin_mitigar": solo_sin,
+             "aer": "matrix_product_state sin truncamiento",
              "exacto_calibracion": exacto, "metadatos": meta, "principal": p, "variantes": variantes,
              "segundos_clasico": t_clasico, "segundos_executor": t_exec}
-    ruta = RAIZ / "resultados" / "slc" / f"15q_{elemento}_s{semilla}_{aleat}x{disparos}.json"
+    sufijo = "_sin" if solo_sin else ""
+    ruta = RAIZ / "resultados" / "slc" / f"15q_{elemento}_s{semilla}_{aleat}x{disparos}{sufijo}.json"
     ruta.write_text(json.dumps(datos, indent=1, ensure_ascii=False), encoding="utf-8")
     print("guardado:", ruta.relative_to(RAIZ), f"({time.time() - t0:.0f} s)", flush=True)
 
