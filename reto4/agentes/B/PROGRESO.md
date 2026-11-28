@@ -120,4 +120,9 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Parte clásica: ~20 s por circuito (multiproceso: `if __name__ == "__main__":`). Uso de ejemplo:
   `src/pna/b3_prueba.py`.
 - Cifras: espejo corto 1,018 ± 0,012 (sin mitigar 0,840); `circuit` 0,738 ± 0,021 (exacto 0,695, 2,0 σ).
+
+## 15:35 · B4 reducido · en curso
+- B3 hecha antes de las 16:00 → B4 reducido (integrador): barrido de `max_obs_terms` (1000; 10 000;
+  50 000), solo CPU, con `max_err_terms` = 1000 fijo (valor de B3). `src/pna/b4_barrido.py`.
+- **Corriendo en segundo plano desde 15:35.**
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
