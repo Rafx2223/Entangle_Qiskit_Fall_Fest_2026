@@ -188,6 +188,8 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   vosotros con `QiskitRuntimeService.save_account` (yo no toco credenciales), activar `QPU_PERMITIDO`
   lo decidís vosotros, y antes de enviar os enseño el resumen de `qpu-run` (backend, circuitos,
   disparos, mitigación, segundos de QPU) y espero un «sí» explícito.
+- **Respuesta a (1) (19:28, el vigilante):** «Sí, es nuestro» → commiteo el borrado de la regla 1.
+  Sigue abierta la (2): quién lanza y cómo.
 
 ## 19:10 · B6 · cómo seguir · RESPONDIDA (19:15: preparar la ejecución única en hardware)
 - Hecho: pipeline con K, análisis del sesgo y `circuit` con 10 000 términos y K = 10 (0,7274 ± 0,0212).

@@ -32,11 +32,6 @@ Cómo se puntúa (del cuaderno `material/noise_busters.ipynb`): |error| ≥ 0,1 
 
 ## 2. Reglas que no se rompen nunca
 
-1. **Solo simuladores.** Prohibido usar hardware real: no crees `QiskitRuntimeService`, no
-   llames a `service.backend(...)`, no envíes trabajos a IBM. Usa backends falsos de
-   `qiskit_ibm_runtime.fake_provider` (p. ej. `FakeTorino`, `FakeFez`, `FakeMarrakesh`, todos
-   Heron) con `AerSimulator`. Todos tus scripts empiezan con `import guardia_qpu`, que lo bloquea.
-   No intentes saltarte la guardia ni poner `QPU_PERMITIDO`.
 2. **Nunca llames a `check_result`** ni a ningún grader. Lo hace la persona con el valor de la QPU.
 3. **La referencia exacta es solo para calibrar.** Con 15 qubits, ⟨Z6Z7⟩ ideal se calcula con
    `Statevector`. Úsalo solo para medir el error de tus estrategias en simulador. No lo escribas
