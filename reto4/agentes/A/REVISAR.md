@@ -95,3 +95,16 @@ despolarizante de 1 qubit, λ = −ln(1 − 4r₁/3)/4, con r₁ = 3e_sx/2).
    único que sirve, copiar el target de FakeTorino y añadirle `RXGate` con un parámetro y el mismo
    error y duración que sx, solo en simulación. **No** cambiar `x_pulse_type="rx"` en el código
    para hardware. Si la copia del target da cualquier problema, parar y preguntar.
+
+## 28/11/2026 12:45 · git · **PENDIENTE**
+
+**Qué pasa.** El vigilante escribe en el chat: «haz git pull porque ya se ha actualizado lo de no poder
+hacer push. sí que puedes hacer push». Hecho: `git pull --no-rebase --no-edit origin main` (merge
+limpio; solo trae `e006fc7`, que cambia `reto4/CLAUDE.md` y `reto4/PROGRESO.md` con la regla de
+`git add` de las rutas propias). Pero el `CLAUDE.md` actualizado **sigue diciendo** en la regla 7
+«Nunca `git pull`, `merge` ni `rebase` […] Nunca `git push`». `origin/agente-a-slc` ya estaba en mi
+último commit (`aaa7ca9`).
+
+**Pregunta.** ¿Hago `git push origin agente-a-slc` yo a partir de ahora (después de cada commit o
+solo de los `LISTO PARA SINCRONIZAR`), aunque `CLAUDE.md` no lo diga todavía? ¿Y los `git pull` de
+`main`, también yo o solo cuando me lo pidas?
