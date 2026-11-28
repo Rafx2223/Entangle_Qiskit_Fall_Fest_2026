@@ -51,6 +51,12 @@ OPCIONES_APRENDIZAJE = {
 OPCIONES_SLC = {}  # se pasan tal cual a slc.preparar_items (vacío = valores por defecto del pipeline)
 OPCIONES_PNA = {}  # ídem para pna.preparar_items
 
+# Espejos de control que van en el trabajo del Executor (contrato del integrador, 13:40). Cada uno
+# añade elementos (y tiempo de QPU) a SLC y a PNA; quitarlos ahorra presupuesto. `circuit` va siempre.
+INCLUIR_ESPEJO = True        # espejo completo: 8 pasos adelante + 8 atrás (ideal 1)
+INCLUIR_ESPEJO_CORTO = True  # espejo corto: PASOS_ESPEJO_CORTO adelante + los mismos atrás (ideal 1)
+PASOS_ESPEJO_CORTO = 4
+
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"
 
@@ -61,23 +67,28 @@ def ahora():
 
 
 def cargar_modulos():
-    """Usa src/comun, src/slc y src/pna si existen; si no, los sustitutos de qpu/_sustitutos.py."""
+    """Usa src/comun, src/slc y src/pna si EXISTEN sus archivos; si no, los sustitutos.
+
+    Si el archivo existe pero falla al importarse, el error se propaga (no se cambia en silencio a
+    un sustituto: hallazgo 1 de la revisión independiente)."""
+    import importlib
+
     import _sustitutos as sus
 
     usados = {}
-    try:
-        from comun import preparacion as comun  # noqa: F401
+    if (RAIZ / "src" / "comun" / "preparacion.py").exists():
+        comun = importlib.import_module("comun.preparacion")
         usados["comun"] = "src/comun/preparacion.py"
-    except ImportError:
+    else:
         comun = sus
         usados["comun"] = "SUSTITUTO qpu/_sustitutos.py"
     pipelines = {}
-    for nombre, modulo, sustituto in (("SLC", "slc.pipeline", sus.SLCSustituto),
-                                      ("PNA", "pna.pipeline", sus.PNASustituto)):
-        try:
-            pipelines[nombre] = __import__(modulo, fromlist=["preparar_items"])
-            usados[nombre] = f"src/{modulo.replace('.', '/')}.py"
-        except ImportError:
+    for nombre, carpeta, sustituto in (("SLC", "slc", sus.SLCSustituto),
+                                       ("PNA", "pna", sus.PNASustituto)):
+        if (RAIZ / "src" / carpeta / "pipeline.py").exists():
+            pipelines[nombre] = importlib.import_module(f"{carpeta}.pipeline")
+            usados[nombre] = f"src/{carpeta}/pipeline.py"
+        else:
             pipelines[nombre] = sustituto
             usados[nombre] = f"SUSTITUTO qpu/_sustitutos.py ({sustituto.NOMBRE})"
     return comun, pipelines, usados
@@ -95,35 +106,60 @@ def guardar_jobs(jobs):
 
 def confirmar(texto):
     print(texto)
-    return input("¿Enviar este trabajo a la QPU? Escribe 'si' para continuar: ").strip().lower() == "si"
+    respuesta = input("¿Enviar este trabajo a la QPU? Escribe 'si' para continuar: ")
+    return respuesta.strip().lower() in ("si", "sí")
 
 
 # ------------------------------------------------------------------- preparación del problema
+def espejo_corto(pasos=None):
+    """`pasos` pasos adelante + los mismos atrás, construido igual que el espejo de
+    `problema.build_problem` (sin tocar problema.py). Ideal ⟨Z6Z7⟩ = 1."""
+    from qiskit import QuantumCircuit
+
+    from problema import NUM_QUBITS, RX_ANGLE, construct_ising_circuit
+
+    corto = construct_ising_circuit(NUM_QUBITS, pasos or PASOS_ESPEJO_CORTO, RX_ANGLE)
+    espejo = QuantumCircuit(NUM_QUBITS)
+    espejo.compose(corto, inplace=True)
+    espejo.barrier()
+    espejo.compose(corto.inverse(), inplace=True)
+    return espejo
+
+
 def preparar_problema(backend, layout, comun):
-    """Transpila y encajona el espejo y `circuit` sobre la misma cadena física."""
+    """Transpila y encajona `circuit` (y los espejos incluidos) sobre la misma cadena física."""
     from problema import build_problem
 
     circuit, circuit_mirror, observable = build_problem()
+    circuitos = {"circuit": circuit}
+    if INCLUIR_ESPEJO:
+        circuitos["espejo"] = circuit_mirror
+    if INCLUIR_ESPEJO_CORTO:
+        circuitos["espejo_corto"] = espejo_corto()
     encajonados, unicos = {}, {}
-    for nombre, qc in (("espejo", circuit_mirror), ("circuit", circuit)):
+    for nombre, qc in circuitos.items():
         isa = comun.transpilar(qc, backend, layout)
         encajonados[nombre], unicos[nombre] = comun.encajonar(isa)
     refs = {n: sorted(r for r in (ref_de(i) for i in u) if r) for n, u in unicos.items()}
-    if refs["espejo"] != refs["circuit"]:
-        raise RuntimeError(f"El espejo y circuit no comparten capas únicas: {refs}")
+    if any(r != refs["circuit"] for r in refs.values()):
+        raise RuntimeError(f"Los circuitos no comparten capas únicas (hay que aprender más): {refs}")
     medida = {n: [encajonados[n].find_bit(q).index for q in encajonados[n].data[-1].qubits]
               for n in encajonados}
-    if medida["espejo"] != medida["circuit"]:
-        raise RuntimeError("La caja de medida del espejo y la de circuit no coinciden")
+    if any(m != medida["circuit"] for m in medida.values()):
+        raise RuntimeError("Las cajas de medida de los circuitos no coinciden")
     import _sustitutos as sus
 
     for nombre, boxed in encajonados.items():
         # clbit i debe medir el qubit físico layout[i] (qubit virtual i de `measure_active`).
         if sus.layout_desde_medidas(boxed) != list(layout):
             raise RuntimeError(f"{nombre}: el layout leído de las medidas no es la cadena pedida")
+    unicos_c = unicos["circuit"]
+    # La caja de medida (TREX) tiene que ser la última aprendida: posprocesar usa resultado[-1].
+    if ref_de(unicos_c[-1]) is not None or "measure" not in unicos_c[-1].operation.body.count_ops():
+        raise RuntimeError("La última instrucción única no es la caja de medida")
     obs_isa = comun.observable_isa(observable, layout, backend.num_qubits)
-    return {"encajonados": encajonados, "unicos": unicos["espejo"], "refs": refs["espejo"],
-            "observable_isa": obs_isa}
+    return {"encajonados": encajonados, "unicos": unicos_c, "refs": refs["circuit"],
+            "observable_isa": obs_isa, "observable": observable, "layout": list(layout)}
 
 
 def ref_de(instruccion):
@@ -134,19 +170,21 @@ def ref_de(instruccion):
 
 
 def construir_programa(problema_, modelo, backend, pipelines):
-    """Un QuantumProgram con los elementos de SLC y de PNA (espejo y circuit)."""
+    """Un QuantumProgram con los elementos de SLC y de PNA (circuit y espejos incluidos)."""
     from qiskit_ibm_runtime import QuantumProgram
 
     import _sustitutos as sus
 
     shots = getattr(pipelines["SLC"], "SHOTS_POR_ALEATORIZACION", sus.SHOTS_POR_ALEATORIZACION)
     program = QuantumProgram(shots=shots, noise_maps=modelo)
+    enc = problema_["encajonados"]
     metadatos = {}
     for nombre, opciones in (("SLC", OPCIONES_SLC), ("PNA", OPCIONES_PNA)):
         antes = len(program.items)
         metadatos[nombre] = pipelines[nombre].preparar_items(
-            program, problema_["encajonados"], problema_["observable_isa"], modelo, backend,
-            **opciones)
+            program, enc["circuit"], problema_["observable_isa"], modelo, backend,
+            boxed_espejo=enc.get("espejo"), boxed_espejo_corto=enc.get("espejo_corto"),
+            layout=problema_["layout"], observable=problema_["observable"], **opciones)
         metadatos[nombre]["_items_programa"] = list(range(antes, len(program.items)))
     return program, metadatos
 
@@ -210,6 +248,18 @@ def plan_aprendizaje(problema_, backend):
 
 
 def plan_executor(program, metadatos, problema_, backend):
+    """Plan del Executor. Nunca falla: si los metadatos de un pipeline real no tienen la forma
+    esperada (INTERFAZ.md no la fija), da un resumen mínimo con un aviso (hallazgo 5 de la revisión)."""
+    try:
+        return _plan_executor(program, metadatos, problema_, backend)
+    except Exception as exc:  # noqa: BLE001
+        aleat = sum(int(np.prod(it.shape)) for it in program.items)
+        return {"items": [], "circuitos": aleat, "disparos": aleat * program.shots,
+                "shots_por_aleatorizacion": program.shots, "segundos_qpu": float("nan"),
+                "aviso": f"plan detallado no disponible ({type(exc).__name__}: {exc})"}
+
+
+def _plan_executor(program, metadatos, problema_, backend):
     tb = tiempos_backend(backend)
     n2q = {n: sum(1 for i in b.data if i.operation.name == "box"
                   and "cz" in i.operation.body.count_ops())
@@ -249,9 +299,11 @@ def imprimir_plan(backend, layout, usados, pa, pe, instancia):
     print("-" * 78)
     print(f"Trabajo 2 · Executor (un solo trabajo, {pe['shots_por_aleatorizacion']} disparos por "
           "aleatorización)")
+    if pe.get("aviso"):
+        print(f"  AVISO: {pe['aviso']}")
     for it in pe["items"]:
         g = f", γ = {it['gamma']:.3f} (γ² = {it['gamma'] ** 2:.2f})" if it["gamma"] else ""
-        print(f"  [{it['indice']}] {it['estrategia']:4s} {it['circuito']:8s} {it['elemento']:12s} "
+        print(f"  [{it['indice']}] {it['estrategia']:4s} {it['circuito']:12s} {it['elemento']:12s} "
               f"{it['aleatorizaciones']} aleat. × {pe['shots_por_aleatorizacion']} = "
               f"{it['disparos']} disparos, ≥ {it['segundos_qpu']:.1f} s{g}")
     print(f"  total: {pe['circuitos']} circuitos, {pe['disparos']} disparos, tiempo de QPU estimado "
@@ -298,7 +350,7 @@ def modo_dry_run():
     usados["modelo de ruido"] = "SUSTITUTO (errores del backend falso; en QPU sale de NoiseLearnerV3)"
     layout = elegir_cadena(backend)["cadena"]
     problema_ = preparar_problema(backend, layout, comun)
-    modelo = sus.modelo_sustituto(problema_["unicos"], problema_["encajonados"]["espejo"], backend)
+    modelo = sus.modelo_sustituto(problema_["unicos"], problema_["encajonados"]["circuit"], backend)
     program, metadatos = construir_programa(problema_, modelo, backend, pipelines)
     pa = plan_aprendizaje(problema_, backend)
     pe = plan_executor(program, metadatos, problema_, backend)
@@ -320,6 +372,18 @@ def modo_qpu():
     flujo_qpu(service, instancia, NoiseLearnerV3, Executor)
 
 
+def comprobar_estado(trabajo, clave):
+    """Un trabajo reutilizado de jobs.json que falló o se canceló no se puede reutilizar
+    (hallazgo 2 de la revisión): se para con instrucciones claras, sin enviar nada."""
+    estado = trabajo.status()
+    print(f"Trabajo reutilizado '{clave}' {trabajo.job_id()}: estado {estado}")
+    if estado in ("ERROR", "CANCELLED"):
+        sys.exit(f"El trabajo '{clave}' ({trabajo.job_id()}) terminó en {estado}. No se reutiliza.\n"
+                 f"Para volver a enviarlo, borra la entrada \"{clave}\" de {RUTA_JOBS}"
+                 + (" (y también \"executor\", que depende de él)" if clave == "aprendizaje" else "")
+                 + " y ejecuta de nuevo este script. No se ha enviado nada.")
+
+
 def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
     """La rama real, con el servicio y las clases recibidos como argumentos (así se puede probar
     con dobles locales en qpu/prueba_flujo_qpu.py sin tocar la guardia)."""
@@ -328,13 +392,15 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
     jobs = cargar_jobs()
     comun, pipelines, usados = cargar_modulos()
 
-    # Backend: el del aprendizaje ya hecho (mismo backend para los dos trabajos) o least_busy.
+    # Backend: el del aprendizaje ya hecho (mismo backend para los dos trabajos) o least_busy entre
+    # los que admiten puertas fraccionarias (hacen falta para rx nativa: hallazgo 4 de la revisión).
     if "aprendizaje" in jobs:
         nombre = jobs["aprendizaje"]["backend"]
-        print(f"Reutilizo el aprendizaje {jobs['aprendizaje']['job_id']} en {nombre}")
+        print(f"Reutilizo el aprendizaje {jobs['aprendizaje']['job_id']} en {nombre} "
+              f"(enviado {jobs['aprendizaje'].get('fecha', '¿?')}; ahora {ahora().isoformat()})")
     else:
         nombre = service.least_busy(
-            operational=True, simulator=False,
+            operational=True, simulator=False, use_fractional_gates=True,
             filters=lambda b: b.processor_type.get("family") == FAMILIA_PROCESADOR).name
     backend = service.backend(nombre, use_fractional_gates=True)  # se vuelve a pedir con rx nativa
     # La cadena se fija con el primer trabajo y se reutiliza, para que coincida con el modelo.
@@ -345,11 +411,16 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
     # --- Trabajo 1: aprendizaje de ruido
     if "aprendizaje" in jobs:
         trabajo_nl = service.job(jobs["aprendizaje"]["job_id"])
+        comprobar_estado(trabajo_nl, "aprendizaje")
     else:
+        avisos = "".join(f"\n  AVISO estimación: {a}" for a in pa["tiempos_backend"]["avisos"])
         if not confirmar(f"Trabajo 1 · NoiseLearnerV3 en {backend.name}, cadena {layout}\n"
                          f"  {pa['circuitos']} circuitos, {pa['disparos']} disparos, "
                          f"≥ {pa['segundos_qpu']:.0f} s de QPU estimados\n"
-                         f"  opciones: {json.dumps(OPCIONES_APRENDIZAJE)}"):
+                         f"  opciones: {json.dumps(OPCIONES_APRENDIZAJE)}\n"
+                         f"  circuitos del Executor (después): {list(problema_['encajonados'])}\n"
+                         "  módulos: " + "; ".join(f"{k} = {v}" for k, v in usados.items())
+                         + avisos):
             sys.exit("Cancelado por la persona. No se ha enviado nada.")
         trabajo_nl = NoiseLearnerV3(mode=backend, options=OPCIONES_APRENDIZAJE).run(problema_["unicos"])
         jobs["aprendizaje"] = {"job_id": trabajo_nl.job_id(), "backend": backend.name,
@@ -365,8 +436,10 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
 
     # --- Trabajo 2: un solo Executor con SLC y PNA
     if "executor" in jobs:
-        print(f"El Executor ya está enviado: {jobs['executor']['job_id']}. Posprocesa con "
-              "qpu/posprocesar.py")
+        trabajo_ex = service.job(jobs["executor"]["job_id"])
+        comprobar_estado(trabajo_ex, "executor")
+        print(f"El Executor ya está enviado: {jobs['executor']['job_id']} "
+              f"(estado {trabajo_ex.status()}). Cuando esté DONE, posprocesa con qpu/posprocesar.py")
         return
     program, metadatos = construir_programa(problema_, modelo, backend, pipelines)
     pe = plan_executor(program, metadatos, problema_, backend)

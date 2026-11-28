@@ -149,3 +149,45 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
     Archivos en `resultados/qpu/prueba_flujo_20261128_132716/`.
   - Cosmético: los mensajes «guardado en qpu/jobs.json» muestran ahora la ruta real.
   - `DRY_RUN` repetido tras los cambios: mismo plan (`plan_20261128_132800.json`).
+- **Pasada 2 (13:29–13:31), comprobaciones numéricas del posprocesado:**
+  - Cadena de índices de Z6Z7: virtual (6, 7) → físico (81, 80) → canónico (6, 5). TREX con un error de
+    lectura X (λ = 0,05) en un solo qubit canónico: el factor solo cambia para los canónicos 5 y 6
+    (1,1052 = e^(2λ), el esperado) y vale 1 en los otros 13. ✓
+  - γ del sustituto SLC: `gamma_from_noisy_boxes` = exp(2Σλ) calculado a mano sobre las cajas:
+    espejo, 32 cajas, 5,1651; circuit, 16 cajas, 2,2727. ✓
+- **Contrato ampliado del integrador (vía el vigilante, ~13:40):** `posprocesar` devuelve también
+  `"espejo_corto"` (o None si no se lanzó); `boxed_espejo=` y `boxed_espejo_corto=` son opcionales en
+  `preparar_items` (por `**opciones`), y `layout=` y `observable=` (virtual) son obligatorios. Sustituye
+  al dict de P1 a. `INTERFAZ.md` aún no lo recoge (lo apunta también B en su REVISAR, 13:32).
+  - Hecho: sustitutos adaptados (boxed_circuit = solo `circuit`, espejos opcionales, layout y observable
+    obligatorios y comprobados contra las medidas y contra observable_isa; posprocesar devuelve None
+    para los espejos no lanzados). En `ejecutar_qpu.py`, `INCLUIR_ESPEJO` e `INCLUIR_ESPEJO_CORTO`
+    (por defecto True; está en las preguntas) y `PASOS_ESPEJO_CORTO = 4`. El espejo corto se construye
+    como el espejo de `problema.py` (sin tocarlo): 112 CZ, exacto 1,0. Comparte las capas únicas: el
+    mismo aprendizaje sirve. `posprocesar.py` muestra los dos espejos.
+  - `DRY_RUN`: 9 elementos (SLC circuit/espejo/espejo_corto × mitigado/sin mitigar, más PNA × 3), 1152
+    circuitos, 73 728 disparos, ≥ 19 s; total ≥ 95 s (`plan_20261128_134625.json`). γ espejo_corto =
+    γ circuit = 2,273 (16 capas cada uno) ✓.
+- **Revisor independiente (terminó ~13:43):** no encontró nada que dé un valor numérico erróneo en la
+  QPU (comprobó codificadores v0.3/v2.0, orden de qubits, refs deterministas y decodificadores al
+  reutilizar trabajos). Hallazgos corregidos:
+  1. `cargar_modulos` caía en silencio al sustituto si un pipeline real fallaba al importarse →
+     ahora usa el sustituto solo si **no existe** el archivo; si existe y falla, el error se ve.
+  2. Al reutilizar job IDs no se miraba si el trabajo había fallado → `comprobar_estado` para con
+     instrucciones si el estado es ERROR o CANCELLED. Se muestra la fecha del aprendizaje reutilizado.
+  3. Los AVISOS de la estimación y los módulos usados no salían en la confirmación del Trabajo 1 → ahora sí.
+  4. `least_busy` sin `use_fractional_gates=True` podía elegir un backend sin rx → ahora filtra por
+     fraccionarias (firma comprobada en runtime 0.52.1).
+  5. El plan del Executor podía fallar con metadatos de los pipelines reales (forma no fijada en
+     INTERFAZ) → ahora nunca falla: si no puede, da un resumen con aviso.
+  6. TREX supone que `resultado_aprendizaje[-1]` es la caja de medida → `preparar_problema` comprueba
+     que la última instrucción única es la caja de medida, y `_posprocesar` que el mapa tiene 15 qubits.
+  7. `confirmar` acepta «si» y «sí».
+- Pruebas tras los cambios: `prueba_flujo_qpu.py` **pasa 5 casos** (el nuevo, el 5: aprendizaje
+  reutilizado en ERROR → se para sin enviar) (`prueba_flujo_20261128_134647`); depuración sin ruido con
+  el contrato nuevo (`depuracion_20261128_134701`, posprocesado `posprocesado_20261128_134840.json`):
+  espejo y espejo corto sin mitigar = 1,0000, `circuit` sin mitigar 0,56 ± 0,10 (exacto a 1,3σ).
+- La prueba C5 con el contrato viejo (bb3crcgs6) quedó obsoleta: parada y marcada
+  (`prueba_local_20261128_131930/ABORTADA.txt`). **Relanzada con el contrato nuevo:** tarea brnzza5ia,
+  desde 13:48 (9 elementos × 4 × 64 = 2304 disparos; previsiblemente hasta ~15:30).
+- Fin del bucle de revisión (13:50): dudas en REVISAR.md (PENDIENTE, 13:50).

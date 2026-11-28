@@ -4,11 +4,14 @@ Sirven solo para probar el cableado de `qpu/ejecutar_qpu.py` y `qpu/posprocesar.
 lleguen `src/comun/`, `src/slc/pipeline.py` y `src/pna/pipeline.py`. Cuando lleguen, los scripts
 usan los de verdad automáticamente (ver `cargar_modulos` en `ejecutar_qpu.py`).
 
-Contrato (INTERFAZ.md §4, con la decisión del vigilante de 2026-11-28 12:45, P1 a):
+Contrato (INTERFAZ.md §4, ampliado por el integrador vía el vigilante, 2026-11-28 ~13:40; sustituye
+al dict de la decisión P1 a de las 12:45):
     preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **opciones) -> dict
-        con boxed_circuit = {"espejo": <encajonado>, "circuit": <encajonado>}
+        boxed_circuit = `circuit` encajonado; en **opciones: boxed_espejo= y boxed_espejo_corto=
+        (opcionales; None → no se añaden), layout= y observable= (virtual), obligatorios.
     posprocesar(resultado_programa, metadatos, resultado_aprendizaje) -> dict
-        {"espejo": {"valor", "error"}, "circuit": {"valor", "error"}, "variantes": {...}}
+        {"circuit": {"valor", "error"}, "espejo": {...} | None, "espejo_corto": {...} | None,
+         "variantes": {...}}
 
 Qué hacen estos sustitutos (no son las estrategias de verdad):
 - SLC sustituto  = PEC completo: todas las `noise_scales` a −1, γ de `gamma_from_noisy_boxes`.
@@ -46,7 +49,7 @@ from samplomatic.utils import find_unique_box_instructions
 NUM_RANDOMIZATIONS = 128  # provisional (laboratorio SLC)
 SHOTS_POR_ALEATORIZACION = 64  # provisional (laboratorio SLC); es el `shots` del QuantumProgram
 X_PULSE_TYPE = "rx"
-CIRCUITOS = ("espejo", "circuit")
+CIRCUITOS = ("circuit", "espejo", "espejo_corto")
 
 # ----------------------------------------------------------------------------------------------
 # Sustituto de src/comun/preparacion.py (mismos ajustes que fija INTERFAZ.md §2)
@@ -254,24 +257,36 @@ def _anadir_item(program, plantilla, samplex, base, escala_ruido, num_randomizat
     return len(program.items) - 1
 
 
-def _preparar(nombre, escalas, program, boxed_circuit, observable_isa_, modelo, backend,
+def _preparar(nombre, escalas, program, boxed_circuit, observable_isa_, modelo, backend, *,
+              layout=None, observable=None, boxed_espejo=None, boxed_espejo_corto=None,
               num_randomizations=NUM_RANDOMIZATIONS, con_gamma=False):
-    if set(boxed_circuit) != set(CIRCUITOS):
-        raise ValueError(f"boxed_circuit debe ser un dict con las claves {CIRCUITOS}")
+    """Contrato del integrador (13:40): `boxed_circuit` es solo `circuit`; en **opciones llegan
+    `boxed_espejo=` y `boxed_espejo_corto=` (opcionales: None → no se añaden) y `layout=` y
+    `observable=` (virtual), obligatorios."""
+    if layout is None or observable is None:
+        raise ValueError("layout= y observable= (virtual) son obligatorios en preparar_items")
+    if isinstance(boxed_circuit, dict):
+        raise ValueError("boxed_circuit es solo el circuito `circuit` encajonado (ya no un dict)")
     if program.shots != SHOTS_POR_ALEATORIZACION:
         raise ValueError(f"El programa tiene shots={program.shots}; el sustituto espera "
                          f"{SHOTS_POR_ALEATORIZACION}")
-    meta = {"estrategia": nombre, "sustituto": True, "items": {}, "gamma": {},
-            "plantillas": {}, "layout": {}, "canonicos": {}, "aristas": aristas(backend),
-            "observable_isa": [[e, list(i), float(np.real(c))]
-                               for e, i, c in observable_isa_.to_sparse_list()],
+    layout = [int(q) for q in layout]
+    if not observable.apply_layout(layout, num_qubits=backend.num_qubits).equiv(observable_isa_):
+        raise ValueError("observable (virtual) con layout no coincide con observable_isa")
+    circuitos = {c: b for c, b in (("circuit", boxed_circuit), ("espejo", boxed_espejo),
+                                   ("espejo_corto", boxed_espejo_corto)) if b is not None}
+    meta = {"estrategia": nombre, "sustituto": True, "circuitos": list(circuitos), "items": {},
+            "gamma": {}, "plantillas": {}, "canonicos": {}, "layout": layout,
+            "observable": [[e, [int(x) for x in i], float(np.real(c))]
+                           for e, i, c in observable.to_sparse_list()],
+            "aristas": aristas(backend),
             "opciones": {"num_randomizations": num_randomizations,
                          "shots": program.shots, "escalas": escalas, "x_pulse_type": X_PULSE_TYPE}}
-    for c in CIRCUITOS:
-        boxed = boxed_circuit[c]
-        layout = layout_desde_medidas(boxed)
+    for c, boxed in circuitos.items():
+        if layout_desde_medidas(boxed) != layout:
+            raise ValueError(f"{c}: las medidas del circuito encajonado no siguen layout=")
         canon = qubits_canonicos(boxed)
-        base = _bases(_observable_virtual(observable_isa_, layout), layout, canon)
+        base = _bases(observable, layout, canon)
         plantilla, samplex = _plantilla_y_samplex(boxed, backend)
         meta["items"][c] = {etiqueta: _anadir_item(program, plantilla, samplex, base, escala,
                                                    num_randomizations)
@@ -281,7 +296,6 @@ def _preparar(nombre, escalas, program, boxed_circuit, observable_isa_, modelo, 
             gamma = float(gamma_from_noisy_boxes(modelo, map_modifier_ref_to_ref(boxed)))
         meta["gamma"][c] = gamma
         meta["plantillas"][c] = circuito_a_texto(plantilla)
-        meta["layout"][c] = layout
         meta["canonicos"][c] = canon
     return meta
 
@@ -301,13 +315,17 @@ def _valor(datum, rev_v, mascara, trex, gamma):
 def _posprocesar(resultado_programa, metadatos, resultado_aprendizaje, etiqueta_principal):
     mapa_medida = resultado_aprendizaje[-1].to_pauli_lindblad_map()
     salida = {"estrategia": metadatos["estrategia"], "variantes": {}}
+    layout = metadatos["layout"]
+    if mapa_medida.num_qubits != len(layout):
+        raise ValueError(f"El último resultado del aprendizaje tiene {mapa_medida.num_qubits} qubits; "
+                         f"se esperaba la caja de medida ({len(layout)})")
+    obs_v = SparsePauliOp.from_sparse_list(
+        [(e, i, coef) for e, i, coef in metadatos["observable"]], num_qubits=len(layout))
     for c in CIRCUITOS:
-        layout = metadatos["layout"][c]
+        if c not in metadatos["items"]:
+            salida[c] = None  # ese circuito no se lanzó
+            continue
         canon = metadatos["canonicos"][c]
-        obs_isa = SparsePauliOp.from_sparse_list(
-            [(e, i, coef) for e, i, coef in metadatos["observable_isa"]],
-            num_qubits=max(max(i) for _, i, _ in metadatos["observable_isa"]) + 1)
-        obs_v = _observable_virtual(obs_isa, layout)
         obs_c = map_observable_virtual_to_canonical(obs_v, layout, canon)
         _, rev_c = get_measurement_bases(obs_c)
         _, rev_v = get_measurement_bases(obs_v)

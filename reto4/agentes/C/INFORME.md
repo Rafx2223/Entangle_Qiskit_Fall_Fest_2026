@@ -20,8 +20,11 @@ En la QPU real se recalcula con las calibraciones del día.
 | Trabajo | Circuitos | Disparos | Tiempo de QPU estimado |
 |---|---|---|---|
 | NoiseLearnerV3 (32 aleat. × 128 disparos, profundidades [1, 2, 4, 8], post_circuit edge/rx; 2 capas + TREX) | 2336 | 299 008 | ≥ 76 s |
-| Executor (6 elementos × 128 aleat. × 64 disparos; SLC y PNA sustitutos) | 768 | 49 152 | ≥ 13 s |
-| **Total** | 3104 | 348 160 | **≥ 89 s (1,5 min)** |
+| Executor (9 elementos × 128 aleat. × 64 disparos: SLC y PNA sustitutos sobre circuit, espejo y espejo corto) | 1152 | 73 728 | ≥ 19 s |
+| **Total** | 3488 | 372 736 | **≥ 95 s (1,6 min)** |
+
+Sin espejos (`INCLUIR_ESPEJO = INCLUIR_ESPEJO_CORTO = False`) el Executor baja a 3 elementos y el
+total a ≥ 83 s. Cada espejo añade 3 elementos (≈ 6,3 s).
 
 Fórmula: `t ≈ Σ disparos · (rep_delay + T_circuito)`, con rep_delay = 250 µs y T_circuito sacado de
 las duraciones medianas de CZ, SX y medida del backend (detalle en `qpu/ejecutar_qpu.py`). Es una

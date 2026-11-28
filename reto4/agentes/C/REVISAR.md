@@ -89,6 +89,25 @@ necesitan unos provisionales.
 `NoiseModel.from_backend(FakeTorino)` y `rx` ideal añadida a las puertas base; 4 aleatorizaciones
 por elemento (64 disparos por aleatorización).
 
+## 2026-11-28 13:50 · Fin del bucle de revisión y contrato ampliado · **PENDIENTE**
+(El vigilante pidió agrupar las dudas al final del bucle.) Mientras tanto he seguido con lo ya
+decidido y he dejado provisional lo que preguntan Q1 y Q2.
+- **Q1 · Valores por defecto de los espejos.** `INCLUIR_ESPEJO = True` e `INCLUIR_ESPEJO_CORTO = True`
+  (los dos van en el Executor). Coste estimado: espejo completo +6,3 s de QPU (3 elementos), espejo
+  corto +6,3 s; total del plan ≥ 95 s con los dos y ≥ 83 s sin ninguno. ¿Los dejo así?
+- **Q2 · Detalles del contrato** (los mismos que pregunta B en su REVISAR, 13:32). He supuesto, de
+  forma provisional: (a) cada espejo va como `circuit` (SLC con mitigado y sin mitigar; PNA con
+  mitigado); (b) los tres circuitos se miden con el mismo `observable_isa` y `layout`; (c)
+  `boxed_espejo=None` o `boxed_espejo_corto=None` → no se añaden y `posprocesar` devuelve None para esa
+  clave. ¿Es así? Y ¿alguien lo escribirá en `INTERFAZ.md`?
+- **Q3 · Disparos compartidos.** Un `QuantumProgram` tiene un solo `shots` (disparos por aleatorización)
+  para todos los elementos, de SLC y de PNA. Ahora lo tomo de `slc.pipeline.SHOTS_POR_ALEATORIZACION` (si
+  existe) o 64 (sustituto). ¿Cómo lo fija el integrador: una constante en INTERFAZ, la decide C…?
+- **Q4 · Push con una prueba en curso.** `AGENTE.md` pide `git status` limpio en mis carpetas para subir.
+  La carpeta de C5 en curso (`resultados/qpu/prueba_local_20261128_134840/`, hasta ~15:30) lo impide, así
+  que el contrato adaptado y las correcciones de la revisión no llegarán al PR hasta entonces.
+  Opciones: (a) esperar; (b) permitirme subir con esa única carpeta en curso sin seguir (sin añadirla).
+
 **Pregunta:** C5 dice «ejecutar el Executor en local sobre el backend falso», pero así **no se puede**:
 - `Executor(mode=FakeTorino())` y `Executor(mode=AerSimulator.from_backend(FakeTorino()))` fallan con
   `AerError: unknown instruction: rx`. Las medidas de post-selección (`AddPostSelectionMeasures(

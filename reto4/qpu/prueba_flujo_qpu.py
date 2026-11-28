@@ -8,7 +8,8 @@ un objeto local que devuelve FakeTorino; el «NoiseLearnerV3» valida las opcion
 
 Casos: (1) todo nuevo → envía los dos trabajos; (2) repetir → reutiliza los dos y no envía nada;
 (3) solo existe el aprendizaje → lo reutiliza (con su backend y su cadena) y envía el Executor;
-(4) la persona responde «no» → no se envía nada.
+(4) la persona responde «no» → no se envía nada; (5) el aprendizaje reutilizado está en ERROR → se
+para sin enviar nada.
 """
 
 import builtins
@@ -40,6 +41,9 @@ class TrabajoDoble:
     def job_id(self):
         return self._id
 
+    def status(self):
+        return getattr(self, "estado", "DONE")
+
     def backend(self):
         return _Nombre(self._backend)
 
@@ -57,6 +61,7 @@ class ServicioDoble:
 
     def least_busy(self, **kw):
         assert kw.get("operational") is True and kw.get("simulator") is False
+        assert kw.get("use_fractional_gates") is True, "least_busy debe filtrar por fraccionarias"
         return _Nombre(self._backend.name)
 
     def backend(self, nombre, **kw):
@@ -82,8 +87,8 @@ def fabricas(servicio):
 
         def run(self, instrucciones):
             instrucciones = list(instrucciones)
-            # Encajonado de referencia para el modelo sustituto: el espejo con la misma cadena.
-            boxed = PROBLEMA["encajonados"]["espejo"]
+            # Encajonado de referencia para el modelo sustituto: `circuit` con la misma cadena.
+            boxed = PROBLEMA["encajonados"]["circuit"]
             modelo = sus.modelo_sustituto(instrucciones, boxed, self.backend)
             datos = []
             for ins in instrucciones:
@@ -170,6 +175,17 @@ def main():
     assert jobs2["aprendizaje"]["job_id"] == jobs["aprendizaje"]["job_id"]
     assert jobs2["executor"]["layout"] == jobs["aprendizaje"]["layout"]
     print("caso 3: OK", ENVIOS[n:])
+
+    # (5) el aprendizaje reutilizado terminó en ERROR → se para sin enviar nada
+    servicio.trabajos[jobs2["aprendizaje"]["job_id"]].estado = "ERROR"
+    m = len(ENVIOS)
+    respuestas[:] = ["si", "si"]
+    try:
+        E.flujo_qpu(servicio, "instancia-de-prueba", NL, EX)
+        raise AssertionError("debía pararse con el aprendizaje en ERROR")
+    except SystemExit as e:
+        print("caso 5:", str(e).splitlines()[0])
+    assert len(ENVIOS) == m, "no debía enviar nada"
     assert all(kw.get("use_fractional_gates") for _, kw in servicio.llamadas_backend)
     print(f"TODO OK. Llamadas a service.backend: {len(servicio.llamadas_backend)}, todas con "
           f"use_fractional_gates=True. Archivos en {carpeta.relative_to(RAIZ)}")

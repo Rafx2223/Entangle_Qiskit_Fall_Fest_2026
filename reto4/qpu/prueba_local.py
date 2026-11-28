@@ -71,7 +71,7 @@ def main(depuracion=False):
     problema_ = E.preparar_problema(backend, layout, comun)
 
     # «Aprendizaje» sustituto, en el orden de las instrucciones únicas (como NoiseLearnerV3Results).
-    boxed_ref = problema_["encajonados"]["espejo"]
+    boxed_ref = problema_["encajonados"]["circuit"]
     modelo = sus.modelo_sustituto(problema_["unicos"], boxed_ref, backend)
     mapas = []
     for ins in problema_["unicos"]:

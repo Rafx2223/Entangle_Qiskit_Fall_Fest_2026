@@ -7,8 +7,9 @@ Uso (desde la raíz de reto4):
 Con la QPU real necesita `$env:QPU_PERMITIDO="si"` e `$env:IBM_INSTANCE` (solo para descargar los
 resultados de los trabajos ya hechos; no envía nada nuevo).
 
-Muestra primero el espejo (ideal 1) de cada estrategia, con post-selección "node" y "edge", y
-después el valor de ⟨Z6Z7⟩ en `circuit` con su barra de error (1 σ de disparos). Guarda todo en
+Muestra primero los espejos (ideal 1; el completo y el corto, si se lanzaron) de cada estrategia,
+con post-selección "node" y "edge", y después el valor de ⟨Z6Z7⟩ en `circuit` con su barra de error
+(1 σ de disparos). Guarda todo en
 `resultados/qpu/posprocesado_<fecha>.json`. La elección de estrategia se hace con el espejo de la QPU.
 """
 
@@ -79,14 +80,19 @@ def main(ruta_jobs):
     print("=" * 78)
     print(f"Resultados · {origen} · Executor {jobs['executor']['job_id']}")
     print("=" * 78)
-    print("1) ESPEJO (ideal = 1): elegir la estrategia con esto")
-    for nombre in ESTRATEGIAS:
-        r = salida[nombre]
-        print(f"  {r.get('estrategia', nombre)}")
-        print(f"    principal: {fmt(r['espejo'])}")
-        for clave, v in sorted(r.get("variantes", {}).items()):
-            if clave.startswith("espejo/"):
-                print(f"    {clave[len('espejo/'):]:32s} {fmt(v)}")
+    print("1) ESPEJOS (ideal = 1): elegir la estrategia con esto")
+    for espejo in ("espejo", "espejo_corto"):
+        print(f"  · {espejo}")
+        for nombre in ESTRATEGIAS:
+            r = salida[nombre]
+            if r.get(espejo) is None:
+                print(f"    {r.get('estrategia', nombre)}: (no lanzado)")
+                continue
+            print(f"    {r.get('estrategia', nombre)}")
+            print(f"      principal: {fmt(r[espejo])}")
+            for clave, v in sorted(r.get("variantes", {}).items()):
+                if clave.startswith(f"{espejo}/"):
+                    print(f"      {clave[len(espejo) + 1:]:32s} {fmt(v)}")
     print("-" * 78)
     print("2) CIRCUIT ⟨Z6Z7⟩ (el valor que se envía; barra = 1 σ de disparos)")
     for nombre in ESTRATEGIAS:
