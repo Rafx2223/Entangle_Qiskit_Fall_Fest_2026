@@ -147,4 +147,6 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - `agentes/B/pna_tex/pna_b2_b3.tex` (B2 tal cual + B3: montaje, pipeline, Õ, 3 semillas, sesgo y cómo
   reducirlo), sin `inputenc`/`fontenc` T1 (lección del PDF de B2). Compilado con tectonic →
   `pna_b2_b3.pdf`, 4 páginas, comillas bien. `pna_b2.tex` y su PDF no se tocan.
+- 16:22: añadido B4 al final (tabla del barrido, figura `b4_max_obs.png` y configuración recomendada),
+  a petición del vigilante. 5 páginas.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

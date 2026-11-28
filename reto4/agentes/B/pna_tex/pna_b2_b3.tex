@@ -13,7 +13,7 @@
 \newcommand{\Lt}{\tilde{\Lambda}}
 
 \title{PNA: de 6 a 15 qubits\\[2pt]
-\large Reto 4 «Noise Busters» · agente B · tareas B2 y B3}
+\large Reto 4 «Noise Busters» · agente B · tareas B2, B3 y B4}
 \date{28/11/2026}
 \begin{document}
 \maketitle
@@ -236,5 +236,54 @@ influye menos: con 50\,000 términos, $\|\tilde O_Z\|_1$ cambia menos de $0{,}01
 los del contrato; después, subir \texttt{max\_obs\_terms}. En la QPU, además: TREX para la lectura (no
 está en el modelo), post-selección y el espejo corto para decidir entre SLC y PNA, porque allí el modelo
 aprendido no coincidirá del todo con el ruido real.
+
+\bigskip
+\part*{B4 · Barrido de \texttt{max\_obs\_terms} (versión reducida, solo CPU)}
+
+\section{Qué se barre y por qué}
+
+Por falta de tiempo, el integrador pidió una versión reducida: solo \texttt{max\_obs\_terms}
+($10^3$, $10^4$, $5\cdot10^4$), con \texttt{max\_err\_terms} $=1000$ fijo, solo la parte clásica (sin
+simular) y para los dos circuitos de B3. Se mira el coste de CPU y cómo cambia lo que de verdad se mide,
+$\tilde O_Z$.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & \texttt{max\_obs} & CPU (s) & términos & $\|\tilde O\|_1$ & coef.\ $Z_6Z_7$ & diag.\ en $Z$ & $\|\tilde O_Z\|_1$ & $X/Y$ top 10 \\
+\midrule
+espejo corto & 1\,000 & 19,1 & 1\,000 & 1,442 & 1,16670 & 33 (81,8\,\%) & 1,1803 & 4,8\,\% \\
+espejo corto & 10\,000 & 33,2 & 10\,000 & 1,511 & 1,16682 & 98 (78,3\,\%) & 1,1831 & 5,0\,\% \\
+espejo corto & 50\,000 & 93,1 & 49\,999 & 1,548 & 1,16700 & 187 (76,7\,\%) & 1,1869 & \textbf{5,7\,\%} \\
+\texttt{circuit} & 1\,000 & 17,7 & 1\,000 & 1,414 & 1,20836 & 19 (85,8\,\%) & 1,2138 & 3,9\,\% \\
+\texttt{circuit} & 10\,000 & 39,1 & 10\,000 & 1,601 & 1,20850 & 72 (76,4\,\%) & 1,2222 & 4,7\,\% \\
+\texttt{circuit} & 50\,000 & 133,1 & 50\,000 & 1,780 & 1,20870 & 177 (68,9\,\%) & 1,2258 & 4,9\,\% \\
+\bottomrule
+\end{tabular}
+\caption{B4: \texttt{max\_err\_terms} $=1000$, 4 procesos, FakeTorino, modelo de A3.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../../../resultados/pna/figuras/b4_max_obs.png}
+\caption{Tiempo de propagación, normas de $\tilde O$ y de la parte medida $\tilde O_Z$, y peso de los
+términos $X/Y$ del top 10 frente a \texttt{max\_obs\_terms} (escala logarítmica).}
+\end{figure}
+
+\section{Conclusión: configuración recomendada}
+
+\textbf{\texttt{max\_err\_terms} $=$ \texttt{max\_obs\_terms} $=1000$}, que es la que usa el pipeline:
+\begin{itemize}
+\item el coeficiente de $Z_6Z_7$, que domina lo que se mide, cambia menos de $3\cdot10^{-4}$;
+\item $\|\tilde O_Z\|_1$ cambia menos de un 1\,\% ($0{,}007$ y $0{,}012$): orientativamente, el valor
+  medido cambiaría de ese orden;
+\item subir a $5\cdot10^4$ multiplica la CPU por 5--7 y solo añade términos con $X/Y$ que no medimos
+  ($\|\tilde O\|_1$ crece, la fracción diagonal baja); en el espejo corto se pasa del umbral del 5\,\%.
+\end{itemize}
+Subir \texttt{max\_obs\_terms} solo tendría sentido \emph{después} de medir también los términos con
+$X/Y$ (sección anterior). No comprobado en B4 reducido: barrido de \texttt{max\_err\_terms},
+\texttt{search\_step} y número de términos medidos, y el efecto real sobre el valor (sin simular).
 
 \end{document}
