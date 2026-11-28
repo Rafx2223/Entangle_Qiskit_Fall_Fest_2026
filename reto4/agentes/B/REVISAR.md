@@ -91,7 +91,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   o permite esa orden `curl`, o lo compila en Overleaf.
 - 13:46: el vigilante descargó y descomprimió `tectonic.exe` en esa carpeta.
 
-## 13:48 · Compilar el LaTeX de B2 · PENDIENTE
+## 13:48 · Compilar el LaTeX de B2 · RESPONDIDA (14:36, el vigilante: «c»), bloqueada por permisos
 - `tectonic -X compile` falla en la línea 9: `I did not find the tikz library 'quantikz2'`. La
   colección de tectonic es de TeX Live 2022 (LaTeX2e 2021-11-15) y trae un `quantikz` sin `quantikz2`.
   No queda ningún archivo nuevo en el repositorio.
@@ -101,3 +101,8 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   `\control`, `\meter`, `\qw`, `\gategroup`, `\qwbundle`, `\lstick`, existen en la versión antigua;
   el aspecto puede cambiar un poco); (c) autorizar descargar de CTAN los archivos de `quantikz`
   reciente y dejarlos junto al `.tex` en `agentes/B/pna_tex/`.
+- **Respuesta (14:36, el vigilante):** «c». El sistema de permisos denegó el `curl` a
+  `https://mirrors.ctan.org/graphics/pgf/contrib/quantikz.zip`. Para seguir, la persona descarga y
+  descomprime ese zip en
+  `C:\Users\danfe\AppData\Local\Temp\claude\54d65dbba2ce5eb2\0c62c3f3-1431-4bff-a214-7388b6b5e4e5\scratchpad\quantikz_dl\`
+  y avisa; entonces copio `tikzlibraryquantikz2.code.tex` junto al `.tex` y compilo.
