@@ -400,3 +400,17 @@ Preguntas de la revisión en `REVISAR.md`.
   los 8; `circuit` t = 1,0, s = 0,9 solo si s* del caso 2 < 1,0.
 - Memoria: el primer espejo corto llega a ~4,8 GB de conjunto de trabajo (6,5 GB de memoria privada)
   en la parte clásica de SLC; quedan < 1 GB disponibles. Vigilado en `resultados/slc/a8/logs/memoria.log`.
+
+## 28/11/2026 19:57 · A8 · INSTRUCCIÓN DEL INTEGRADOR: recorte del caso 2
+
+- Caso 2 (control, t = 1,0): de `circuit` SOLO s = 1,0 y s = 1,1; **no** s = 1,2 ni 1,3. Los 4 espejos
+  cortos del caso 2 se mantienen. Caso 1 (t = 1,15): sin cambios, `circuit` con s = 1,0/1,1/1,2/1,3.
+- Análisis del caso 2: s* con el ajuste de los 4 espejos; C(s*) interpolando entre s = 1,0 y 1,1, con
+  **extrapolación lineal si s* < 1,0, indicándolo**. La linealidad de C(s) se comprueba solo en el
+  caso 1 (limitación para `INFORME.md`). Avance parcial de las 21:30: se mantiene.
+- Esta instrucción sustituye a la opción a) de las 19:42 (espejo y `circuit` con s = 0,9): el espejo
+  t = 1,0, s = 0,9 **no se ha lanzado** (se canceló su lanzamiento automático antes de empezar) y
+  ningún `circuit` del caso 2 estaba corriendo.
+- `comprobacion_a8.py analizar`: el ajuste de M(s) usa solo s = 1,0–1,3; en el caso 2 extrapola por
+  debajo de 1,0 y lo marca (`"extrapolado": true`); en el caso 1 añade el ajuste lineal de C(s)
+  (residuos, χ²/gl, p). Probado de punta a punta con archivos sintéticos.

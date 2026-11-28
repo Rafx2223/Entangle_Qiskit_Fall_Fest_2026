@@ -24,7 +24,10 @@ Análisis (por cada t):
 2. C(s*) por interpolación lineal entre los dos puntos de `circuit` que rodean s*:
    C* = (1 − w)·C_i + w·C_j, w = (s* − s_i)/(s_j − s_i);
    σ(C*)² = (1 − w)²·σ_i² + w²·σ_j² + (dC/ds·σ(s*))², dC/ds = (C_j − C_i)/(s_j − s_i).
-   Si s* cae fuera de las s con `circuit`, no se extrapola: se avisa.
+   Si s* cae fuera de las s con `circuit`, no se extrapola: se avisa. Excepción (instrucción del
+   integrador, 28/11 19:53): en el caso 2 solo hay `circuit` en s = 1,0 y 1,1; si s* < 1,0 se extrapola
+   con la recta de ese tramo y se marca ("extrapolado"). El ajuste de M(s) usa solo s = 1,0–1,3
+   (S_REJILLA). La linealidad de C(s) se comprueba solo en el caso 1 (ajuste lineal de los 4 puntos).
 3. Comparación con C(1) y con C(1)/M(1), σ(C/M) = |C/M|·√((σC/C)² + (σM/M)²).
 4. γ_C y γ_M de cada s.
 
@@ -55,6 +58,7 @@ SALIDA = RAIZ / "resultados" / "slc" / "a8"
 OPCIONES_SLC_QPU = {"incluir_sin_mitigar": False}  # = qpu/ejecutar_qpu.py, OPCIONES_SLC (lote v2)
 VARIANTE = "sin_ps_sin_trex"
 T_CASO = {1.15: "caso 1 (principal)", 1.0: "caso 2 (control)"}
+S_REJILLA = (1.0, 1.1, 1.2, 1.3)  # espejos que entran en el ajuste de M(s)
 
 
 def nombre_archivo(elemento, t, s, aleat, semilla):
@@ -150,21 +154,32 @@ def raiz_y_error(a, b, cov, objetivo=1.0):
     return float(s_est), float(math.sqrt(g @ cov @ g))
 
 
-def interpolar(puntos, s_est, sigma_s):
-    """puntos: lista ordenada de (s, C, σC). Devuelve dict o None si s_est cae fuera."""
+def _recta(si, ci, ei, sj, cj, ej, s_est, sigma_s):
+    w = (s_est - si) / (sj - si)
+    c = (1 - w) * ci + w * cj
+    pendiente = (cj - ci) / (sj - si)
+    e_interp = math.hypot((1 - w) * ei, w * ej)
+    e_s = abs(pendiente) * sigma_s
+    return {"C": c, "sigma": math.hypot(e_interp, e_s), "sigma_interpolacion": e_interp,
+            "sigma_por_s": e_s, "dC_ds": pendiente, "entre": [si, sj], "w": w, "extrapolado": False}
+
+
+def interpolar(puntos, s_est, sigma_s, extrapolar_abajo=False):
+    """puntos: lista ordenada de (s, C, σC). Devuelve dict o None si s_est cae fuera.
+    extrapolar_abajo=True (caso 2, instrucción del integrador 19:53): si s_est < primer punto, recta
+    del primer tramo, marcada con "extrapolado": True. (La misma fórmula sirve: w < 0.)"""
     for (si, ci, ei), (sj, cj, ej) in zip(puntos, puntos[1:]):
         if si <= s_est <= sj:
-            w = (s_est - si) / (sj - si)
-            c = (1 - w) * ci + w * cj
-            pendiente = (cj - ci) / (sj - si)
-            e_interp = math.hypot((1 - w) * ei, w * ej)
-            e_s = abs(pendiente) * sigma_s
-            return {"C": c, "sigma": math.hypot(e_interp, e_s), "sigma_interpolacion": e_interp,
-                    "sigma_por_s": e_s, "dC_ds": pendiente, "entre": [si, sj], "w": w}
+            return _recta(si, ci, ei, sj, cj, ej, s_est, sigma_s)
+    if extrapolar_abajo and len(puntos) >= 2 and s_est < puntos[0][0]:
+        (si, ci, ei), (sj, cj, ej) = puntos[0], puntos[1]
+        return {**_recta(si, ci, ei, sj, cj, ej, s_est, sigma_s), "extrapolado": True}
     return None
 
 
 def analizar():
+    from scipy.stats import chi2 as chi2_dist
+
     from comun.referencia import cargar_referencia
 
     datos = {}
@@ -199,13 +214,16 @@ def analizar():
             print(f"  espejo s={s:.2f}: M {m:.4f} ± {e:.4f}  γ_M {g:.3f} (γ² {g * g:.3f})")
         for s, c, e, g, _ in pc:
             print(f"  circuit s={s:.2f}: C {c:.4f} ± {e:.4f}  γ_C {g:.3f} (γ² {g * g:.3f})")
-        if len(pm) < 3:
+        pm_aj = [p for p in pm if p[0] in S_REJILLA]  # el ajuste usa SOLO los 4 espejos de la rejilla
+        if len(pm_aj) != len(pm):
+            print(f"  espejos fuera de la rejilla, NO entran en el ajuste: {[p[0] for p in pm if p not in pm_aj]}")
+        if len(pm_aj) < 3:
             print("  faltan espejos para el ajuste (≥ 3)")
             salida["casos"][str(t)] = caso
             continue
-        a, b, cov, res, chi2, gl = ajuste_lineal([p[0] for p in pm], [p[1] for p in pm], [p[2] for p in pm])
+        a, b, cov, res, chi2, gl = ajuste_lineal([p[0] for p in pm_aj], [p[1] for p in pm_aj],
+                                                 [p[2] for p in pm_aj])
         s_est, sig_s = raiz_y_error(a, b, cov)
-        from scipy.stats import chi2 as chi2_dist
         p_valor = float(chi2_dist.sf(chi2, gl)) if gl > 0 else float("nan")
         aviso_lineal = bool(gl > 0 and (p_valor < 0.05 or np.any(np.abs(res) > 2)))
         caso["ajuste"] = {"a": a, "b": b, "cov": cov.tolist(), "residuos_sigma": res.tolist(),
@@ -215,14 +233,24 @@ def analizar():
         print(f"  ajuste M = {a:.4f} + {b:.4f}·s; residuos (σ) {np.round(res, 2).tolist()}; "
               f"χ²/gl {chi2:.2f}/{gl} (p {p_valor:.2f})" + ("  ¡AVISO: NO LINEAL? PREGUNTAR!" if aviso_lineal else ""))
         print(f"  s* = {s_est:.4f} ± {sig_s:.4f}  (|s* − 1| = {abs(s_est - 1) / sig_s:.2f}σ)")
+        if t == 1.15 and len(pc) >= 3:  # linealidad de C(s): solo en el caso 1 (integrador, 19:53)
+            ac, bc, _, rc, chi2c, glc = ajuste_lineal([p[0] for p in pc], [p[1] for p in pc], [p[2] for p in pc])
+            pc_val = float(chi2_dist.sf(chi2c, glc)) if glc > 0 else float("nan")
+            caso["linealidad_C"] = {"a": ac, "b": bc, "residuos_sigma": rc.tolist(), "chi2": chi2c, "gl": glc,
+                                    "p_valor": pc_val,
+                                    "aviso_no_lineal": bool(glc > 0 and (pc_val < 0.05 or np.any(np.abs(rc) > 2)))}
+            print(f"  linealidad C(s): C = {ac:.4f} + {bc:.4f}·s; residuos (σ) {np.round(rc, 2).tolist()}; "
+                  f"χ²/gl {chi2c:.2f}/{glc} (p {pc_val:.2f})")
         if len(pc) >= 2:
-            ip = interpolar([(s, c, e) for s, c, e, _, _ in pc], s_est, sig_s)
+            # Caso 2: solo circuit en s = 1,0 y 1,1; extrapolación lineal si s* < 1,0 (integrador, 19:53).
+            ip = interpolar([(s, c, e) for s, c, e, _, _ in pc], s_est, sig_s, extrapolar_abajo=(t == 1.0))
             caso["C_estrella"] = ip
             if ip is None:
                 print(f"  s* fuera de las s con circuit {[p[0] for p in pc]}: no se extrapola (PREGUNTAR)")
             else:
                 print(f"  C(s*) = {ip['C']:.4f} ± {ip['sigma']:.4f} (interp. {ip['sigma_interpolacion']:.4f} "
-                      f"⊕ s* {ip['sigma_por_s']:.4f}), entre s = {ip['entre']}")
+                      f"⊕ s* {ip['sigma_por_s']:.4f}), tramo s = {ip['entre']}"
+                      + ("  [EXTRAPOLADO por debajo de 1,0]" if ip["extrapolado"] else ""))
         c1 = next((p for p in pc if p[0] == 1.0), None)
         m1 = next((p for p in pm if p[0] == 1.0), None)
         if c1 and m1:
@@ -265,7 +293,7 @@ def analizar():
         ruta = SALIDA / f"resumen_v{k}.json"
         k += 1
     ruta.write_text(json.dumps(salida, indent=1, ensure_ascii=False), encoding="utf-8")
-    print("guardado:", ruta.relative_to(RAIZ))
+    print("guardado:", ruta.relative_to(RAIZ) if ruta.is_relative_to(RAIZ) else ruta)
 
 
 def main():
