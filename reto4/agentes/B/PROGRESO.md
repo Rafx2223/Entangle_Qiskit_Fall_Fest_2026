@@ -106,4 +106,18 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Bases de medida (`get_measurement_bases`): con la regla del vigilante, 1 (Z) en los dos circuitos;
   si se midieran los K mayores términos: 10 → 6 bases, 30 → 16, 100 → 35 (espejo corto, `b3_clasico`).
 - B3 marcada: espejo corto ≈ 1 con el modelo inyectado (1,018 ± 0,012) y fila de PNA de `circuit`.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 15:34 · B3 · pipeline PNA · commit `a6d92ed`
+- **Para C:** `src/pna/pipeline.py` → `preparar_items(program, boxed_circuit, observable_isa, modelo,
+  backend, layout=..., observable=..., boxed_espejo=..., boxed_espejo_corto=..., num_randomizations=...)`
+  y `posprocesar(resultado, metadatos, resultado_aprendizaje)`, con el contrato v2 (espejos opcionales →
+  None; layout comprobado en los tres circuitos con la función de A; error claro si falta `layout` u
+  `observable`). Opciones extra: `num_randomizations_sin_mitigar` (512), `max_err_terms` /
+  `max_obs_terms` (1000), `num_processes` (4). Crear `QuantumProgram(shots=1, noise_maps=modelo)`.
+- 2 elementos por circuito (mitigado: Õ diagonal en base Z, 2048 × 1; sin mitigar: Z6Z7 en Z, 512 × 1),
+  `noise_scales` = 0 en todas las refs. Si los términos X/Y del top 10 de Õ pesan > 5 % de ‖Õ‖₁,
+  `preparar_items` lanza ValueError (hay que preguntar).
+- Parte clásica: ~20 s por circuito (multiproceso: `if __name__ == "__main__":`). Uso de ejemplo:
+  `src/pna/b3_prueba.py`.
+- Cifras: espejo corto 1,018 ± 0,012 (sin mitigar 0,840); `circuit` 0,738 ± 0,021 (exacto 0,695, 2,0 σ).
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
