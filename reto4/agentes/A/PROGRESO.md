@@ -212,5 +212,8 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
   Executor 4337 s (72 min) para 1 elemento. Aviso en la salida: «Reached user-specified time out of
   60 seconds!»: alguna cota de SLC del espejo agotó `timeout=60` (laboratorio). Las cotas no
   terminadas valen 2 (conservadoras), así que γ puede estar sobreestimado, sin sesgo. Para A5.
+- ~14:52 · Terminó **espejo s1235 (solo mitigado)**: SLC **1,0229 ± 0,0440** (0,52σ de 1). 4353 s.
+  Dos avisos de timeout de 60 s, pero el mismo γ = 4,1157. Media de 1235 y 1236: 1,0330 ± 0,0311
+  (1,06σ). Falta la semilla 1234 (va con el sin mitigar, 2 elementos).
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
