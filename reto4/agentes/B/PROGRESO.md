@@ -223,4 +223,11 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - **PNA node sin TREX: espejo corto 1,0045 ± 0,0053; `circuit` 0,7145 ± 0,0074.** Curva K' converge desde
   K' ≈ 30. TREX sobrecorrige (espejo 1,08–1,20): no usarlo. Tabla en `INFORME.md`.
 - B6 marcada. Pendiente de la persona: apuntar los dos IDs en `results/jobs.json` de la raíz.
+
+## 20:20 · Figura de la curva en hardware y LaTeX (opción «a» del vigilante)
+- `src/pna/b6_figura_hw.py` → `resultados/pna/figuras/b6_curva_hw.png`: PNA node/edge sin TREX frente a
+  K', con las bandas de SLC del mismo chip (lote rafa_2, Executor dc5funthdvas73br3q30: `circuit` edge+TREX
+  0,696 ± 0,011, node sin TREX 0,699 ± 0,012; espejo corto 0,992 / 0,988). Sin exacto (datos de hardware).
+- `agentes/B/pna_tex/pna_b2_b3.tex`: sección B6 (qué se lanzó, tabla, figura, lectura). Compilado: 7 páginas.
+- `results/jobs.json` (raíz) sigue modificado sin commit por la persona → no puedo hacer push.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

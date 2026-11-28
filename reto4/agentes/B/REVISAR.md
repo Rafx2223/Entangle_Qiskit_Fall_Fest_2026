@@ -185,6 +185,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   (`resultados/pna/figuras/`) y añadirla al LaTeX; (b) investigar en local por qué TREX sobrecorrige
   (sin QPU, con los datos en bruto ya guardados); (c) nada más hasta el cierre.
 - Recomendación: (a) y luego (b).
+- **Respuesta (20:14, el vigilante):** «a». Hecho. Sigue sin respuesta lo de `results/jobs.json`.
 
 ## 19:26 · B6 · ejecución en hardware: quién la lanza y cómo · RESPONDIDA (19:32, lo lanza la persona)
 - La ejecución única está preparada y probada en local (INFORME, «Ejecución única propuesta»).
