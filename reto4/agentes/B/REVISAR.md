@@ -177,6 +177,16 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
+## 19:10 · B6 · cómo seguir · PENDIENTE
+- Hecho: pipeline con K, análisis del sesgo y `circuit` con 10 000 términos y K = 10 (0,7274 ± 0,0212).
+  Falta la validación del punto 3 con el modelo real (Kingston), que `simulador_con_modelo` no admite;
+  sin ella, B6 no lleva LISTO PARA SINCRONIZAR.
+- Opciones: (a) simulador propio en `src/pna/` (PauliLindbladError de 14 qubits por capa) y validar
+  Kingston con K = 10 y 30, luego Fez; (b) cerrar B6 sin esa validación, con la recomendación de no
+  lanzar PNA en hardware; (c) preparar y probar en local la «prueba atrevida» (K = 1000, todo Õ con
+  1000 términos, reparto de disparos por peso) para que C la lance.
+- Recomendación: (b) (o (a) si se quiere la validación formal).
+
 ## 18:11 · B6 · ¿simular `circuit` con max_obs = 10 000 y K = 30? · RESPONDIDA (18:14, el vigilante: K = 10, «venga lánzalo»)
 - Tras el análisis en FakeTorino (INFORME, «B6 · ¿De dónde sale el sesgo?»): la causa probable es la
   truncación de Õ (`max_obs_terms`) + X/Y sin medir. Confirmarlo: simular `circuit` (semilla 1234) con
