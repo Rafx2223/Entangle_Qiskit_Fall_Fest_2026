@@ -248,5 +248,22 @@ falta validar el espejo completo con 15 qubits (simulaciones en curso hasta las 
   - Recomendación en `INFORME.md`: `bias_tolerance = 0,001`, `timeout = 60`.
 - `INFORME.md`: tabla con sin mitigar (A3), SLC espejo corto, SLC espejo completo (2 semillas);
   fila de `circuit` pendiente de los bloques.
+
+## 28/11/2026 15:50 · A4 y A5 (reducido) hechas
+
+- ~15:45 · Terminaron los 5 bloques de `circuit` (706 s de Executor cada uno; ~0,34 s/disparo con 5
+  procesos a la vez). `src/slc/juntar_circuit.py` → `resultados/slc/15q_circuit_combinado.json`:
+  - **SLC `circuit`: 0,6933 ± 0,0182** (8192 aleatorizaciones; bloques 0,7321 / 0,6430 / 0,6832 /
+    0,7147, desv. 0,039); |error| de calibración **0,0020 (0,11σ)**.
+  - Sin mitigar: 0,6318 ± 0,0171 (|error| 0,064).
+  - **Revisión:** sin mitigar con el Executor (ruido tras cada CZ) frente a A3 (circuito compacto,
+    ruido tras cada capa, 0,6162 ± 0,0021): **0,91σ**. Las dos inyecciones son equivalentes.
+- **A4 hecha** con el criterio del vigilante: espejo mitigado compatible con 1 a 2σ (completo
+  1,0330 ± 0,0311, 1,06σ, 2 semillas; corto 1,0145 ± 0,0130, 1,1σ) y fila de SLC para `circuit`.
+  Sin entrada `LISTO PARA SINCRONIZAR` por instrucción del vigilante (solo subir resultados).
+- **A5 hecha en versión reducida** (decidida por el vigilante): configuración recomendada en
+  `INFORME.md` (`bias_tolerance = 0,001`, `timeout = 60`), justificada con γ²; tabla calculada de
+  aleatorizaciones, ahora con `circuit`: σ = 1,65, k(0,02) ≈ 6 800, k(0,01) ≈ 27 200.
+- Siguiente: terminar el bucle de revisión y apuntar sus preguntas; A6 desde las 16:30.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
