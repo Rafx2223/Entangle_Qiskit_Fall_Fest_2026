@@ -415,7 +415,7 @@ Preguntas de la revisión en `REVISAR.md`.
   debajo de 1,0 y lo marca (`"extrapolado": true`); en el caso 1 añade el ajuste lineal de C(s)
   (residuos, χ²/gl, p). Probado de punta a punta con archivos sintéticos.
 
-## 28/11/2026 20:03 · A8 · espejos cortos hechos: s* de los dos casos (antes de los `circuit`)
+## 28/11/2026 20:01 · A8 · espejos cortos hechos: s* de los dos casos (antes de los `circuit`)
 
 - 8 espejos cortos (19:39–20:00, de 1 en 1, todos código 0; ~2,5 min cada uno). Pico de memoria de un
   proceso 4,9 GB (6,5 GB privada; mínimo disponible 0,4 GB, en el primero). `resultados/slc/a8/`,
@@ -433,6 +433,6 @@ Preguntas de la revisión en `REVISAR.md`.
   χ²/gl 0,57/2 (p 0,75). **s* = −0,19 ± 11,4: no determinado** (pendiente compatible con 0).
 - Lectura: las dos pendientes son compatibles entre sí (0,9σ) y con A7 (~0,13 entre s = 0,8 y 1,2),
   pero con 4096 × 1 y la rejilla 1,0–1,3 la pendiente de M(s) solo se mide a ~1,3σ en el mejor caso.
-  PREGUNTA en `REVISAR.md` (20:03) sobre el caso 2.
-- **Lanzados (20:03, de 1 en 1):** `circuit` caso 1, s = 1,0 / 1,2 / 1,1 / 1,3 (semillas 411–414), y
+  PREGUNTA en `REVISAR.md` (20:01) sobre el caso 2.
+- **Lanzados (20:01, de 1 en 1):** `circuit` caso 1, s = 1,0 / 1,2 / 1,1 / 1,3 (semillas 411–414), y
   después caso 2, s = 1,0 / 1,1 (415–416). Los del caso 2 se pueden quitar antes de que empiecen.

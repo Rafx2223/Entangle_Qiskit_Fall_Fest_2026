@@ -338,7 +338,7 @@ tardar bastante más. Hay ~2,3 GB de memoria disponible (comprometida 24,3/27,1 
 (semilla 409) detrás de los 8. Regla fijada antes de ver los espejos: `circuit` t = 1,0, s = 0,9
 **solo si s* del caso 2 < 1,0**, para interpolar entre 0,9 y 1,0.
 
-## 28/11/2026 20:03 · A8 · caso 2: s* no determinado · **PENDIENTE**
+## 28/11/2026 20:01 · A8 · caso 2: s* no determinado · **PENDIENTE**
 
 **Qué pasa.** Con los 4 espejos del caso 2 (t = 1,0) la pendiente del ajuste es 0,008 ± 0,070
 (compatible con 0) y **s* = −0,19 ± 11,4**. Con la instrucción de las 19:56 habría que extrapolar
