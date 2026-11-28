@@ -133,3 +133,6 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   de A, que solo leería); (c) autorizas que yo traiga solo las carpetas comunes con
   `git checkout origin/agente-a-slc -- src/comun resultados/comun` (solo lo que necesito para B3; son
   carpetas de A, así que es escribir fuera de las mías).
+- **Respuesta (15:00, el vigilante):** «Van a fusionar A en main ya». Sigue abierto quién trae `main`
+  a `agente-b-pna`: (a) una persona hace el merge en mi rama; (b) me autorizas
+  `git merge --no-edit origin/main` cuando `origin/main` tenga `src/comun/`. Espero.
