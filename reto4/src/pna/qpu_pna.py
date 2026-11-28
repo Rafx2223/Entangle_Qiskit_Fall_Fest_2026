@@ -61,7 +61,7 @@ if VERSION == "v2":
     RUTA_JOBS = CARPETA / "jobs_pna_v2.json"
     ALEAT_APRENDIZAJE = 64
     CADENA_NUEVA = True  # elegir_cadena de C (qpu/elegir_qubits.py) con la calibración del momento
-elif VERSION == "v3":
+elif VERSION in ("v3", "v4"):
     # v3 (integrador, 28/11 ~23:50): configuración de PNA de la v2 + HERMANOS rx = 3π/16 y 5π/16
     # (qpu/REGLA_HERMANOS.md), en la misma cuenta, cadena y aprendizaje que el lote SLC hermanos_1
     # (se reutiliza su NoiseLearnerV3: resultados/pna/qpu/jobs_pna_v3.json lo lleva ya apuntado).
@@ -69,7 +69,7 @@ elif VERSION == "v3":
     OPCIONES = dict(max_err_terms=10_000, max_obs_terms=50_000, search_step=8, num_processes=8, K=30,
                     num_randomizations=2048, num_randomizations_base_extra=32,
                     num_randomizations_sin_mitigar=64, variantes_K=(1, 10, 30))
-    RUTA_JOBS = CARPETA / "jobs_pna_v3.json"
+    RUTA_JOBS = CARPETA / f"jobs_pna_{VERSION}.json"  # v4: confirmación (cuenta3), aprendizaje del lote SLC confirmacion_1
     ALEAT_APRENDIZAJE = None
     CADENA_NUEVA = False
 else:
@@ -80,7 +80,7 @@ else:
     CADENA_NUEVA = False
 
 
-HERMANOS = {"hermano_3pi16": (3 / 16, 0.837844), "hermano_5pi16": (5 / 16, 0.541565)} if VERSION == "v3" else {}
+HERMANOS = {"hermano_3pi16": (3 / 16, 0.837844), "hermano_5pi16": (5 / 16, 0.541565)} if VERSION in ("v3", "v4") else {}
 MARGEN_S, FACTOR_REAL = 30, 1.3  # uso real ≈ 1,26 × la estimación en hermanos_1 (169 s frente a 134 s)
 
 

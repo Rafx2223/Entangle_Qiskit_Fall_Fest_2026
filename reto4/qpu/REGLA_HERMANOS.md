@@ -77,6 +77,34 @@ reutilizando el aprendizaje y la cadena del lote SLC hermanos_1 (misma cuenta).
 - Si la ejecución v3 no se hace o falla: PNA con la regla de B (espejo corto más cerca de 1), como en
   estimacion_final.py a las 23:35.
 
+## Regla v3 y ejecución de CONFIRMACIÓN (fijadas 29/11 ~00:45, ANTES de cualquier dato nuevo)
+Contexto, dicho tal cual: a las 00:15, conociendo ya el exacto y la nota 60,8, se corrigieron dos fallos de
+la regla anterior (condición de signo en vez de significancia; sesgo estimado por separado en cada método
+aunque comparten chip y modelo) y se envió 0,6953 (nota 100). Esta ejecución sirve para comprobar esa
+corrección con datos que el método no ha visto.
+
+Ejecución (cuenta3): (1) SLC + hermanos con aprendizaje NUEVO en una cadena DISTINTA (se excluyen los 15
+qubits de la cadena [28..46]); (2) PNA + hermanos (v4) reutilizando ese aprendizaje y esa cadena.
+
+Variantes FIJAS (las elegidas por los hermanos anteriores; no se vuelven a elegir): SLC edge_trex;
+PNA node_sin_trex.
+
+Regla v3 (valor final):
+1. Sesgo interpolado en π/4 de cada ejecución con hermanos: b = (b(3π/16) + b(5π/16)) / 2, σ = ½·√(σ₁² + σ₂²).
+2. Sesgo conjunto b̂ = media ponderada (1/σ²) de TODAS las ejecuciones con hermanos (SLC y PNA, antiguas y
+   nueva), con σ inflada por √(χ²/gl) si > 1.
+3. Se corrige si |b̂| > 2σ(b̂) (significancia; sin condición de signo).
+4. Valor = combinado de SLC (edge_trex, |M−1| ≤ 0,05, todas las ejecuciones) y PNA (node_sin_trex, ídem),
+   efectos aleatorios entre métodos (τ = 0 si son compatibles), menos b̂ si toca; σ total = σ ⊕ σ(b̂).
+
+Criterios de CONFIRMACIÓN (sin exacto del objetivo):
+- C1 · Reproducibilidad: el sesgo conjunto SOLO de la ejecución nueva es compatible (≤ 2σ) con el de las
+  anteriores (−0,0104 ± 0,0025).
+- C2 · Signo y tamaño: el sesgo nuevo es negativo y significativo (> 2σ) por sí solo.
+Si C1 y C2 se cumplen, la corrección queda confirmada. Si C1 falla, no es reproducible: se informa y el
+valor defendible es el de la regla sin corrección. Evaluación final (solo informativa, después): |valor − exacto|.
+No se envía nada al grader sin decisión explícita del equipo.
+
 ## Lo que NO se hará
 - Mirar el exacto del objetivo para elegir, ni el grader.
 - Añadir candidatas, cambiar el orden o el umbral después de ver los hermanos.
