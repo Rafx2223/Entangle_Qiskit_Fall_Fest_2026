@@ -4,6 +4,10 @@
 - **Escribes solo en:** `qpu/`, `resultados/qpu/`, `agentes/C/`, `INSTRUCCIONES_QPU.md`
 - **Tus registros:** `agentes/C/PROGRESO.md`, `agentes/C/REVISAR.md`, `agentes/C/INFORME.md`
 - **Contrato que usas:** `INTERFAZ.md`, secciones 2 y 4.
+- **Excepción a la regla 7 de `CLAUDE.md` (solo agente C):** puedes subir tu rama con
+  `git push origin agente-c-qpu`, justo después de un commit y con `git status` limpio. Solo esa
+  orden exacta: nunca otra rama, nunca `upstream`, nunca `--force`. `pull`, `merge` y `rebase`
+  siguen prohibidos.
 
 Tú **no** ejecutas nada en la QPU: escribes y pruebas con backends falsos los scripts que lanzará
 una persona. Hasta que lleguen `src/comun/`, `src/slc/pipeline.py` y `src/pna/pipeline.py` (los
@@ -16,7 +20,7 @@ Si no te queda ninguna tarea que no dependa de ellos, avisa al vigilante y esper
 - [x] **C1 · Arranque.** Comprobar que estás en la rama `agente-c-qpu` (si no existe:
       `git switch -c agente-c-qpu`). Ejecutar `src\comprobar_entorno.py`. Primer commit.
       *Hecho cuando*: `ENTORNO OK` y hay commit.
-- [ ] **C2 · `qpu/elegir_qubits.py`.** Con un `backend` como argumento, elige la mejor cadena lineal
+- [x] **C2 · `qpu/elegir_qubits.py`.** Con un `backend` como argumento, elige la mejor cadena lineal
       de 15 qubits según el error de CZ y de lectura. Probar con `FakeTorino`, `FakeFez` y
       `FakeMarrakesh`.
       *Hecho cuando*: devuelve una cadena válida (conectada, 15 qubits) en los tres.

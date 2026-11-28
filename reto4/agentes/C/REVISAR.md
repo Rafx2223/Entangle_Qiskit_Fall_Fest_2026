@@ -3,7 +3,10 @@
 Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora · tarea ·
 **PENDIENTE** o **RESPONDIDA** · la pregunta · las opciones · (cuando llegue) la respuesta y quién decidió.
 
-## 2026-11-28 12:05 · C2 · **PENDIENTE**
+## 2026-11-28 12:05 · C2 · **RESPONDIDA**
+**Respuesta (vigilante, en el chat):** «Opción 1 (ponderada ×8)». Se usa
+`8·Σ −ln(1−e_CZ) + Σ −ln(1−e_lect)`, búsqueda exhaustiva, descartando error ≥ 0,5 o sin dato.
+
 **Pregunta:** ¿con qué función de coste se elige «la mejor cadena lineal de 15 qubits según el error
 de CZ y de lectura»? `AGENTE.md` no dice cómo combinar los dos errores.
 
