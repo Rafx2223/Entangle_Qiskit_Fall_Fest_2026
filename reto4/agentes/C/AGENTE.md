@@ -4,10 +4,19 @@
 - **Escribes solo en:** `qpu/`, `resultados/qpu/`, `agentes/C/`, `INSTRUCCIONES_QPU.md`
 - **Tus registros:** `agentes/C/PROGRESO.md`, `agentes/C/REVISAR.md`, `agentes/C/INFORME.md`
 - **Contrato que usas:** `INTERFAZ.md`, secciones 2 y 4.
-- **Excepción a la regla 7 de `CLAUDE.md` (solo agente C):** puedes subir tu rama con
-  `git push origin agente-c-qpu`, justo después de un commit y con `git status` limpio. Solo esa
-  orden exacta: nunca otra rama, nunca `upstream`, nunca `--force`. `pull`, `merge` y `rebase`
-  siguen prohibidos.
+- **Excepción a la regla 7 de `CLAUDE.md` y al prompt del bucle (solo agente C; la decidió el
+  vigilante el 28/11/2026):** esta excepción manda sobre el «nunca hagas git push» del prompt.
+  - **Push:** sube tu rama con `git push origin agente-c-qpu` justo después de cada commit, con
+    `git status` limpio en tus carpetas. Solo esa orden exacta: nunca otra rama, nunca `upstream`,
+    nunca `--force`/`-f`.
+  - **Pull request:** si todavía no hay un PR abierto de `agente-c-qpu` hacia `main` en
+    `origin` (`Rafx2223/Entangle_Qiskit_Fall_Fest_2026`), ábrelo una sola vez con
+    `gh pr create --repo Rafx2223/Entangle_Qiskit_Fall_Fest_2026 --base main --head agente-c-qpu`
+    y un título y una descripción en español que resuman tus tareas hechas. Después, cada push
+    actualiza ese mismo PR: no abras otro. **Nunca** lo fusiones (`gh pr merge`), ni lo cierres, ni
+    abras PR hacia `upstream` (el repositorio oficial). Si `gh` no está instalado o no tiene sesión
+    iniciada, no intentes arreglarlo: avisa al vigilante (sección 8 de `CLAUDE.md`) y sigue con tus tareas.
+  - `pull`, `merge` y `rebase` siguen prohibidos.
 
 Tú **no** ejecutas nada en la QPU: escribes y pruebas con backends falsos los scripts que lanzará
 una persona. Hasta que lleguen `src/comun/`, `src/slc/pipeline.py` y `src/pna/pipeline.py` (los
