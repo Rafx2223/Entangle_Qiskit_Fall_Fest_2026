@@ -31,3 +31,15 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - Push: `AGENTE.md` permite ahora `git push origin agente-c-qpu` con `git status` limpio, pero el
   `.claude/` sin seguir (no es mío) hace que no esté limpio, así que **no subo** la rama.
 - Siguiente: C3 (`qpu/ejecutar_qpu.py`, con sustitutos).
+
+## 2026-11-28 12:15–12:25 · C3 · Revisión de la API (parado por una pregunta)
+- Leídos `material/SLC_magnetization_partner_lab.ipynb` y `material/noise_busters.ipynb`, que muestran
+  el flujo encajonado → `NoiseLearnerV3` → `samplomatic.build` → `QuantumProgram` → `Executor`.
+- Firmas comprobadas (runtime 0.52.1): `NoiseLearnerV3(mode, options)`, `.run(instructions, dry_run=False)`;
+  `Executor(mode, options)`, `.run(program, dry_run=False)`. El `dry_run` de runtime es del servidor:
+  no lo usamos, nuestro `DRY_RUN` será local. `QuantumProgram(shots, items, noise_maps, ...)`,
+  `append_samplex_item(circuit, samplex, samplex_arguments, *, shape, chunk_size)`.
+  `FakeTorino()` no recibe argumentos (no admite `use_fractional_gates`).
+- **Bloqueo:** `NoiseLearnerV3Options` rechaza `post_selection` (`Extra inputs are not permitted`).
+  Su sustituto es `bit_flip_checks.{pre_circuit, post_circuit}`. Lo he preguntado (REVISAR.md,
+  12:25, PENDIENTE). No avanzo con C3 hasta que llegue la respuesta.
