@@ -38,5 +38,46 @@
       }
     },
     "nota": "reutilizado del lote SLC hermanos_1 (misma cuenta cuenta2 y cadena)"
+  },
+  "executor": {
+    "job_id": "dc5lo0eq4uuc73aag6ag",
+    "backend": "ibm_kingston",
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "fecha": "2026-11-28T23:56:01+01:00",
+    "shots": 64,
+    "opciones": {
+      "max_err_terms": 10000,
+      "max_obs_terms": 50000,
+      "search_step": 8,
+      "num_processes": 8,
+      "K": 30,
+      "num_randomizations": 2048,
+      "num_randomizations_base_extra": 32,
+      "num_randomizations_sin_mitigar": 64,
+      "variantes_K": [
+        1,
+        10,
+        30
+      ]
+    },
+    "disparos": 665600,
+    "elementos": 69,
+    "metadatos": "resultados/pna/qpu/metadatos_20261128_235556.json"
   }
 }

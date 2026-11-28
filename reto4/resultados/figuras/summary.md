@@ -14,4 +14,5 @@ Exacto (statevector, solo referencia): 0.6953. Combinación: `combinado_20261128
 | rafa_3 (`dc5gehlhdvas73br4drg`) | ibm_kingston | no medido | 0.6359 ± 0.0083 | 0.6696 ± 0.0088 | 0.0258 | 0.9792 (2.7σ) | sí |
 | PNA v1 (`dc5i7sanj2vs73dlie1g`, otro método, fuera del combinado) | ibm_kingston | — | — | 0.7145 ± 0.0074 (node_sin_trex) | 0.0192 | 1.0045 | — |
 | PNA v2 (`dc5jbrmq4uuc73aad3k0`, otro método, fuera del combinado) | ibm_kingston | — | — | 0.7022 ± 0.0042 (node_trex) | 0.0069 | 1.0019 | — |
+| PNA v3 (`dc5lo0eq4uuc73aag6ag`, otro método, fuera del combinado) | ibm_kingston | — | — | 0.7302 ± 0.0043 (node_trex) | 0.0349 | 1.0160 | — |
 | **COMBINADO** | — | — | — | **0.6842 ± 0.0031** | **0.0111** | χ²/gl = 1.50 | 7 válidas |

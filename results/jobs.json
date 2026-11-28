@@ -264,5 +264,31 @@
       46
     ],
     "registro_detallado": "reto4/resultados/qpu/lote/hermanos_1/jobs.json"
+  },
+  {
+    "job_id": "dc5lo0eq4uuc73aag6ag",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T23:56:01+01:00",
+    "tipo": "Executor (reto 4, PNA v3 + hermanos 3π/16 y 5π/16, cuenta2; aprendizaje reutilizado dc5l4e6q4uuc73aafbc0)",
+    "disparos": 665600,
+    "elementos": 69,
+    "layout": [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      36,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna_v3.json"
   }
 ]

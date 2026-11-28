@@ -1,0 +1,182 @@
+{
+  "fecha": "2026-11-29T00:05:13.489326+01:00",
+  "metodo": "Estimación final combinando MÉTODOS independientes (SLC y PNA) con sus barras sistemáticas.\n\nSin exacto del objetivo y sin grader. Cada método entra con SU propia regla, ya fijada antes:\n  - SLC: regla v2 de combinar.py (edge+TREX, espejo corto |M − 1| ≤ 0,05), validada con los hermanos\n    (qpu/REGLA_HERMANOS.md: edge+TREX elegida, sin corrección). Media ponderada de las ejecuciones,\n    con el error inflado por sqrt(χ²/gl) si χ²/gl > 1.\n  - PNA: regla del agente B (posprocesado más reciente de cada Executor; variante node con o sin TREX\n    cuyo espejo corto esté más cerca de 1), con la misma ventana |M − 1| ≤ 0,05. Media ponderada de las\n    ejecuciones con la misma inflación por χ².\nCombinación entre métodos: efectos aleatorios (DerSimonian–Laird). Si los métodos discrepan más que sus\nbarras, se estima una varianza sistemática τ² entre métodos y se suma a cada uno: ningún método\ndomina solo porque su barra estadística sea pequeña, y la barra final incluye la discrepancia.\nSe imprimen también el efecto fijo y cada método por separado (análisis de sensibilidad).\n\nUso (desde reto4/):  .venv/bin/python qpu/estimacion_final.py\n",
+  "SLC": {
+    "valor": 0.68419846635475,
+    "error": 0.0038038761640374836,
+    "chi2_gl": 1.4956435994094326,
+    "n": 7,
+    "ejecuciones": [
+      [
+        "dc5fi4dhdvas73br3c2g",
+        "ibm_fez",
+        0.9835532864793963,
+        0.7138218526882318,
+        0.022250323697046014,
+        true
+      ],
+      [
+        "dc5funthdvas73br3q30",
+        "ibm_kingston",
+        0.9920316622959635,
+        0.6962532499093744,
+        0.010670073273851534,
+        true
+      ],
+      [
+        "dc5gehlhdvas73br4drg",
+        "ibm_kingston",
+        0.9791788272940022,
+        0.6695593941533446,
+        0.008845332662255751,
+        true
+      ],
+      [
+        "dc5gsamq4uuc73aa95r0",
+        "ibm_kingston",
+        1.009266879938649,
+        0.6871317840942794,
+        0.007422652994480947,
+        true
+      ],
+      [
+        "dc5h57ts2omc738gotlg",
+        "ibm_kingston",
+        0.9883633475436392,
+        0.6770136672019494,
+        0.006972129393048068,
+        true
+      ],
+      [
+        "dc5hu02nj2vs73dlho60",
+        "ibm_kingston",
+        0.9753150573518599,
+        0.6923009916329713,
+        0.006429728152530552,
+        true
+      ],
+      [
+        "dc5l78uq4uuc73aafeq0",
+        "ibm_kingston",
+        0.9613554900747822,
+        0.6794539311167291,
+        0.007699094554448982,
+        true
+      ]
+    ]
+  },
+  "PNA": {
+    "valor": 0.6874878268736659,
+    "error": 0.0075939884307723235,
+    "chi2_gl": 8.21977036785581,
+    "n": 3,
+    "ejecuciones": [
+      [
+        "dc5i7sanj2vs73dlie1g",
+        "ibm_kingston",
+        1.004498495718829,
+        0.7145168274304522,
+        0.007350303313921096,
+        true,
+        "node_sin_trex"
+      ],
+      [
+        "dc5jbrmq4uuc73aad3k0",
+        "ibm_kingston",
+        0.9710936230153575,
+        0.6807294241051953,
+        0.004039606337285473,
+        true,
+        "node_sin_trex"
+      ],
+      [
+        "dc5lo0eq4uuc73aag6ag",
+        "ibm_kingston",
+        0.9546262936173893,
+        0.6861151319864548,
+        0.00399219188453116,
+        true,
+        "node_sin_trex"
+      ]
+    ],
+    "regla_hermanos": {
+      "tabla": {
+        "node_trex": {
+          "sesgos": {
+            "hermano_3pi16": [
+              0.02802091266651463,
+              0.0035203305584052603
+            ],
+            "hermano_5pi16": [
+              0.03482297160505754,
+              0.004915786907858805
+            ]
+          },
+          "mae": 0.031421942135786085,
+          "mae_sigma": 0.0030231477041288406
+        },
+        "edge_trex": {
+          "sesgos": {
+            "hermano_3pi16": [
+              0.012811865809569611,
+              0.002543488721189256
+            ],
+            "hermano_5pi16": [
+              0.018887919328458902,
+              0.0034667311938840254
+            ]
+          },
+          "mae": 0.015849892569014257,
+          "mae_sigma": 0.0021498581374980023
+        },
+        "node_sin_trex": {
+          "sesgos": {
+            "hermano_3pi16": [
+              -0.024185190009397672,
+              0.003301687803089619
+            ],
+            "hermano_5pi16": [
+              6.49578420882646e-05,
+              0.004612816723741576
+            ]
+          },
+          "mae": 0.012125073925742968,
+          "mae_sigma": 0.0028363365665899348
+        },
+        "sin_ps_trex": {
+          "sesgos": {
+            "hermano_3pi16": [
+              -0.014604047935048325,
+              0.002402821622283419
+            ],
+            "hermano_5pi16": [
+              -0.003289877612884906,
+              0.0032267071758781862
+            ]
+          },
+          "mae": 0.008946962773966616,
+          "mae_sigma": 0.0020115411347631264
+        }
+      },
+      "menor_mae": "sin_ps_trex",
+      "elegida": "node_sin_trex",
+      "sesgo": -0.012060116083654704,
+      "sesgo_sigma": 0.0028363365665899348,
+      "corregir": false
+    }
+  },
+  "combinacion": {
+    "fijo": 0.6848582466032601,
+    "fijo_sigma": 0.003401056514352938,
+    "Q": 0.14998852894779927,
+    "gl": 1,
+    "p_homogeneidad": 0.6985463206909766,
+    "tau": 0.0,
+    "valor": 0.6848582466032601,
+    "sigma": 0.003401056514352938,
+    "pesos": {
+      "SLC": 0.7994199040464013,
+      "PNA": 0.2005800959535987
+    }
+  }
+}
