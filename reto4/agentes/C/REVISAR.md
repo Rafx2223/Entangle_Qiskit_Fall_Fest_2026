@@ -23,7 +23,11 @@ qubits con error ≥ 0,5 o sin dato):
    lectura por qubit). Más simple, da más peso relativo a la lectura.
 3. *Otra* (p. ej. ponderar con 16, el espejo, o minimizar el peor enlace).
 
-## 2026-11-28 12:25 · C3 · **PENDIENTE**
+## 2026-11-28 12:25 · C3 · **RESPONDIDA**
+**Respuesta (vigilante, en el chat, ~12:40):** «Opción 1 (post_circuit)». Se usa
+`bit_flip_checks={"post_circuit": {"enable": True, "strategy": "edge", "x_pulse_type": "rx"}}`,
+sin `pre_circuit`.
+
 **Pregunta:** la versión instalada de `qiskit-ibm-runtime` (0.52.1, la de `requirements.txt`)
 **no acepta** la opción `post_selection` de `NoiseLearnerV3` que pide C3.1. ¿Qué uso en su lugar?
 
@@ -46,3 +50,31 @@ dos partes equivale el antiguo `post_selection`.
 3. Instalar una versión anterior de runtime que acepte `post_selection`. Contra: cambia el entorno
    probado de todo el equipo y la API de los demás agentes; no lo recomiendo.
 4. Sin comprobaciones de inversión de bits en el aprendizaje.
+
+## 2026-11-28 12:45 · C3 · **PENDIENTE**
+Tres decisiones que necesito para escribir `qpu/_sustitutos.py` y `qpu/ejecutar_qpu.py`.
+
+**P1 · El contrato no cuadra (INTERFAZ.md §4).** `preparar_items(program, boxed_circuit, observable_isa,
+modelo, backend, **opciones)` recibe **un** circuito encajonado, pero debe añadir «espejo y circuit,
+mitigado y sin mitigar», y `posprocesar` devuelve `{"espejo": …, "circuit": …}`. El espejo y `circuit`
+son circuitos encajonados distintos (cada uno con su template y su samplex). Según A2, comparten las
+mismas 2 capas únicas, así que un solo aprendizaje sirve para los dos. Opciones (como INTERFAZ.md
+solo lo editan personas, la elegida tendría que quedar escrita allí para que A y B la cumplan):
+- a) *(recomendada)* `boxed_circuit` es un diccionario `{"espejo": boxed_espejo, "circuit": boxed_circuit}`:
+  una llamada por estrategia, y `posprocesar` queda tal cual.
+- b) Llamar a `preparar_items` y a `posprocesar` dos veces por estrategia (una por circuito), y que
+  `posprocesar` devuelva solo `{"valor", "error", "variantes"}` de ese circuito.
+- c) Cambiar la firma: `preparar_items(program, boxed_espejo, boxed_circuit, observable_isa, …)`.
+
+**P2 · ¿Qué cadena de qubits usa `ejecutar_qpu.py` en la QPU?**
+- a) *(recomendada)* `qpu/elegir_qubits.elegir_cadena(backend)` (C2, con el coste que decidiste),
+  calculada con las calibraciones del día.
+- b) `src/comun/preparacion.elegir_layout` (transpilador con `optimization_level=3`), la misma que usan A y B en simulador.
+
+**P3 · Aleatorizaciones y disparos de los sustitutos.** El `QuantumProgram` tiene un único `shots`
+(disparos por aleatorización) para todos los elementos, así que SLC y PNA tienen que compartirlo.
+Los valores reales los fijarán A y B en sus pipelines, pero los sustitutos y el plan del `DRY_RUN`
+necesitan unos provisionales.
+- a) *(recomendada)* Los del laboratorio SLC de `material/`: `num_randomizations=128`, `shots=64`,
+  marcados como provisionales.
+- b) Otros que indiques.
