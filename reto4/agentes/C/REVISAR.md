@@ -83,3 +83,28 @@ necesitan unos provisionales.
 - a) *(recomendada)* Los del laboratorio SLC de `material/`: `num_randomizations=128`, `shots=64`,
   marcados como provisionales.
 - b) Otros que indiques.
+
+## 2026-11-28 13:05 · C5 (y prueba de C4) · **PENDIENTE**
+**Pregunta:** C5 dice «ejecutar el Executor en local sobre el backend falso», pero así **no se puede**:
+- `Executor(mode=FakeTorino())` y `Executor(mode=AerSimulator.from_backend(FakeTorino()))` fallan con
+  `AerError: unknown instruction: rx`. Las medidas de post-selección (`AddPostSelectionMeasures(
+  x_pulse_type="rx")`) meten 20 × `rx(π/20)` por qubit, y FakeTorino no tiene `rx` (en la QPU se
+  consigue con `use_fractional_gates=True`). El único backend falso con `rx`, `FakeFractionalBackend`,
+  tiene 5 qubits y no tiene CZ.
+- Coste: la plantilla final tiene 24 qubits activos (15 más 9 espectadores) y 48 medidas. Una prueba con
+  2 elementos × 4 aleatorizaciones × 64 disparos en `AerSimulator(noise_model=NoiseModel.from_backend
+  (FakeTorino), basis_gates=…+rx, método MPS)` lleva más de 10 min y sigue en marcha. El tamaño
+  completo (6 elementos × 128 × 64 = 49 152 disparos) no es viable en este PC.
+- Además, `NoiseLearnerV3` no admite modo local (comprobado), así que el aprendizaje se sustituye por el
+  modelo sustituto, como ya prevé C5.
+
+**Opciones para la prueba local** (el script de QPU no cambia en ninguna):
+1. *Ruido de FakeTorino más `rx` ideal* (`AerSimulator` con `NoiseModel.from_backend(FakeTorino)` y
+   `rx` añadida a las puertas base), con tamaño reducido (p. ej. 4 aleatorizaciones). Lo más fiel, pero
+   puede tardar mucho (estoy midiendo cuánto).
+2. *Simulador ideal (sin ruido) más `rx`*, con tamaño reducido. Rápido; solo comprueba el cableado (el
+   espejo sin mitigar da 1 trivialmente).
+3. *Quitar las medidas de post-selección solo en la prueba local* (con el ruido de FakeTorino). Contra:
+   la prueba ya no usa la misma plantilla que la QPU.
+Y además: **¿qué tamaño reducido uso?** (propuesta: 4 aleatorizaciones por elemento; los disparos por
+aleatorización, 64, son los del sustituto).

@@ -75,3 +75,17 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - **No comprobado:** `modo_qpu()` (la rama real) no se puede ejecutar sin hardware; solo se ha
   revisado leyendo el código.
 - Siguiente: C4 (`qpu/posprocesar.py`) y C5 (prueba local de punta a punta).
+
+## 2026-11-28 12:52–13:05 · C4/C5 · posprocesado escrito; prueba local parada por una pregunta
+- `qpu/posprocesar.py` (C4): lee `qpu/jobs.json` o el archivo de jobs que se le pase; con la QPU
+  descarga los resultados (pide `QPU_PERMITIDO` e `IBM_INSTANCE`) y en local los carga de disco. Usa el
+  mismo pipeline que construyó los elementos (sustituto o real, según los metadatos), muestra primero
+  el espejo de SLC y de PNA (variantes node/edge, con y sin TREX) y luego `circuit` con 1 σ. Guarda
+  `resultados/qpu/posprocesado_*.json`. No llama a `check_result`. **No comprobado todavía**: su
+  «hecho cuando» depende de los resultados de C5.
+- `qpu/resultados_locales.py`: guardar y cargar el resultado del programa (npz por elemento) y el del
+  aprendizaje (JSON → `NoiseLearnerV3Results` con `from_generators`).
+- C5: el Executor local falla con `unknown instruction: rx` (las medidas de post-selección usan `rx`,
+  que FakeTorino no tiene). La alternativa más cercana (Aer con ruido de FakeTorino y `rx` ideal) es
+  muy lenta: 24 qubits activos, más de 10 min con 2 × 4 × 64 disparos y sigue en marcha (proceso en segundo
+  plano bf2jeok99). Pregunta en REVISAR.md (13:05, PENDIENTE). Parado hasta la respuesta.
