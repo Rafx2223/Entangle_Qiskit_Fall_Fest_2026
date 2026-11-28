@@ -78,6 +78,12 @@ INCLUIR_ESPEJO_CORTO = True       # espejo corto (4+4 pasos, ideal 1): decide en
 INCLUIR_ESPEJO_COMPLETO = False   # espejo completo (8+8 pasos, ideal 1): solo si sobra presupuesto
 PASOS_ESPEJO_CORTO = 4
 
+# HERMANOS (integrador, 28/11 ~20:30; regla en qpu/REGLA_HERMANOS.md): el mismo circuito con otro ángulo
+# de rx (mismas capas → mismo modelo de ruido), cuyo exacto sí se conoce. Solo si QPU_HERMANOS=si.
+# Cada hermano lleva la mitad de aleatorizaciones que `circuit` (solo el elemento mitigado).
+INCLUIR_HERMANOS = os.environ.get("QPU_HERMANOS", "").strip().lower() in ("si", "sí")
+HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16}  # ángulo de rx en unidades de π
+
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"
 
@@ -167,6 +173,11 @@ def preparar_problema(backend, layout, comun):
         circuitos["espejo"] = circuit_mirror
     if INCLUIR_ESPEJO_CORTO:
         circuitos["espejo_corto"] = espejo_corto()
+    if INCLUIR_HERMANOS:
+        from problema import NUM_QUBITS, NUM_TROTTER_STEPS, construct_ising_circuit
+
+        for nombre, fraccion in HERMANOS.items():
+            circuitos[nombre] = construct_ising_circuit(NUM_QUBITS, NUM_TROTTER_STEPS, fraccion * np.pi)
     encajonados, unicos = {}, {}
     for nombre, qc in circuitos.items():
         isa = comun.transpilar(qc, backend, layout)
@@ -219,7 +230,28 @@ def construir_programa(problema_, modelo, backend, pipelines):
             boxed_espejo=enc.get("espejo"), boxed_espejo_corto=enc.get("espejo_corto"),
             layout=problema_["layout"], observable=problema_["observable"], **opciones)
         metadatos[nombre]["_items_programa"] = list(range(antes, len(program.items)))
+    for nombre, fraccion in (HERMANOS.items() if INCLUIR_HERMANOS else ()):
+        antes = len(program.items)
+        clave = f"SLC_{nombre}"
+        metadatos[clave] = pipelines["SLC"].preparar_items(
+            program, enc[nombre], problema_["observable_isa"], modelo, backend,
+            layout=problema_["layout"], observable=problema_["observable"], elementos=("circuit",),
+            **{**OPCIONES_SLC, OPCION_ALEATORIZACIONES: max(1, NUM_RANDOMIZATIONS_SLC // 2)})
+        metadatos[clave]["_items_programa"] = list(range(antes, len(program.items)))
+        metadatos[clave]["hermano"] = {"nombre": nombre, "rx_en_pi": fraccion,
+                                       "exacto": exacto_hermano(fraccion)}
     return program, metadatos
+
+
+def exacto_hermano(fraccion):
+    """⟨Z6Z7⟩ exacto (Statevector) del hermano con rx = fraccion·π. Solo para los hermanos (regla 3)."""
+    from qiskit.quantum_info import Statevector
+
+    from problema import NUM_QUBITS, NUM_TROTTER_STEPS, build_problem, construct_ising_circuit
+
+    observable = build_problem()[2]
+    qc = construct_ising_circuit(NUM_QUBITS, NUM_TROTTER_STEPS, fraccion * np.pi)
+    return float(Statevector(qc).expectation_value(observable).real)
 
 
 # ------------------------------------------------------------------------ estimación de tiempo

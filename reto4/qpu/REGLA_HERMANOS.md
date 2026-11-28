@@ -6,7 +6,7 @@ Si algo de aquí cambia después de ver datos, se apunta como cambio, con fecha 
 
 ## Qué son los hermanos
 El mismo circuito que el objetivo (mismas capas de 2 qubits, profundidad, layout y observable Z6Z7),
-cambiando SOLO el ángulo de rx: θ = π/8 y θ = 3π/8 (el objetivo es θ = π/4). Comparten el modelo de
+cambiando SOLO el ángulo de rx: θ = 3π/16 y θ = 5π/16 (el objetivo es θ = π/4, justo en medio). Comparten el modelo de
 ruido aprendido. Su valor exacto (Statevector) SÍ se usa: para eso existen. El exacto del objetivo
 sigue sin usarse para nada (regla 3).
 
@@ -28,14 +28,15 @@ En este ORDEN DE PREFERENCIA (de la más conservadora a la menos):
 7. edge_trex normalizada por el espejo global (C/M con M combinado)
 
 ## Paso 1 · elegir variante
-- Para cada candidata: error medio MAE(v) = media de |b(v, j)| sobre los 2 hermanos, con su σ propagada.
+- Para cada candidata: error medio MAE(v) = media de |b(v, j)| sobre los 2 hermanos, con su σ propagada
+  (σ_MAE = ½·sqrt(σ₁² + σ₂²)).
 - v_min = la de menor MAE.
 - Se queda la PRIMERA de la lista de preferencia cuya MAE sea compatible con la de v_min
   (diferencia ≤ 1σ de la diferencia). Es decir: solo cambiamos de la actual si la mejora es clara.
 
 ## Paso 2 · corrección de sesgo (opcional, con condición fijada)
 - Con la variante elegida, sesgo interpolado en el ángulo del objetivo:
-  b(π/4) = (b(π/8) + b(3π/8)) / 2, con σ = ½·sqrt(σ₁² + σ₂²).
+  b(π/4) = (b(3π/16) + b(5π/16)) / 2, con σ = ½·sqrt(σ₁² + σ₂²).
 - Se aplica (valor final = Ĉ_objetivo − b(π/4)) SOLO si los dos sesgos tienen el mismo signo
   Y |b(π/4)| > 2σ. Si no, no se corrige.
 - Error final = σ_objetivo ⊕ σ(b(π/4)) (más la inflación por χ² de combinar.py si la hay).
@@ -49,6 +50,14 @@ En este ORDEN DE PREFERENCIA (de la más conservadora a la menos):
 Si no hay datos de hermanos de hardware a tiempo, o algún hermano no pasa el espejo, o el código de
 hermanos no supera la prueba en simulador: se envía el combinado actual (edge_trex, regla v2, sin
 corrección). Sin improvisar.
+
+## Cambios (todos ANTES de tener datos de hermanos)
+- 28/11 ~20:35: ángulos π/8 y 3π/8 → 3π/16 y 5π/16. Motivo: exactos π/8 = 0,9187 y 3π/8 = 0,3235 quedan
+  lejos del régimen del objetivo; 3π/16 = 0,8378 y 5π/16 = 0,5416 están más cerca y son simétricos
+  respecto a π/4, así que la interpolación del sesgo es más fiable. Calculados con Statevector; ningún
+  dato de hardware ni de simulación con ruido de los hermanos existía aún.
+- Cada hermano lleva la mitad de aleatorizaciones que `circuit` (solo el elemento mitigado).
+- Implementación: qpu/ejecutar_qpu.py (QPU_HERMANOS=si), qpu/posprocesar.py y qpu/evaluar_hermanos.py.
 
 ## Lo que NO se hará
 - Mirar el exacto del objetivo para elegir, ni el grader.

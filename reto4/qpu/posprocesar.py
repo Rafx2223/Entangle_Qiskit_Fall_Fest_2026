@@ -190,6 +190,15 @@ def main(ruta_jobs):
         pipe = pipeline_para(nombre, metadatos[nombre])
         salida[nombre] = pipe.posprocesar(resultado_programa, metadatos[nombre], resultado_aprendizaje)
 
+    # Hermanos (qpu/REGLA_HERMANOS.md): mismo pipeline SLC, solo el elemento circuit, exacto conocido.
+    hermanos = {}
+    for clave, meta in metadatos.items():
+        if clave.startswith("SLC_hermano"):
+            r = pipeline_para("SLC", meta).posprocesar(resultado_programa, meta, resultado_aprendizaje)
+            hermanos[meta["hermano"]["nombre"]] = {**meta["hermano"], "variantes": r["variantes"]["circuit"]}
+    if hermanos:
+        salida["HERMANOS"] = hermanos
+
     origen = "PRUEBA LOCAL (simulador)" if jobs.get("local") else f"QPU {jobs['executor']['backend']}"
     print("=" * 78)
     print(f"Resultados · {origen} · Executor {jobs['executor']['job_id']}")
@@ -217,6 +226,11 @@ def main(ruta_jobs):
         print(f"    principal: {fmt(r['circuit'])}")
         for clave, v in variantes_de(r, "circuit"):
             print(f"    {clave:32s} {fmt(v)}")
+    print("-" * 78)
+    for nombre, h in hermanos.items():
+        print(f"  HERMANO {nombre} (rx = {h['rx_en_pi']}·π, exacto {h['exacto']:.4f})")
+        for clave, v in sorted(h["variantes"].items()):
+            print(f"    {clave:32s} {fmt(v)}   sesgo {v['valor'] - h['exacto']:+.4f}")
     print("-" * 78)
     eleccion = elegir_estrategia(salida, resultado_programa, metadatos)
     imprimir_eleccion(eleccion)
