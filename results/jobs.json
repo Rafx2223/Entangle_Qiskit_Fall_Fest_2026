@@ -66,5 +66,25 @@
     "circuitos": 16384,
     "commit": "e4f549d",
     "registro_detallado": "reto4/resultados/qpu/lote/rafa_2/jobs.json"
+  },
+  {
+    "job_id": "dc5gd9inj2vs73dlfo3g",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T17:52+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, lote v2 rafa_3)",
+    "disparos": 299008,
+    "circuitos": 2336,
+    "commit": "2b1210f",
+    "registro_detallado": "reto4/resultados/qpu/lote/rafa_3/jobs.json"
+  },
+  {
+    "job_id": "dc5gehlhdvas73br4drg",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-28T17:52+01:00",
+    "tipo": "Executor (reto 4, SLC lote v2 rafa_3)",
+    "disparos": 262144,
+    "circuitos": 16384,
+    "commit": "2b1210f",
+    "registro_detallado": "reto4/resultados/qpu/lote/rafa_3/jobs.json"
   }
 ]
