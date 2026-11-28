@@ -26,6 +26,10 @@ import guardia_qpu  # noqa: F401,E402
 
 import ejecutar_qpu as E  # noqa: E402
 
+# Estas pruebas comprueban el flujo de envío, no la calibración: la cadena de FakeTorino tiene casos
+# extremos (lectura q82, T2 q80) que activarían el aviso del lote v2 y pedirían una respuesta más.
+E.UMBRALES_CALIBRACION.update(cz=1.0, lectura=1.0, t1_us=0.0, t2_us=0.0)
+
 ENVIOS = []
 
 
@@ -163,7 +167,7 @@ def main():
     E.flujo_qpu(servicio, "instancia-de-prueba", NL, EX)
     jobs = json.loads(E.RUTA_JOBS.read_text(encoding="utf-8"))
     assert [k for k, _, _ in ENVIOS] == ["aprendizaje", "executor"], ENVIOS
-    assert set(jobs) == {"aprendizaje", "executor"}
+    assert set(jobs) - {"calibracion"} == {"aprendizaje", "executor"}
     assert (RAIZ / jobs["executor"]["metadatos"]).exists()
     assert jobs["aprendizaje"]["layout"] == jobs["executor"]["layout"]
     print("caso 1: OK", ENVIOS)
@@ -198,10 +202,10 @@ def main():
         print("caso 5:", str(e).splitlines()[0])
     assert len(ENVIOS) == m, "no debía enviar nada"
 
-    # (6) el aprendizaje costó 400 s (de 450): el Executor de 16 × 4096 ya no cabe → propone menos
+    # (6) el aprendizaje costó 430 s (de 450; con el lote v2 de 2 elementos, 400 s aún cabían): el Executor de 16 × 4096 ya no cabe → propone menos
     # aleatorizaciones; la persona acepta con «si» → se envía con la propuesta.
     servicio.trabajos[jobs2["aprendizaje"]["job_id"]].estado = "DONE"
-    servicio.trabajos[jobs2["aprendizaje"]["job_id"]].uso = 400.0
+    servicio.trabajos[jobs2["aprendizaje"]["job_id"]].uso = 430.0
     j = json.loads(E.RUTA_JOBS.read_text(encoding="utf-8"))
     del j["executor"]
     E.RUTA_JOBS.write_text(json.dumps(j, indent=2), encoding="utf-8")
@@ -210,8 +214,8 @@ def main():
     respuestas[:] = ["si", "si"]  # aceptar la propuesta y luego confirmar el envío
     E.flujo_qpu(servicio, "instancia-de-prueba", NL, EX)
     enviadas = ALEATORIZACIONES_ENVIADAS[-1]
-    assert enviadas and max(enviadas) < 4096, enviadas
-    print(f"caso 6: OK (uso real 400 s → Executor enviado con {enviadas} aleatorizaciones)")
+    assert enviadas and max(enviadas) < 4096, enviadas  # 4096 = valor puesto para este caso
+    print(f"caso 6: OK (uso real 430 s → Executor enviado con {enviadas} aleatorizaciones)")
 
     # (7) igual, pero la persona responde «no» a la propuesta → no se envía el Executor
     j = json.loads(E.RUTA_JOBS.read_text(encoding="utf-8"))

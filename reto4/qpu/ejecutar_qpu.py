@@ -53,14 +53,16 @@ OPCIONES_APRENDIZAJE = {
         "post_circuit": {"enable": True, "strategy": "edge", "x_pulse_type": "rx"},
     },
 }
-OPCIONES_SLC = {}  # otras opciones para slc.preparar_items (vacío = valores por defecto del pipeline)
+# Modo lote v2 (integrador, 28/11 17:45): sin los elementos sin mitigar (ya los tenemos de las
+# ejecuciones 1 y 2) y el doble de aleatorizaciones en los mitigados: mismo coste, σ/√2.
+OPCIONES_SLC = {"incluir_sin_mitigar": False}
 OPCIONES_PNA = {}  # ídem para pna.preparar_items
 
 # Disparos y aleatorizaciones del Executor: PARÁMETROS, no se fijan aquí (decisión del vigilante,
 # 14:20, Q3). Los valores de abajo son PROVISIONALES: el integrador los elige con la tabla que imprime
 # el DRY_RUN (TABLA_DISPAROS × TABLA_ALEATORIZACIONES).
 SHOTS_POR_ALEATORIZACION = 16   # `shots` del QuantumProgram: global, compartido por SLC y PNA
-NUM_RANDOMIZATIONS_SLC = 4096   # aleatorizaciones de cada elemento de SLC
+NUM_RANDOMIZATIONS_SLC = 8192   # aleatorizaciones de cada elemento de SLC
 NUM_RANDOMIZATIONS_PNA = 4096   # aleatorizaciones de cada elemento de PNA (el sin mitigar de B usa
 #                                 su valor por defecto, 512: decisión del integrador, ~16:12)
 # 16 × 4096 confirmado por el integrador (~16:12).
@@ -299,7 +301,9 @@ def items_y_gamma(meta):
         return meta["items"], meta.get("gamma", {})
     items, gamma = {}, {}
     for circ, m in meta["circuitos"].items():
-        items[circ] = {"mitigado": m["indice_mitigado"], "sin_mitigar": m["indice_sin_mitigar"]}
+        items[circ] = {"mitigado": m["indice_mitigado"]}
+        if m.get("indice_sin_mitigar") is not None:
+            items[circ]["sin_mitigar"] = m["indice_sin_mitigar"]
         gamma[circ] = m.get("gamma")
     return items, gamma
 
@@ -607,6 +611,58 @@ def comprobar_estado(trabajo, clave):
                  + " y ejecuta de nuevo este script. No se ha enviado nada.")
 
 
+
+# Umbrales fijados ANTES de las ejecuciones del lote v2 (integrador, 28/11 17:45). Solo avisan.
+UMBRALES_CALIBRACION = {"cz": 0.01, "lectura": 0.05, "t1_us": 30.0, "t2_us": 30.0}
+
+
+def foto_calibracion(backend, layout):
+    """Foto de la calibración publicada por IBM para la cadena (se guarda en jobs.json) y lista de
+    casos extremos según UMBRALES_CALIBRACION. No envía nada."""
+    t = backend.target
+    pares = list(zip(layout, layout[1:]))
+
+    def err(op, qs):
+        for clave in (tuple(qs), tuple(reversed(qs))):
+            try:
+                p = t[op][clave]
+                if p is not None and p.error is not None:
+                    return float(p.error)
+            except KeyError:
+                pass
+        return None
+
+    cz = {f"{a}-{b}": err("cz", (a, b)) for a, b in pares}
+    lect = {str(q): err("measure", (q,)) for q in layout}
+    t1, t2 = {}, {}
+    for q in layout:
+        pq = backend.qubit_properties(q)
+        t1[str(q)] = pq.t1 * 1e6 if pq and pq.t1 else None
+        t2[str(q)] = pq.t2 * 1e6 if pq and pq.t2 else None
+    u = UMBRALES_CALIBRACION
+    extremos = ([f"CZ {k}: {v:.4f}" for k, v in cz.items() if v is not None and v > u["cz"]]
+                + [f"lectura q{k}: {v:.4f}" for k, v in lect.items() if v is not None and v > u["lectura"]]
+                + [f"T1 q{k}: {v:.0f} µs" for k, v in t1.items() if v is not None and v < u["t1_us"]]
+                + [f"T2 q{k}: {v:.0f} µs" for k, v in t2.items() if v is not None and v < u["t2_us"]])
+    try:
+        actualizada = str(backend.properties().last_update_date)
+    except Exception:  # noqa: BLE001
+        actualizada = None
+    media = lambda d: (sum(v for v in d.values() if v is not None)
+                       / max(1, sum(v is not None for v in d.values())))
+    foto = {"backend": backend.name, "fecha": ahora().isoformat(), "actualizada": actualizada,
+            "cz": cz, "lectura": lect, "t1_us": t1, "t2_us": t2,
+            "resumen": {"cz_media": media(cz), "lectura_media": media(lect),
+                        "t1_media_us": media(t1), "t2_media_us": media(t2)},
+            "umbrales": u, "casos_extremos": extremos}
+    r = foto["resumen"]
+    print(f"Calibración de la cadena en {backend.name} (actualizada {actualizada}): CZ media "
+          f"{r['cz_media']:.4f}, lectura media {r['lectura_media']:.4f}, T1 media {r['t1_media_us']:.0f} µs, "
+          f"T2 media {r['t2_media_us']:.0f} µs" + (f"\n  CASOS EXTREMOS: {extremos}" if extremos else
+                                                   " · sin casos extremos"))
+    return foto
+
+
 def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
     """La rama real, con el servicio y las clases recibidos como argumentos (así se puede probar
     con dobles locales en qpu/prueba_flujo_qpu.py sin tocar la guardia)."""
@@ -631,6 +687,12 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
     backend = service.backend(nombre, use_fractional_gates=True)  # se vuelve a pedir con rx nativa
     # La cadena se fija con el primer trabajo y se reutiliza, para que coincida con el modelo.
     layout = jobs.get("aprendizaje", {}).get("layout") or elegir_cadena(backend)["cadena"]
+    if "aprendizaje" not in jobs:
+        jobs["calibracion"] = foto_calibracion(backend, layout)
+        if jobs["calibracion"]["casos_extremos"] and not confirmar(
+                "AVISO: la calibración actual de la cadena tiene casos extremos (ver arriba). "
+                "Lo normal es NO enviar y probar más tarde u otro backend. ¿Enviar igualmente?"):
+            sys.exit("No se ha enviado nada (casos extremos en la calibración de la cadena).")
     problema_ = preparar_problema(backend, layout, comun)
     pa = plan_aprendizaje(problema_, backend)
 
