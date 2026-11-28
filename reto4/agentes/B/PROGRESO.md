@@ -72,4 +72,20 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `qpu/elegir_qubits.py` (C); `"error"` = desviación típica / √(aleatorizaciones), el del Executor
   aparte como `"error_executor"`; el espejo corto se usa para elegir entre SLC y PNA.
 - `src/comun/` y `resultados/comun/` siguen sin existir en ninguna rama (tampoco en `origin/main`).
+
+## 15:02–15:20 · B3 · en curso
+- 15:02: el vigilante trajo `main` con el código común de A (merge `6b6423d`). Instrucción del
+  integrador: B3 ya; nada de LaTeX hasta acabarla; `num_randomizations=` en `preparar_items`.
+- Cambios en mi rama en `CLAUDE.md`, `GUIA_MULTIAGENTE.md` y `PROMPT_BUCLE.md` respecto a `main`:
+  solo el commit `ba735bc` (11:07, autor `h0urz`, coautor Claude): la excepción de push de B. No lo
+  hizo este bucle de B. No los vuelvo a tocar.
+- `src/pna/b3_clasico.py`: espejo corto, max_err = max_obs = 1000, `inject_noise_before=False`
+  (encajonar usa site "after" y el simulador de A pone el ruido tras cada CZ; PNA ordena los qubits
+  de la caja igual que el modelo de A): 1000 términos, ‖Õ‖₁ 1,442, **18 s**. Mayor: Z6Z7 × 1,1667.
+- Valores decididos por el vigilante a las 15:18 (`REVISAR.md`). Términos con X/Y del top 10 del espejo
+  corto: 0,069 = 4,8 % de ‖Õ‖₁ (< 5 %) → solo base Z, con todos los términos diagonales en Z.
+- `src/pna/pipeline.py` (contrato v2 + `num_randomizations`) y `src/pna/b3_prueba.py` (como
+  `slc/prueba_15q.py`). Prueba en seco del espejo corto: correcta.
+- **Corriendo en segundo plano (15:20):** `b3_prueba.py 1234 espejo_corto` (2048 × 1 mitigado + 512 × 1
+  sin mitigar, MPS). Luego `circuit`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

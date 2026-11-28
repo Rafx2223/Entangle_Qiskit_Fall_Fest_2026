@@ -138,7 +138,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   `git merge --no-edit origin/main` cuando `origin/main` tenga `src/comun/`. Espero.
 - 15:02: el vigilante trajo `main` a mi rama (merge `6b6423d`). RESPONDIDA.
 
-## 15:05 · B3 · valores para la prueba del espejo corto · PENDIENTE
+## 15:05 · B3 · valores para la prueba del espejo corto · RESPONDIDA (15:18, el vigilante)
 - Parte clásica del espejo corto (`src/pna/b3_clasico.py`, max_err = max_obs = 1000,
   `inject_noise_before=False`): 1000 términos, ‖O'‖₁ = 1,442, 18 s. Término mayor Z6Z7 con
   coeficiente 1,1667 (el resto ≤ 0,015). Bases de medida según cuántos términos mayores se miden:
@@ -149,3 +149,13 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   aleatorizaciones × disparos por base. Coste de simulación MPS ≈ 0,1–0,12 s por disparo (A).
 - Propuesta: (1) 1000 / 1000; (2) K = 10 (6 bases); (3) 512 × 1 por base (≈ 3 000 disparos,
   ~6 min) y sin mitigar 512 × 1 en Z. Alternativa más barata: K = 1 (solo reescala Z6Z7).
+- **Respuesta (15:18, el vigilante):** (1) max_err = max_obs = 1000; apuntar el tiempo de la
+  propagación; si sobra tiempo, B4 compara con 10 000. (2) Medir en la base Z TODOS los términos
+  diagonales en Z de Õ. Informar de la fracción de ‖Õ‖₁ diagonal en Z y del peso de los términos con
+  X/Y entre los 10 mayores; si estos suman > 5 % de ‖Õ‖₁, añadir K = 10 con sus bases extra; si no,
+  solo base Z. (3) Base Z 2048 × 1; cada base extra 512 × 1. (4) Sin mitigar: de los mismos disparos
+  de la base Z solo si el contrato y el script de C lo permiten limpiamente; si cambia la forma de
+  los elementos del contrato v2, no cambiarlo: elemento sin mitigar de 512 × 1 en Z y apuntarlo.
+  (5) Primero el espejo corto y luego `circuit`, Aer MPS sin truncamiento.
+- Decisión sobre (4): el contrato v2 dice «cada circuito incluido lleva dos elementos: mitigado y
+  sin mitigar», así que uso un elemento sin mitigar aparte de 512 × 1 en Z.
