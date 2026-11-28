@@ -219,6 +219,28 @@ hasta 0,64 en el factor). El reprocesado sin conexión (`qpu_pna.py reposprocesa
 los valores sin TREX; para los de TREX falta el mapa de medida del aprendizaje (lo exporta la persona).
 Los valores «+ TREX» de la tabla de arriba **no son válidos**.
 
+**Reprocesado con TREX corregido (21:05; mapa de medida `medida_dc5i605hdvas73br6vv0.json`, exportado por
+la persona; `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`):**
+
+| Variante (K = 300, mismos datos) | Espejo corto (ideal 1) | `circuit` |
+|---|---|---|
+| sin post-selección, sin TREX | 0,9135 ± 0,0032 | 0,6521 ± 0,0041 |
+| **sin post-selección + TREX** | **0,9834 ± 0,0035** | **0,7021 ± 0,0044** |
+| **node, sin TREX** | **1,0045 ± 0,0053** | **0,7145 ± 0,0074** |
+| node + TREX | 1,0813 ± 0,0057 | 0,7693 ± 0,0079 |
+| edge, sin TREX | 0,9672 ± 0,0033 | 0,6884 ± 0,0045 |
+| edge + TREX | 1,0412 ± 0,0036 | 0,7412 ± 0,0049 |
+
+- Con el alineamiento corregido desaparecen los saltos de K' = 100/300 y la contribución inflada de los
+  términos libres (principal = K' = 300 en todas las variantes). Mapa de medida razonable: fidelidad Z por
+  qubit 0,944–0,992 (Z6Z7: 0,929, factor 1,077).
+- Aun así, **post-selección + TREX sobrecorrige** (espejo 1,04–1,08): parece que post-seleccionar y luego
+  corregir la lectura con el mapa completo cuenta dos veces parte del error. No comprobado. En nuestro
+  caso no se cumple lo del tutorial (PS + TREX como lo mejor).
+- Según el espejo corto (criterio del equipo; sin usar el exacto), lo mejor sigue siendo **node sin TREX**
+  (1,0045, 0,8 σ) → `circuit` 0,7145 ± 0,0074; a continuación, **TREX sin post-selección** (0,9834, 1,7 % por
+  debajo) → `circuit` 0,7021 ± 0,0044.
+
 ## Riesgos al pasar a la QPU real
 
 Todo lo de arriba es simulador con el **mismo** modelo para el ruido y para la mitigación: comprueba

@@ -241,4 +241,10 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   valores sin TREX → `posprocesado_dc5i7sanj2vs73dlie1g_v2.json`); versión v2 (`PNA_VERSION=v2`: K = 30,
   extras 128 × 16, aprendizaje con 64 aleatorizaciones, cadena nueva con `elegir_qubits` de C). Plan v2:
   aprendizaje ≥ 153 s + Executor ≈ 70 s, 33 elementos, 194 560 disparos. Instrucciones en `LANZAR_PNA.md`.
+
+## 21:05 · TREX corregido aplicado a los datos de v1
+- La persona exportó el mapa de medida (instancia `open-instance`). `qpu_pna.py reposprocesar`:
+  sin PS + TREX: espejo 0,9834 ± 0,0035, `circuit` 0,7021 ± 0,0044; node + TREX: 1,0813 / 0,7693; edge + TREX:
+  1,0412 / 0,7412; node sin TREX (sin cambios): 1,0045 / 0,7145. PS + TREX sigue sobrecorrigiendo.
+  Mapa de medida: fidelidad Z 0,944–0,992 por qubit. Tabla en `INFORME.md`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
