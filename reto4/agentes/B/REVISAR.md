@@ -190,6 +190,10 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   disparos, mitigación, segundos de QPU) y espero un «sí» explícito.
 - **Respuesta a (1) (19:28, el vigilante):** «Sí, es nuestro» → commiteo el borrado de la regla 1.
   Sigue abierta la (2): quién lanza y cómo.
+- **Respuesta a (2) (19:32, el vigilante):** lo lanza él; yo preparo el setup de la cuenta y el script.
+  Decisiones tomadas en el script (las recomendadas, que el vigilante no cambió): layout del modelo de
+  Kingston, 16 disparos por aleatorización, 4096/39/32 aleatorizaciones. El registro en
+  `results/jobs.json` de la raíz lo hace la persona (fuera de mis carpetas).
 
 ## 19:10 · B6 · cómo seguir · RESPONDIDA (19:15: preparar la ejecución única en hardware)
 - Hecho: pipeline con K, análisis del sesgo y `circuit` con 10 000 términos y K = 10 (0,7274 ± 0,0212).

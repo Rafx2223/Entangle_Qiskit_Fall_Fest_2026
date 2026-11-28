@@ -207,4 +207,12 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - `src/pna/b6_curva.py seco` (Kingston): 212 elementos, 277 248 disparos, 106 s de parte clásica.
   `b6_curva.py sim 1234` (FakeTorino): curva correcta (K' = 1 → 1,0118; K' ≥ 30 → 1,003). Tablas en INFORME.
 - 19:20: alguien ha quitado la regla 1 («Solo simuladores») de `CLAUDE.md` (sin commit). Pregunta en REVISAR.
+
+## 19:30–19:45 · B6 · script de lanzamiento (lo lanza la persona)
+- El vigilante decide que lanza él y pide el setup de la cuenta. `src/pna/qpu_pna.py` (modos `plan`,
+  `enviar`, `posprocesar`; reutiliza funciones de C de `qpu/ejecutar_qpu.py`; IDs en
+  `resultados/pna/qpu/jobs_pna.json`) e instrucciones en `agentes/B/LANZAR_PNA.md` (la API key se teclea
+  oculta con `getpass` en su terminal; yo no la veo).
+- `plan` probado: aprendizaje 2336 circuitos / 299 008 disparos / ≥ 76 s; Executor 212 elementos /
+  261 888 disparos / ≈ 94 s. Imports y guardia comprobados. `enviar`/`posprocesar` sin probar con QPU.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
