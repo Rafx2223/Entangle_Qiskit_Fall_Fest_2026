@@ -301,3 +301,14 @@ son de «Rafx2223 <rafa.ruiz291005@gmail.com>». ¿Hago los commits con esa iden
 
 **Respuesta (vigilante, vía integrador, ~18:33): RESPONDIDA.** Commits con
 `git -c user.name=Rafx2223 -c user.email=rafa.ruiz291005@gmail.com commit ...`; sin commit de `CLAUDE.md`.
+
+## 28/11/2026 18:36 · A7 · memoria con 3 procesos · **PENDIENTE**
+
+Con 3 procesos (s = 1,0 `circuit`, s = 1,0 espejo corto, s = 0,8 `circuit`, lanzados a las 18:34) la
+memoria libre llegó a 0,00 GB (un proceso, pico de ~5 GB); a las 18:36, 3,2 GB. Intenté parar 2 y el
+modo automático lo denegó. Opciones: a) dejarlos terminar y seguir de 1 en 1 o de 2 en 2; b) que una
+persona pare 2 y seguir de 1 en 1; c) otra. Esperando respuesta.
+
+**Respuesta (vigilante, vía integrador, ~18:37): RESPONDIDA → a)** No tocar los 3 procesos; esperar a
+que acaben. Después, lo que falta DE 1 EN 1 (segundo plano, log, memoria libre antes de cada uno):
+prioridad s = 1,2 (`circuit` y espejo corto); s = 0,9 solo si sobra tiempo antes de las 19:30.

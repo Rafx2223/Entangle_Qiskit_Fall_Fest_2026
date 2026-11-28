@@ -356,3 +356,12 @@ Preguntas de la revisión en `REVISAR.md`.
 - Instrucciones del integrador: commit de lo hecho (identidad Rafx2223, RESPONDIDA en `REVISAR.md`),
   relanzar solo lo que falta, **como mucho 3 procesos a la vez**, desligados de la sesión y con log,
   mirando la memoria libre antes de cada tanda. Prioridad: s = 1,0, 0,8 y 1,2; s = 0,9 solo si sobra.
+
+## 28/11/2026 18:57 · A7 · tanda 1 terminada (3 procesos a la vez, decisión a del vigilante)
+
+- Memoria libre mínima durante la tanda: 12 MB. `circuit` tardó 1258 s de Executor (se cree que por
+  el intercambio a disco); espejo corto, 86 s.
+- s = 1,0: C 0,7026 ± 0,0205 (0,35σ del exacto); M 1,0099 ± 0,0143; C/M 0,6957 ± 0,0226 (0,02σ). Control OK.
+- s = 0,8: C 0,6415 ± 0,0190 (2,83σ); M 0,9761 ± 0,0130; C/M 0,6572 ± 0,0213 (1,78σ). «No empeora»: sí.
+- Resumen parcial: `resultados/slc/comprobacion3/resumen.json` (solo s = 1,0 y 0,8).
+- **Corriendo desde las 18:55, solo:** s = 1,2 `circuit` (semilla 305). Después, s = 1,2 espejo corto (306).
