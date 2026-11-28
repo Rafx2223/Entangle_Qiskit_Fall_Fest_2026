@@ -313,7 +313,7 @@ persona pare 2 y seguir de 1 en 1; c) otra. Esperando respuesta.
 que acaben. Después, lo que falta DE 1 EN 1 (segundo plano, log, memoria libre antes de cada uno):
 prioridad s = 1,2 (`circuit` y espejo corto); s = 0,9 solo si sobra tiempo antes de las 19:30.
 
-## 28/11/2026 19:40 · A8 · caso 2: s* en el borde de la rejilla · **PENDIENTE**
+## 28/11/2026 19:40 · A8 · caso 2: s* en el borde de la rejilla · **RESPONDIDA**
 
 **Qué pasa.** En el caso 2 (t = 1,0) s* debe salir ≈ 1,0, justo en el borde de la rejilla, y la orden
 pide `circuit` del caso 2 solo con s = 1,0 y 1,1. Con datos sintéticos (σ_M ≈ 0,014, pendiente
@@ -333,3 +333,7 @@ d) Otra.
 **Además (tiempo).** Este PC es ~4 veces más lento que el de referencia del kit (espejo ruidoso de
 `comprobar_entorno.py`: 40 s frente a ~10 s). Los `circuit` de A7 tardaron ~20 min; aquí pueden
 tardar bastante más. Hay ~2,3 GB de memoria disponible (comprometida 24,3/27,1 GB).
+
+**Respuesta (vigilante, 19:42): RESPONDIDA → a)** Se añade a la cola el espejo corto t = 1,0, s = 0,9
+(semilla 409) detrás de los 8. Regla fijada antes de ver los espejos: `circuit` t = 1,0, s = 0,9
+**solo si s* del caso 2 < 1,0**, para interpolar entre 0,9 y 1,0.

@@ -393,3 +393,10 @@ Preguntas de la revisión en `REVISAR.md`.
 - PREGUNTA en `REVISAR.md` (19:40): caso 2, s* en el borde de la rejilla.
 - Siguiente: con los espejos, s* de los dos casos aquí y después los `circuit` (caso 1: s = 1,0, 1,2,
   1,1, 1,3; caso 2: s = 1,0 y 1,1).
+
+## 28/11/2026 19:42 · A8 · decisión del caso 2
+
+- Vigilante: opción a) (`REVISAR.md`). Espejo corto t = 1,0, s = 0,9 (semilla 409) en cola detrás de
+  los 8; `circuit` t = 1,0, s = 0,9 solo si s* del caso 2 < 1,0.
+- Memoria: el primer espejo corto llega a ~4,8 GB de conjunto de trabajo (6,5 GB de memoria privada)
+  en la parte clásica de SLC; quedan < 1 GB disponibles. Vigilado en `resultados/slc/a8/logs/memoria.log`.
