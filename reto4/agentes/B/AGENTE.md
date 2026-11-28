@@ -22,7 +22,7 @@ Si no, sigue con B2. Si ya has terminado B2 y sigue sin llegar, avisa al vigilan
       2 pasos de nuestro circuito, y un modelo sintético propio guardado en `resultados/pna/`.
       Comprobar contra `Statevector` y medir tiempos. Usar `if __name__ == "__main__":` (multiproceso).
       *Hecho cuando*: el valor mitigado se acerca al exacto y está apuntado cuánto tarda.
-- [ ] **B3 · PNA en el problema real (cuando exista `src/comun/`).** Con `encajonar` y el modelo de
+- [x] **B3 · PNA en el problema real (cuando exista `src/comun/`).** Con `encajonar` y el modelo de
       A, ruta encajonada con `refs_to_noise_model_map`. Escribir `src/pna/pipeline.py` con
       `preparar_items` y `posprocesar` según `INTERFAZ.md`. Al ejecutar, **todas** las
       `noise_scales` a 0. Comprobar cuántas bases de medida hacen falta (`get_measurement_bases`).

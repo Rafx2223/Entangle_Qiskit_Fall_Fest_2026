@@ -97,4 +97,13 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   → `resultados/pna/b3_15q_espejo_corto_s1234.json`.
 - **Corriendo desde 15:21:** `b3_prueba.py 1234 circuit` (lleva > 10 min; la salida va con búfer, no
   sé aún si está en la propagación o en el Executor).
+
+## 15:33 · B3 · `circuit` hecho
+- `circuit` (semilla 1234, mismas condiciones): **PNA 0,7379 ± 0,0211**; exacto (solo calibrar) 0,6953 →
+  |error| 0,0426 = 2,0 σ; sin mitigar 0,5820 ± 0,0360. Propagación 18,8 s; Executor 674 s (11 min).
+  Õ: 1000 términos, ‖Õ‖₁ 1,414; 19 diagonales en Z = 85,8 %; X/Y del top 10 = 3,9 % (< 5 %) → solo Z.
+  → `resultados/pna/b3_15q_circuit_s1234.json`. Posibles causas del 2 σ en `INFORME.md` (no comprobadas).
+- Bases de medida (`get_measurement_bases`): con la regla del vigilante, 1 (Z) en los dos circuitos;
+  si se midieran los K mayores términos: 10 → 6 bases, 30 → 16, 100 → 35 (espejo corto, `b3_clasico`).
+- B3 marcada: espejo corto ≈ 1 con el modelo inyectado (1,018 ± 0,012) y fila de PNA de `circuit`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
