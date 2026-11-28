@@ -162,4 +162,19 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
   `INFORME.md`. LaTeX `agentes/B/pna_tex/pna_sesgo.tex` → `pna_sesgo.pdf` (1 página, compilado y
   revisado): síntoma, hipótesis X/Y (~¼ del sesgo), sobrecorrección y qué hacer.
 - Último commit del bucle (hora límite 17:00).
+
+## 17:15–17:50 · B6 · PNA con bases extra (en curso)
+- 17:20: `CLAUDE.md` con las horas nuevas (29/11 9:00 y 9:30) por orden del vigilante; sin commit
+  (fuera de mis rutas; pendiente de quién lo commitea).
+- 17:35: el vigilante trajo `main` (`b7302c8`): modelos de Kingston y Fez. Tarea B6 del integrador
+  (Kingston principal, Fez comprobación), apuntada en `AGENTE.md`.
+- `src/pna/b6_clasico.py` (Kingston): con K = 10 / 30 queda sin medir 11,4 % / 8,7 % (espejo corto) y
+  9,2 % / 7,5 % (`circuit`) de ‖Õ‖₁; el 5 % pide K ≈ 100–150 (40–56 bases). Pregunta → (b)+(d): umbral
+  configurable como aviso y aprovechar los términos libres.
+- `src/pna/pipeline.py`: opción `K` (top K agrupados con get_measurement_bases + términos libres; un
+  elemento por base; base principal 2048, extras 512, sin mitigar 512), aviso si la fracción sin medir
+  > `umbral_sin_medir` (0,05; `umbral_como_error` lo vuelve error), `posprocesar` combina bases (barras en
+  cuadratura) con node/edge y TREX; `indice_mitigado` (base principal) + `indices_mitigado`.
+  `src/pna/b6_prueba.py`. En seco (Kingston, espejo corto, K = 10): 7 bases, 13 términos, 8 elementos.
+- **Corriendo (17:50):** espejo corto Kingston K = 10 y K = 30, semilla 1234.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.

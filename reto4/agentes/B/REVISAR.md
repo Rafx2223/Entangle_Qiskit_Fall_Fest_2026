@@ -177,7 +177,7 @@ Registro de preguntas al vigilante (`CLAUDE.md`, sección 8). Cada entrada: hora
   como causa probable los términos X/Y no medidos (con su peso) y recomendar la corrección, sin cambiar
   el pipeline. (4) Ni (b) ni (d). (5) Push antes de las 16:30 y a las 16:30, B5.
 
-## 17:42 · B6 · la regla del 5 % choca con K = 10 y K = 30 · PENDIENTE
+## 17:42 · B6 · la regla del 5 % choca con K = 10 y K = 30 · RESPONDIDA (17:45, el vigilante: «(b)+(d) Umbral como aviso»)
 - Parte clásica con el modelo de Kingston (`src/pna/b6_clasico.py`, FakeKingston, layout del archivo,
   max_err = max_obs = 1000; `resultados/pna/b6_clasico_kingston.json`). Fracción de ‖Õ‖₁ SIN medir:
 
