@@ -33,10 +33,34 @@ términos de Õ diagonales en Z, 2048 × 1 mitigado + 512 × 1 sin mitigar** (lo
 | B3 · sin mitigar, 15 q, espejo corto 4+4 y `circuit` | FakeTorino, Aer MPS sin truncamiento, ruido = modelo de A3 | 0,8398 ± 0,0240 | 0,5820 ± 0,0360 (exacto 0,6953) | 0,1602 (espejo corto); 0,1133 (`circuit`) | 1 semilla (1234); barra por aleatorización | 1 | 512 × 1 | ver nota | Elemento sin mitigar del contrato (base Z) |
 | B3 · PNA (err/obs 1000, base Z con todos los términos diagonales), 15 q, espejo corto | ídem | **1,0183 ± 0,0123** | **0,7379 ± 0,0211** | 0,0183 (1,5 σ) espejo corto; 0,0426 (2,0 σ) `circuit` | 1 semilla (1234) | ‖Õ_Z‖₁ medido 1,180 (espejo corto: Õ 1000 términos, ‖Õ‖₁ 1,442, 33 diagonales = 81,8 %) y 1,214 (`circuit`: ‖Õ‖₁ 1,414, 19 diagonales = 85,8 %) | 2048 × 1 por circuito | ver nota | Propagación 19,8 s / 18,8 s (4 procesos); Executor 23 s / 674 s. X/Y del top 10 = 4,8 % / 3,9 % de ‖Õ‖₁ (< 5 %) → solo base Z |
 
-Nota sobre `circuit`: PNA (0,738) queda por encima del exacto (0,695) a 2,0 σ, con una sola semilla.
-Posibles causas, **no comprobadas**: ruido estadístico (el sin mitigar, con 512 disparos, tiene
-± 0,036), o el sesgo de no medir los términos con X/Y de Õ (14 % de ‖Õ‖₁ en `circuit`, cuyo estado no
-es diagonal en Z, a diferencia del espejo). Más semillas o medir K = 10 con sus bases lo aclararían.
+### B3 con 3 semillas (1234, 1235, 1236) · `resultados/pna/b3_semillas.json`
+
+Barra combinada = √(Σσᵢ²)/3 con las barras por aleatorización; dispersión = desv. típica entre semillas.
+
+| Elemento | Valores por semilla | Media ± barra combinada | Dispersión | Exacto (solo calibrar) | \|error\| |
+|---|---|---|---|---|---|
+| espejo corto · PNA | 1,0183 / 1,0070 / 1,0137 | **1,0130 ± 0,0072** | 0,0057 | 1 | 0,0130 (1,8 σ) |
+| espejo corto · sin mitigar | 0,8398 / 0,8398 / 0,8633 | 0,8477 ± 0,0135 | 0,0135 | 1 | 0,1523 |
+| `circuit` · PNA | 0,7379 / 0,7356 / 0,7333 | **0,7356 ± 0,0122** | 0,0023 | 0,6953 | **0,0403 (3,3 σ)** |
+| `circuit` · sin mitigar | 0,5820 / 0,5703 / 0,6328 | 0,5951 ± 0,0205 | 0,0332 | 0,6953 | 0,1003 |
+
+(El sin mitigar del espejo corto da el mismo valor con 1234 y 1235: 512 disparos dan saltos de 1/512 y
+la 1236 da otro; lo tomo como coincidencia, sin comprobar los datos en bruto.)
+
+**`circuit` queda a 3,3 σ por encima del exacto con 3 semillas: es un sesgo, no ruido estadístico**
+(las tres semillas coinciden a ± 0,002). PNA reduce el error de 0,100 a 0,040, pero no lo elimina.
+Causa probable (**no comprobada**): los términos de Õ con X/Y que no medimos. En `circuit` pesan el
+**14,2 % de ‖Õ‖₁ (≈ 0,20 de 1,414)**; como el estado de `circuit` no es diagonal en Z, sus valores
+esperados no son nulos y su suma puede aportar un sesgo de este orden (cota |sesgo| ≤ 0,20). En el
+espejo corto pesan el 18,2 % (≈ 0,26), pero el estado ideal es |0…0⟩ y los X/Y valen ≈ 0, por eso ahí
+el sesgo es pequeño (0,013). La truncación de Õ influye menos: en B4 la parte medida (‖Õ_Z‖₁) cambia
+< 0,012 al pasar de 1 000 a 50 000 términos.
+
+Qué haría falta para corregirlo (no cambiado en el pipeline, por instrucción del vigilante): medir
+también los términos con X/Y mayores de Õ, p. ej. los del top 10 o top 30 (6 o 16 bases; 512 × 1 cada
+una), lo que obliga a tener varias bases en el elemento mitigado (eje de bases en `basis_changes`) o
+más elementos que los 2 del contrato v2, y por tanto una decisión del integrador. Comprobarlo en
+simulador costaría ~11 min por semilla de `circuit` y base extra.
 
 Tiempo de QPU estimado (fórmula): PNA no añade circuitos; por circuito son 2 elementos (2048 + 512
 aleatorizaciones × 1 disparo = 2560 ejecuciones). Con la cifra orientativa de ~2–3 ms por ejecución

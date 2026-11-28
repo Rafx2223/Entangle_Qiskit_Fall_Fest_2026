@@ -134,4 +134,12 @@ archivos y siguiente paso. Cuando un commit deba llegar a los demás agentes, la
 - **Recomendada: 1000 / 1000** (la del pipeline). B4 marcada (versión reducida que pidió el
   integrador: sin barrer `max_err_terms`, `search_step` ni términos medidos, y sin simular).
 - Siguiente: B5 a las 16:30.
+
+## 16:06 · Semillas de B3 (decisión del vigilante, 15:43)
+- Espejo corto, semillas 1235 y 1236 (~1 min cada una): 1,0070 ± 0,0127 y 1,0137 ± 0,0124. Media de 3:
+  **1,0130 ± 0,0072** (dispersión 0,0057; 1,8 σ de 1).
+- `circuit`, semillas 1235 y 1236 en paralelo (~20 min): 0,7356 y 0,7333. Media de 3: **0,7356 ± 0,0122**
+  (dispersión 0,0023); exacto 0,6953 → **3,3 σ**: sesgo sistemático. Causa probable y corrección
+  recomendada (sin cambiar el pipeline) en `INFORME.md`: términos X/Y de Õ no medidos (14,2 % de ‖Õ‖₁).
+- `src/pna/b3_semillas.py` → `resultados/pna/b3_semillas.json`.
 - `src/comun/` de A sigue sin llegar; B3 sigue bloqueada.
