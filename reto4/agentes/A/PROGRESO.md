@@ -284,5 +284,22 @@ Comprobado (ejecutándolo):
 No comprobado (sin QPU): que `NoiseLearnerV3Results` del hardware dé mapas con la convención local
 ordenada y que `resultado[-1]` sea la caja de medidas.
 Preguntas de la revisión en `REVISAR.md`.
+
+## LISTO PARA SINCRONIZAR · 28/11/2026 ~16:00 · commit `37ee94a` (A4 y A5 completas + revisión)
+
+- Respuestas del vigilante a la revisión (RESPONDIDA en `REVISAR.md`), aplicadas:
+  1. Tiempo de QPU: «no estimado; lo calcula C con el backend real» en `INFORME.md`.
+  2. `referencia_local.json` se queda; `INFORME.md` explica que el exacto solo calibra el simulador y
+     que el valor enviado sale de los job IDs de la QPU.
+  3. `posprocesar`: principal «node» + TREX + γ; también «edge» y sin post-selección, con y sin TREX;
+     ahora cada variante trae `fraccion_disparos_aceptados` (comprobado: 7 variantes; 1,000 en
+     simulación porque no hay rechazos).
+  4. Espejo completo con `timeout=300`: no se lanza.
+  5. `INFORME.md`: fórmula **N ≈ γ²·s²/ε²** con s medido (`circuit` 0,922; espejo corto 0,757;
+     espejo completo 0,968) y tabla de ejemplo con el γ de FakeTorino.
+- Todo en `origin/agente-a-slc` para que el integrador lo fusione en `main`: código de `src/comun/` y
+  `src/slc/` (pipeline con el contrato del integrador), resultados de `resultados/comun/` y
+  `resultados/slc/`, e `INFORME.md` con la configuración recomendada.
+- Siguiente: A6 a las 16:30.
 - (Revisión pendiente, referencia de A3 para comparar: circuito compacto con ruido inyectado,
   espejo 0,7190 ± 0,0039; `circuit` 0,6162 ± 0,0021.)
