@@ -161,7 +161,7 @@ Valor que se defiende (y que se propondría al equipo para el grader; no se env�
 Implementación: `qpu/ejecutar_qpu.py` (QPU_HERMANOS=clifford), `qpu/posprocesar.py` y `qpu/regla_clifford.py`.
 Evaluación final, solo informativa y después: |valor − exacto|.
 
-## Cambio ANTES de los datos (v2 de la regla Clifford, 29/11 ~08:25; sin ninguna ejecución clifford_* enviada)
+## Cambio ANTES de los datos (v2 de la regla Clifford, 29/11 ~08:10, commit c95ea88; sin ninguna ejecución clifford_* enviada)
 Motivo: revisión de la potencia estadística y del coste antes de gastar QPU. Lo que cambia y por qué:
 1. **Sin espejo corto** en los lotes clifford_* (QPU_HERMANOS=clifford ya no lo incluye). Nuestros datos muestran
    que no predice el circuito (r = 0,15); seguía ocupando ~33 s de QPU por ejecución (−16 %: ≥ 176 s por
@@ -191,3 +191,10 @@ Motivo: revisión de la potencia estadística y del coste antes de gastar QPU. L
    ejecuciones nuevas, Σ((V_K − E)/σ_VK)² frente a Σ((C − E)/σ_C)² y la pendiente de (C − E) frente a b_K
    (la hipótesis de la corrección por ejecución predice pendiente 1; «sin sesgo por ejecución», 0). Lo mismo
    con las 7 ejecuciones juntas, marcando que las 4 antiguas ya se vieron.
+7. **Potencia comprobada con datos sintéticos antes de enviar** (qpu/regla_clifford.py sobre lotes inventados, que
+   se borraron después). Con 3 ejecuciones y las σ de arriba: si los Clifford ven el mismo sesgo, sale
+   NO CONCLUYENTE (2σ(Δ̄) ≈ 0,012 > δ); si NO ven nada y los sesgos por ejecución son de ±0,01, también sale
+   NO CONCLUYENTE (p = 0,26). C4 solo puede REFUTAR diferencias de ≳ 0,012 en media o muy dispersas, y solo
+   puede APOYAR si los hermanos salen con σ ≲ 0,004 (sintético: APOYADO). Se envía sabiéndolo: una
+   diferencia grande es físicamente posible (con rx = π el estado es de la base computacional y solo le afectan
+   los errores X/Y), y en ese caso la prueba la detecta.

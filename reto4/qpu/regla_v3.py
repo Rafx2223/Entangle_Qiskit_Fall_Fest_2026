@@ -25,6 +25,16 @@ H = ("hermano_3pi16", "hermano_5pi16")
 CLIFFORD = ("hermano_pi2", "hermano_pi")  # REGLA_HERMANOS.md, 29/11 ~07:50: no entran en la regla v3
 
 
+def hermanos_sin_alarma(herm, var):
+    """Alarma de fallos gruesos para las ejecuciones SIN espejo (lotes clifford_*, REGLA_HERMANOS.md v2 ~08:10):
+    válida si todos los hermanos cercanos tienen |sesgo| ≤ 0,05 y los Clifford están a ≤ 0,10 de su exacto."""
+    for n, h in herm.items():
+        v = h["variantes"].get(var)
+        if v is None or abs(v["valor"] - h["exacto"]) > (0.10 if n in CLIFFORD else 0.05):
+            return False
+    return True
+
+
 def puntos_hermanos(herm, var):
     """[(θ en unidades de π, exacto, sesgo, σ)] de los hermanos CERCANOS que tengan la variante."""
     return sorted((h["rx_en_pi"], h["exacto"], h["variantes"][var]["valor"] - h["exacto"], h["variantes"][var]["error"])
@@ -64,8 +74,10 @@ def main():
     sesgos, slc_pts, pna_pts = [], [], []
     for jid, (ruta, d) in sorted(cargar().items(), key=lambda kv: kv[1][1]["fecha"]):
         var = d["resultados"]["SLC"]["variantes"]
-        c, m = var["circuit"].get(V_SLC), var["espejo_corto"].get(V_SLC)
-        if c and m and abs(m["valor"] - 1) <= VENTANA_ESPEJO:
+        c, m = var["circuit"].get(V_SLC), var.get("espejo_corto", {}).get(V_SLC)
+        herm = d["resultados"].get("HERMANOS")
+        valida = (m and abs(m["valor"] - 1) <= VENTANA_ESPEJO) or (m is None and herm and hermanos_sin_alarma(herm, V_SLC))
+        if c and valida:
             slc_pts.append((c["valor"], c["error"]))
             if d["resultados"].get("HERMANOS"):
                 b, s, bs = interpolado(d["resultados"]["HERMANOS"], V_SLC)
