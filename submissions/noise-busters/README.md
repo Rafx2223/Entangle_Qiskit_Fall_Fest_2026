@@ -3,14 +3,13 @@
 **Qiskit Fall Fest Madrid 2026** (Hackathon Quantum Madrid by Entangle Tech Hub, 42 Madrid, 27–29 nov 2026)
 **Reto 4 · Noise Busters** · Nivel: principiante
 
-**Equipo Noise Busters** *(nombre y miembros provisionales)*: Rafa, Miguel, Dani, David.
+**Qverse** *(nombre y miembros provisionales)*: Rafael Ruiz, Miguel Álvarez, Daniel Fernández, Marcos Herrero, Paulo Reis, Sol Vázquez y Carlos Herranz
 
 > **Resultado:** ⟨Z₆Z₇⟩ = **0,6934 ± 0,0033** en `ibm_kingston` (exacto 0,6953): corrección por ejecución con hermanos,
-> con la regla escrita antes de los datos y confirmada el 29/11 por la mañana con 2 ejecuciones nuevas.
+> con la regla escrita antes de los datos y confirmada el 29/11 por la mañana con 2 ejecuciones nuevas. 
 > Nota del grader 91,7 con el valor de la noche anterior (0,6936, 4 ejecuciones).
+> También llegamos a la nota máxima, 100, con 0,6953: aplicamos una corrección global con el sesgo conjunto de los hermanos. La decidimos a posteriori, conociendo ya el exacto, y en dos cadenas nuevas no se reprodujo (falló a 3,2σ). Por eso no es el valor que defendemos.
 
-> **Para preparar la presentación:** [`material/LEEME.md`](material/LEEME.md) (cifras clave, historia, qué dice cada
-> figura, guion y datos por ejecución).
 
 ---
 
