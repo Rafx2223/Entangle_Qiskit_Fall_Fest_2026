@@ -118,3 +118,45 @@ No se envía nada al grader sin decisión explícita del equipo.
 ## Lo que NO se hará
 - Mirar el exacto del objetivo para elegir, ni el grader.
 - Añadir candidatas, cambiar el orden o el umbral después de ver los hermanos.
+
+## Hermanos CLIFFORD y confirmación de la corrección por ejecución (fijado 29/11 ~08:00, ANTES de cualquier dato)
+Contexto, dicho tal cual: la corrección por ejecución (01:15, envío 9, 0,6936 ± 0,0036) se decidió a
+posteriori, conociendo el exacto. Esta ejecución sirve para (a) confirmarla con datos nuevos y una regla
+escrita antes y (b) probar si unos hermanos que se pueden calcular a cualquier tamaño (ángulos de Clifford)
+miden el mismo sesgo que los hermanos cercanos. Es la pregunta de escalabilidad de
+«Aplicabilidad fuera del hackathon».
+
+Ejecución: 2 lotes SOLO de SLC (`clifford_1`, `clifford_2`), cada uno con aprendizaje nuevo y en una cadena
+distinta de todas las anteriores. Variante FIJA: edge_trex. Hermanos (QPU_HERMANOS=clifford, la mitad de
+aleatorizaciones cada uno, como en la confirmación):
+- cercanos: rx = 3π/16 (exacto 0,837844) y 5π/16 (exacto 0,541565);
+- Clifford: rx = π/2 (exacto 0) y rx = π (exacto 1). Toda la capa de acoplo (S† ⊗ S†, CZ) ya es Clifford,
+  así que con estos ángulos el circuito entero lo es.
+Filtro del espejo: igual que hasta ahora (alarma si |M − 1| > 0,05; esa ejecución no cuenta).
+
+Correcciones de cada ejecución (en π/4, ángulo objetivo):
+- K (cercanos): sesgo b_K = media de los sesgos de 3π/16 y 5π/16 (ajuste lineal en θ evaluado en π/4,
+  que con dos puntos simétricos es el punto medio); σ = ½·√(σ₁² + σ₂²). Valor corregido V_K = C − b_K,
+  σ(V_K) = √(σ_C² + σ(b_K)²). Es la misma corrección por ejecución de las 01:15.
+- L (Clifford): recta valor_mitigado = a·exacto + b con los dos Clifford: b = m(π/2), a = m(π) − m(π/2).
+  Valor corregido V_L = (C − b)/a, σ por propagación lineal de C, m(π/2) y m(π) (independientes).
+  Si a ≤ 0,5, la recta no es fiable: V_L se marca «no válido» y C4 no se cumple en esa ejecución.
+
+Criterios (ninguno usa el exacto de π/4):
+- C3 · Confirmación de la corrección por ejecución: se juntan los V_K de las ejecuciones nuevas válidas con los
+  4 de las 01:15 (hermanos_1, PNA v3, confirmacion_1, confirmacion_2; mismo cálculo que analisis/figuras.py).
+  Se cumple si (i) el χ² de los 6 valores respecto a su media ponderada da p ≥ 0,05 y (ii) la media ponderada
+  de las nuevas es compatible (≤ 2σ combinada) con 0,6936 ± 0,0036.
+- C4 · Escalabilidad (Clifford ≈ cercanos): en cada ejecución nueva, |V_L − V_K| ≤ 2·√(σ(V_L)² + σ(V_K)²)
+  (σ independientes, aproximación). Se cumple si pasa en las dos. Antes de los datos se cambia el umbral de
+  1σ (dicho en el chat a las 07:46) a 2σ: con 1σ fallaría una de cada tres veces aunque las dos correcciones
+  fueran iguales. Se informa también |V_L − V_K| y el cociente σ(V_L)/σ(V_K), sin que decidan nada.
+
+Valor que se defiende (y que se propondría al equipo para el grader; no se envía sin su decisión):
+- Si C3 se cumple: media ponderada de los V_K de las 6 ejecuciones, con σ inflada por √(χ²/gl) si > 1.
+- Si C3 falla: se informa; el valor defendible vuelve a ser el de la regla v3, recalculado con los C de las
+  ejecuciones nuevas en la combinación de SLC; en el sesgo conjunto de la regla v3 solo cuentan los hermanos
+  cercanos (los Clifford no entran).
+- V_L no entra en el valor en ningún caso: solo responde a C4.
+Implementación: `qpu/ejecutar_qpu.py` (QPU_HERMANOS=clifford), `qpu/posprocesar.py` y `qpu/regla_clifford.py`.
+Evaluación final, solo informativa y después: |valor − exacto|.
