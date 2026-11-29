@@ -160,3 +160,34 @@ Valor que se defiende (y que se propondría al equipo para el grader; no se env�
 - V_L no entra en el valor en ningún caso: solo responde a C4.
 Implementación: `qpu/ejecutar_qpu.py` (QPU_HERMANOS=clifford), `qpu/posprocesar.py` y `qpu/regla_clifford.py`.
 Evaluación final, solo informativa y después: |valor − exacto|.
+
+## Cambio ANTES de los datos (v2 de la regla Clifford, 29/11 ~08:25; sin ninguna ejecución clifford_* enviada)
+Motivo: revisión de la potencia estadística y del coste antes de gastar QPU. Lo que cambia y por qué:
+1. **Sin espejo corto** en los lotes clifford_* (QPU_HERMANOS=clifford ya no lo incluye). Nuestros datos muestran
+   que no predice el circuito (r = 0,15); seguía ocupando ~33 s de QPU por ejecución (−16 %: ≥ 176 s por
+   ejecución en vez de ≥ 210 s, cota inferior de la prueba en seco). La **alarma de fallos gruesos** pasa a los
+   hermanos, que tienen respuesta conocida: una ejecución nueva no cuenta si algún hermano cercano tiene
+   |sesgo| > 0,05 o algún Clifford se aleja más de 0,10 de su exacto. En las 4 ejecuciones con hermanos que
+   ya tenemos, el mayor |sesgo| de un hermano cercano es 0,025. Para las ejecuciones antiguas no cambia nada.
+2. **σ de V_L − V_K con el valor del circuito compartido.** La fórmula anterior trataba V_L y V_K como
+   independientes y daba ~±0,013 por ejecución; C entra en los dos y casi se cancela (∂Δ/∂C = 1/a − 1). Ahora
+   se propaga Δ = V_L − V_K con sus derivadas respecto a C, m(π/2), m(π) y b_K (independientes entre sí).
+3. **C4 con tres resultados posibles** y la potencia dicha de antemano. Con Δ_r de cada ejecución nueva válida:
+   - REFUTADO (los Clifford no miden el mismo sesgo que los cercanos) si |Δ̄| > 2σ(Δ̄) o si
+     χ² = Σ (Δ_r/σ_r)² con n gl da p < 0,05;
+   - APOYADO si no está refutado y 2σ(Δ̄) ≤ δ = 0,008. δ es la dispersión cuadrática media del sesgo por
+     ejecución b_K en las 4 ejecuciones de las 01:15 (−0,0037; +0,0025; +0,0095; −0,0121), calculada ahora:
+     solo con esa precisión un resultado compatible distingue «los Clifford siguen el sesgo de cada ejecución»
+     de «los Clifford no ven ese sesgo»;
+   - NO CONCLUYENTE en cualquier otro caso.
+   Potencia esperada (σ medidas en hardware: circuito ±0,007, hermano a 4096 aleatorizaciones ±0,010):
+   σ(Δ_r) ≈ 0,010, así que σ(Δ̄) ≈ 0,0074 con 2 ejecuciones y ≈ 0,006 con 3. Lo previsible es REFUTADO o
+   NO CONCLUYENTE; APOYADO solo si los Clifford salen bastante más precisos que los cercanos (su γ es menor).
+4. **Número de ejecuciones:** 3 si las cuentas disponibles suman ≥ 11 min de QPU, si no 2. Se fija antes de
+   enviar la primera y no se cambia al ver resultados.
+5. **C3 no cambia**, pero se dice su límite: es una prueba de «no contradicción». Una media nueva sin corregir
+   también podría caer dentro de ±2σ de 0,6936, así que C3 no distingue por sí sola corregir de no corregir.
+6. **Evaluación con el exacto (solo informativa, fijada ahora, después de los datos, no decide nada):** en las
+   ejecuciones nuevas, Σ((V_K − E)/σ_VK)² frente a Σ((C − E)/σ_C)² y la pendiente de (C − E) frente a b_K
+   (la hipótesis de la corrección por ejecución predice pendiente 1; «sin sesgo por ejecución», 0). Lo mismo
+   con las 7 ejecuciones juntas, marcando que las 4 antiguas ya se vieron.
