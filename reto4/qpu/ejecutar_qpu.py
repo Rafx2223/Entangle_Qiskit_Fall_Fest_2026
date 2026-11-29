@@ -91,7 +91,15 @@ if _H == "clifford":  # REGLA_HERMANOS.md, 29/11 ~07:50 (v2 ~08:10): 2 cercanos 
     # Sin espejo corto (v2): los datos muestran que no predice el circuito (r = 0,15); la alarma de fallos
     # gruesos la hacen los hermanos, que tienen respuesta conocida. Ahorra ~33 s de QPU por ejecución.
     INCLUIR_ESPEJO_CORTO = False
-FRACCION_ALEAT_HERMANOS = 0.5 if _H in ("4", "clifford") else 1.0
+# PRUEBA DE INYECCIÓN (REGLA_HERMANOS.md, 29/11 ~08:35): como «clifford» y, además, el circuito y los 4 hermanos
+# mitigados con el modelo ESCALADO por ESCALA_INYECCION (sesgo conocido y grande, en la misma ejecución).
+INYECCION = _H == "inyeccion"
+ESCALA_INYECCION = 0.7
+if INYECCION:
+    HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16, "hermano_pi2": 1 / 2, "hermano_pi": 1.0}
+    INCLUIR_ESPEJO_CORTO = False
+    INCLUIR_HERMANOS = True
+FRACCION_ALEAT_HERMANOS = 0.5 if _H in ("4", "clifford", "inyeccion") else 1.0
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"
@@ -249,6 +257,20 @@ def construir_programa(problema_, modelo, backend, pipelines):
         metadatos[clave]["_items_programa"] = list(range(antes, len(program.items)))
         metadatos[clave]["hermano"] = {"nombre": nombre, "rx_en_pi": fraccion,
                                        "exacto": exacto_hermano(fraccion)}
+    if INYECCION:  # mismos circuitos, modelo escalado por s; el del objetivo NO lleva exacto (no se usa para decidir)
+        n_esc = max(1, int(NUM_RANDOMIZATIONS_SLC * FRACCION_ALEAT_HERMANOS))
+        etiqueta = f"s{round(ESCALA_INYECCION * 100):03d}"
+        for nombre, fraccion in [("objetivo", None), *HERMANOS.items()]:
+            antes = len(program.items)
+            clave = f"SLC_esc_{etiqueta}_{nombre}"
+            metadatos[clave] = pipelines["SLC"].preparar_items(
+                program, enc["circuit" if fraccion is None else nombre], problema_["observable_isa"], modelo,
+                backend, layout=problema_["layout"], observable=problema_["observable"], elementos=("circuit",),
+                escala_modelo=ESCALA_INYECCION, **{**OPCIONES_SLC, OPCION_ALEATORIZACIONES: n_esc})
+            metadatos[clave]["_items_programa"] = list(range(antes, len(program.items)))
+            metadatos[clave]["escalado"] = {"nombre": nombre, "escala_modelo": ESCALA_INYECCION,
+                                            "rx_en_pi": 0.25 if fraccion is None else fraccion,
+                                            "exacto": None if fraccion is None else exacto_hermano(fraccion)}
     return program, metadatos
 
 

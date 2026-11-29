@@ -221,3 +221,41 @@ ejecución b ~ N(0; 0,008), σ medidas en hardware) encontró un fallo en ella:
    de muestra y el análisis conjunto de 8 ejecuciones (4 ya vistas, se dirá así).
 Alternativas descartadas, con la misma simulación: 3 ejecuciones con hermanos a 8192 (mejor para C4 en media,
 peor para la pregunta 1); 5 ejecuciones sin Clifford (pregunta 1 algo mejor, 38 %, pero pierde la pregunta 2).
+
+## PRUEBA DE INYECCIÓN DE SESGO (fijada 29/11 ~08:40, ANTES de cualquier dato; sustituye a los lotes clifford_*)
+Motivo: con el sesgo natural por ejecución (~±0,008, del orden del ruido de cada ejecución) ninguna tanda que
+quepa en ~20 min de QPU distingue nada (Monte Carlo de la v3). En vez de esperar a un sesgo natural pequeño,
+se FABRICA uno grande y conocido en la misma ejecución, «manipulando el ruido» como propone Barron et al.
+(arXiv:2607.25998): además de mitigar con el modelo aprendido (s = 1), se mitiga con ese modelo escalado por
+s = 0,7 (noise_scales = −0,7 en vez de −1; γ(s) = γ(1)^s, comprobado). Eso deja un sesgo de ~−0,045 en el
+objetivo (estimación; unas 5σ por ejecución).
+
+Ejecución: lotes `inyeccion_1`, `inyeccion_2` (QPU_HERMANOS=inyeccion), SLC edge_trex, ibm_kingston, aprendizaje
+nuevo y cadena nueva en cada uno (QPU_EXCLUIR_QUBITS = qpu/qubits_usados.py). Elementos por ejecución, todos
+del mismo aprendizaje: con s = 1, objetivo (8192 aleatorizaciones) y hermanos 3π/16, 5π/16, π/2, π (4096 cada
+uno); con s = 0,7, los mismos cinco circuitos (4096 cada uno). Sin espejo; alarma con los hermanos de s = 1
+(como en la v2). Coste: ≥ 260 s por ejecución (cota inferior de la prueba en seco), ~6 min con la fórmula de
+IBM; = uso real de confirmacion_1 × 1,24. **Número: 3 si 3 × ese coste ≤ 17 min; si no, 2.** Se fija antes de
+enviar la primera.
+
+Cantidades (qpu/regla_inyeccion.py; σ por Monte Carlo de todos los valores medidos, independientes):
+- δC = C(s) − C(1): sesgo inducido en el objetivo (sin exacto: diferencia de dos medidas).
+- δb_K = b_K(s) − b_K(1): el que miden los cercanos (b_K = media de los sesgos de 3π/16 y 5π/16).
+- δb_L = b_L(s) − b_L(1): el que miden los Clifford (b_L = C − V_L, V_L = (C − m(π/2)) / (m(π) − m(π/2))).
+- f = δb / δC con las medias ponderadas de las ejecuciones válidas: fracción del sesgo inducido que miden.
+
+Veredictos (para cercanos = pregunta 1 y Clifford = pregunta 2, por separado):
+- SIN SEÑAL si |δC| ≤ 3σ: la prueba no informa.
+- NO SIGUEN el sesgo si |f − 1| > 2σ(f).
+- SIGUEN el sesgo si |f − 1| ≤ 2σ(f) y f > 3σ(f).
+- NO CONCLUYENTE en otro caso.
+Potencia (datos sintéticos con las σ medidas en hardware, 2 ejecuciones): σ(f) ≈ 0,2–0,25. Si los Clifford solo
+vieran el 40 % del daño, sale NO SIGUEN (f ≈ 0,4 ± 0,2); si lo ven entero, SIGUEN (f ≈ 1,0 ± 0,2).
+Alcance, dicho de antemano: escalar todo el modelo por igual es un error de modelo CONTROLADO y uniforme. Si los
+Clifford no lo siguen ni así, la refutación es sólida; si lo siguen, es apoyo para este tipo de error, no para
+cualquier error de término a término.
+
+Además, la parte con s = 1 de estos lotes es exactamente la de la regla Clifford v3: C3, C4 y el valor que se
+defiende se calculan con `qpu/regla_clifford.py inyeccion_`. Los elementos con s = 0,7 NO entran nunca en el valor.
+Si el Executor fallara por la escala (noise_scales = −0,7 no se ha probado en hardware), el aprendizaje queda
+guardado y se relanza el Executor con QPU_HERMANOS=clifford reutilizándolo.

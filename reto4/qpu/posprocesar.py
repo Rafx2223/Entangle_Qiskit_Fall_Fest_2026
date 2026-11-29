@@ -198,6 +198,14 @@ def main(ruta_jobs):
             hermanos[meta["hermano"]["nombre"]] = {**meta["hermano"], "variantes": r["variantes"]["circuit"]}
     if hermanos:
         salida["HERMANOS"] = hermanos
+    # Prueba de inyección (REGLA_HERMANOS.md, 29/11 ~08:35): los mismos circuitos mitigados con el modelo escalado.
+    escalados = {}
+    for clave, meta in metadatos.items():
+        if clave.startswith("SLC_esc_"):
+            r = pipeline_para("SLC", meta).posprocesar(resultado_programa, meta, resultado_aprendizaje)
+            escalados[meta["escalado"]["nombre"]] = {**meta["escalado"], "variantes": r["variantes"]["circuit"]}
+    if escalados:
+        salida["ESCALADOS"] = escalados
 
     origen = "PRUEBA LOCAL (simulador)" if jobs.get("local") else f"QPU {jobs['executor']['backend']}"
     print("=" * 78)

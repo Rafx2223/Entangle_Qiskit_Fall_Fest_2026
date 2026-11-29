@@ -98,12 +98,16 @@ def _claves(samplex):
     return basis_key, refs
 
 
-def agregar_item(program, template, samplex, prep, mitigado, num_randomizations):
-    """Añade un elemento y devuelve su índice en el programa."""
+def agregar_item(program, template, samplex, prep, mitigado, num_randomizations, escala_modelo=1.0):
+    """Añade un elemento y devuelve su índice en el programa.
+
+    escala_modelo (integrador, 29/11 ~08:35; prueba de inyección de REGLA_HERMANOS.md): el elemento mitigado
+    inyecta la inversa del modelo con las tasas multiplicadas por `escala_modelo` (noise_scales = −s). Con
+    s = 1 (por defecto) es exactamente lo de siempre. El γ de ese elemento es γ(1)^s (ver pipeline)."""
     basis_key, refs = _claves(samplex)
     if len(prep["bases"]) != 1:  # Z6Z7 necesita una sola base; si no, habría que añadir un elemento por base
         raise ValueError(f"El observable necesita {len(prep['bases'])} bases de medida; solo se admite 1")
-    escala = -1.0 if mitigado else 0.0
+    escala = -float(escala_modelo) if mitigado else 0.0
     inp = {f"noise_scales.{ref}": escala for ref in refs}  # TODAS las refs
     inp |= {"basis_changes": {basis_key: prep["bases"][0]}}
     if mitigado:

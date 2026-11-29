@@ -154,8 +154,13 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
         if refs != set(modelo):
             raise ValueError(f"{nombre}: refs de las capas {sorted(refs)} ≠ refs del modelo {sorted(modelo)}")
         prep = preparar_slc(boxed, unique_2q, observable, layout, modelo, backend, o)
+        # Prueba de inyección (29/11 ~08:35): mitigar con el modelo escalado por s. Las tasas efectivas son
+        # s·local_scales·λ, así que γ(s) = Π exp(2 s Σ λ ℓ) = γ(1)^s (gamma_from_noisy_boxes, mismo cálculo).
+        escala_modelo = float(opciones.get("escala_modelo", 1.0))
+        if escala_modelo != 1.0:
+            prep = {**prep, "gamma": prep["gamma"] ** escala_modelo}
         template, samplex = construir_template(boxed, backend, o["x_pulse_type"])
-        i_mit = agregar_item(program, template, samplex, prep, True, o["num_randomizations"])
+        i_mit = agregar_item(program, template, samplex, prep, True, o["num_randomizations"], escala_modelo)
         # incluir_sin_mitigar=False (modo lote v2, integrador 28/11 17:45): no se añade el elemento
         # sin mitigar, para dedicar todo el presupuesto a los mitigados.
         i_sin = (agregar_item(program, template, samplex, prep, False, o["num_randomizations"])
@@ -169,6 +174,7 @@ def preparar_items(program, boxed_circuit, observable_isa, modelo, backend, **op
             "reverser_canon": _reverser_a_json(prep["reverser_canon"]),
             "post_selector": _resumen_ps_a_json(ps),
             "num_capas_unicas_cz": len(refs),
+            "escala_modelo": escala_modelo,
         }
     return meta
 
