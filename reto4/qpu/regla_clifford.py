@@ -2,7 +2,7 @@
 
 C3 · ¿se confirma la corrección por ejecución (01:15) con ejecuciones nuevas? (prueba de «no contradicción»)
 C4 · ¿corrigen los hermanos Clifford (rx = π/2 → 0, rx = π → 1) lo mismo que los cercanos (3π/16, 5π/16)?
-     Dos resultados (v3, ~08:30): REFUTADO o NO REFUTADO. «Apoyado» no se puede declarar con este presupuesto.
+     Dos resultados (v3, ~08:24): REFUTADO o NO REFUTADO. «Apoyado» no se puede declarar con este presupuesto.
 Las decisiones no usan el exacto del objetivo. Al final se imprime una evaluación con el exacto, solo
 informativa (punto 6 de la v2), que no decide nada.
 
@@ -92,7 +92,7 @@ def main():
             anteriores.append(fila_de("PNA v3", jid, c, m, herm, V_PNA))
 
     print("=" * 96)
-    print(f"HERMANOS CLIFFORD · C3 y C4 (REGLA_HERMANOS.md, v3 ~08:30) · lotes nuevos «{PREFIJO}*»")
+    print(f"HERMANOS CLIFFORD · C3 y C4 (REGLA_HERMANOS.md, v3 ~08:24) · lotes nuevos «{PREFIJO}*»")
     print("=" * 96)
     for f in anteriores + nuevas:
         alarma = "" if f["valida"] else "  ← ALARMA: no cuenta"

@@ -201,7 +201,7 @@ Motivo: revisión de la potencia estadística y del coste antes de gastar QPU. L
    diferencia grande es físicamente posible (con rx = π el estado es de la base computacional y solo le afectan
    los errores X/Y), y en ese caso la prueba la detecta.
 
-## Cambio ANTES de los datos (v3 de la regla Clifford, 29/11 ~08:30; sin ninguna ejecución clifford_* enviada)
+## Cambio ANTES de los datos (v3 de la regla Clifford, 29/11 ~08:24, commit d1513a5; sin ninguna ejecución clifford_* enviada)
 Motivo: hay unos 20 min de QPU y una simulación de Monte Carlo de la regla v2 (20 000 repeticiones; sesgo por
 ejecución b ~ N(0; 0,008), σ medidas en hardware) encontró un fallo en ella:
 1. **Se elimina APOYADO.** Si los Clifford NO vieran nada y el sesgo por ejecución tuviera signo aleatorio, la
