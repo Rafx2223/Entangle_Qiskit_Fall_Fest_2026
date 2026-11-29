@@ -183,8 +183,10 @@ Motivo: revisión de la potencia estadística y del coste antes de gastar QPU. L
    Potencia esperada (σ medidas en hardware: circuito ±0,007, hermano a 4096 aleatorizaciones ±0,010):
    σ(Δ_r) ≈ 0,010, así que σ(Δ̄) ≈ 0,0074 con 2 ejecuciones y ≈ 0,006 con 3. Lo previsible es REFUTADO o
    NO CONCLUYENTE; APOYADO solo si los Clifford salen bastante más precisos que los cercanos (su γ es menor).
-4. **Número de ejecuciones:** 3 si las cuentas disponibles suman ≥ 11 min de QPU, si no 2. Se fija antes de
-   enviar la primera y no se cambia al ver resultados.
+4. **Número de ejecuciones:** 3 si caben con margen, si no 2. Coste por ejecución = uso real de confirmacion_1
+   (aprendizaje + Executor, en la web de IBM) × 0,84 (176/210, el ahorro de quitar el espejo). Se fija antes de
+   enviar la primera y no se cambia al ver resultados. (Precisado a las ~08:20, sin datos: «≥ 11 min» podía no
+   bastar si el uso real se parece a la fórmula de IBM, ~4,1 min por ejecución.)
 5. **C3 no cambia**, pero se dice su límite: es una prueba de «no contradicción». Una media nueva sin corregir
    también podría caer dentro de ±2σ de 0,6936, así que C3 no distingue por sí sola corregir de no corregir.
 6. **Evaluación con el exacto (solo informativa, fijada ahora, después de los datos, no decide nada):** en las
