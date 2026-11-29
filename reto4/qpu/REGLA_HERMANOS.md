@@ -281,3 +281,26 @@ Cuenta disponible: `cuenta4`, nueva, 10 RU. Decisión, antes de datos:
   solo esos 22 (y la cadena de inyeccion_1 en inyeccion_2): inyeccion_1 = [57…128] (la misma cadena que
   confirmacion_1, con aprendizaje nuevo), inyeccion_2 = [15…93]. La prueba de inyección compara s = 0,7 con
   s = 1 DENTRO de cada ejecución, así que no necesita cadenas nuevas; para C3, que una cadena se repita se dirá.
+
+## PRUEBA DE DERIVA: ¿de dónde viene el error del modelo? (fijada 29/11 ~09:50, ANTES de enviar nada)
+Contexto, dicho tal cual: diseñada DESPUÉS de ver la prueba de inyección. El hermano π (Clifford, exacto 1) midió el
+error del modelo con ±0,0025: sesgo +0,023 en inyeccion_1 (cuenta4, cadena [57…128]) y −0,031 en inyeccion_2
+(cuenta5, cadena [15…93]). No se sabe si ese error es (i) del aprendizaje (estadística del modelo), (ii) de la deriva
+del chip entre el aprendizaje y el Executor, o (iii) propio de la cadena (reproducible). Esta prueba lo separa.
+
+En cada cuenta r (1 = cuenta4, 2 = cuenta5), sobre la MISMA cadena que inyeccion_r, mismos 10 elementos
+(QPU_HERMANOS=inyeccion):
+- A (`deriva_a{r}`): reutiliza el aprendizaje de inyeccion_r (09:25) y ejecuta ahora; 2048 aleatorizaciones.
+- B (`deriva_b{r}`): aprendizaje NUEVO en la misma cadena (QPU_CADENA) y Executor; 1536 aleatorizaciones.
+Coste estimado ~4,5 min por cuenta (A ≈ 1,8; B ≈ 1,4 + 1,3).
+
+Cantidad principal: b = sesgo del hermano π con s = 1 (variante edge_trex), en «entonces» (inyeccion_r), A y B.
+Dos medidas son DISTINTAS si |Δb| > 3σ(Δb) (σ independientes en cuadratura). Veredicto por cuenta:
+- A ≈ entonces y B ≈ entonces → PROPIO DE LA CADENA (reproducible con aprendizaje nuevo y una hora después).
+- A ≈ entonces y B ≠ A        → DEL APRENDIZAJE (cada aprendizaje trae su error).
+- A ≠ entonces y B ≈ A        → DERIVA DEL CHIP (el modelo caduca; el aprendizaje nuevo coincide con el viejo usado ahora).
+- A ≠ entonces y B ≠ A        → MEZCLA (se cuantifican las dos partes).
+Conclusión global: la de las dos cuentas si coinciden; si no, se dicen las dos. Descriptivo (no decide nada): lo mismo
+con el hermano π/2, los cercanos y el objetivo, y el s* en que el hermano π sale sin sesgo (con s = 1 y s = 0,7).
+Estas ejecuciones NO entran en el valor que se defiende (0,6934 ± 0,0033 queda como está).
+Implementación: QPU_CADENA y QPU_ALEAT en qpu/ejecutar_qpu.py; análisis en qpu/regla_deriva.py.

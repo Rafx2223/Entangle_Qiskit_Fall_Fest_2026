@@ -101,7 +101,7 @@ if INYECCION:
     INCLUIR_HERMANOS = True
     # 29/11 ~09:15 (antes de datos): 2 ejecuciones en una cuenta de 10 min → los 10 elementos con 3584
     # aleatorizaciones cada uno (coste real medido: ~4,5 min por ejecución).
-    NUM_RANDOMIZATIONS_SLC = 3584
+    NUM_RANDOMIZATIONS_SLC = int(os.environ.get("QPU_ALEAT", "3584"))  # QPU_ALEAT: prueba de deriva (29/11 ~09:50)
 FRACCION_ALEAT_HERMANOS = 0.5 if _H in ("4", "clifford") else 1.0
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
@@ -753,7 +753,9 @@ def flujo_qpu(service, instancia, NoiseLearnerV3, Executor):
             filters=lambda b: b.processor_type.get("family") == FAMILIA_PROCESADOR).name
     backend = service.backend(nombre, use_fractional_gates=True)  # se vuelve a pedir con rx nativa
     # La cadena se fija con el primer trabajo y se reutiliza, para que coincida con el modelo.
-    layout = jobs.get("aprendizaje", {}).get("layout") or elegir_cadena(backend)["cadena"]
+    # QPU_CADENA="[57, 67, ...]" fija la cadena (prueba de deriva, 29/11 ~09:50: aprendizaje nuevo en la misma cadena).
+    cadena_fija = json.loads(os.environ["QPU_CADENA"]) if os.environ.get("QPU_CADENA") else None
+    layout = jobs.get("aprendizaje", {}).get("layout") or cadena_fija or elegir_cadena(backend)["cadena"]
     if "aprendizaje" not in jobs:
         jobs["calibracion"] = foto_calibracion(backend, layout)
         if jobs["calibracion"]["casos_extremos"] and not confirmar(
