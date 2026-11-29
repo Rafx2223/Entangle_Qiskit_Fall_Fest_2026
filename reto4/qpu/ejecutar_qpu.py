@@ -82,11 +82,13 @@ PASOS_ESPEJO_CORTO = 4
 # de rx (mismas capas → mismo modelo de ruido), cuyo exacto sí se conoce. Solo si QPU_HERMANOS=si.
 # Cada hermano lleva las MISMAS aleatorizaciones que `circuit` (solo el elemento mitigado).
 _H = os.environ.get("QPU_HERMANOS", "").strip().lower()
-INCLUIR_HERMANOS = _H in ("si", "sí", "4")
+INCLUIR_HERMANOS = _H in ("si", "sí", "4", "clifford")
 HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16}  # ángulo de rx en unidades de π
 if _H == "4":  # confirmación (REGLA_HERMANOS.md, 29/11 ~00:50): 4 ángulos, la mitad de aleatorizaciones cada uno
     HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_7pi32": 7 / 32, "hermano_9pi32": 9 / 32, "hermano_5pi16": 5 / 16}
-FRACCION_ALEAT_HERMANOS = 0.5 if _H == "4" else 1.0
+if _H == "clifford":  # REGLA_HERMANOS.md, 29/11 ~07:50: 2 cercanos + 2 Clifford (rx = π/2 → 0; rx = π → 1)
+    HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16, "hermano_pi2": 1 / 2, "hermano_pi": 1.0}
+FRACCION_ALEAT_HERMANOS = 0.5 if _H in ("4", "clifford") else 1.0
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"

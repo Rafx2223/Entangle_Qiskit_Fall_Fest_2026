@@ -119,7 +119,7 @@ No se envía nada al grader sin decisión explícita del equipo.
 - Mirar el exacto del objetivo para elegir, ni el grader.
 - Añadir candidatas, cambiar el orden o el umbral después de ver los hermanos.
 
-## Hermanos CLIFFORD y confirmación de la corrección por ejecución (fijado 29/11 ~08:00, ANTES de cualquier dato)
+## Hermanos CLIFFORD y confirmación de la corrección por ejecución (fijado 29/11 ~07:50, ANTES de cualquier dato; commit 91ed68f)
 Contexto, dicho tal cual: la corrección por ejecución (01:15, envío 9, 0,6936 ± 0,0036) se decidió a
 posteriori, conociendo el exacto. Esta ejecución sirve para (a) confirmarla con datos nuevos y una regla
 escrita antes y (b) probar si unos hermanos que se pueden calcular a cualquier tamaño (ángulos de Clifford)

@@ -22,10 +22,13 @@ JOBS_PNA_NUEVO = RAIZ / "resultados" / "pna" / "qpu" / "jobs_pna_v4.json"
 H = ("hermano_3pi16", "hermano_5pi16")
 
 
+CLIFFORD = ("hermano_pi2", "hermano_pi")  # REGLA_HERMANOS.md, 29/11 ~07:50: no entran en la regla v3
+
+
 def puntos_hermanos(herm, var):
-    """[(θ en unidades de π, exacto, sesgo, σ)] de los hermanos que tengan la variante."""
+    """[(θ en unidades de π, exacto, sesgo, σ)] de los hermanos CERCANOS que tengan la variante."""
     return sorted((h["rx_en_pi"], h["exacto"], h["variantes"][var]["valor"] - h["exacto"], h["variantes"][var]["error"])
-                  for h in herm.values() if var in h["variantes"])
+                  for n, h in herm.items() if var in h["variantes"] and n not in CLIFFORD)
 
 
 def interpolado(herm, var):
