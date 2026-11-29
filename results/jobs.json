@@ -386,5 +386,107 @@
       39
     ],
     "registro_detallado": "reto4/resultados/qpu/lote/confirmacion_2/jobs.json"
+  },
+  {
+    "job_id": "dc5u32lhdvas73brmc60",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T09:25:46.567202+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, inyeccion_1, cuenta4)",
+    "layout": [
+      57,
+      67,
+      68,
+      69,
+      78,
+      89,
+      90,
+      91,
+      98,
+      111,
+      110,
+      109,
+      118,
+      129,
+      128
+    ],
+    "uso_real_RU": 1.45,
+    "registro_detallado": "reto4/resultados/qpu/lote/inyeccion_1/jobs.json"
+  },
+  {
+    "job_id": "dc5u5adhdvas73brmeag",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T09:30:33.937928+01:00",
+    "tipo": "Executor (SLC + 4 hermanos, con s = 1 y s = 0,7; prueba de inyección) (reto 4, inyeccion_1, cuenta4)",
+    "layout": [
+      57,
+      67,
+      68,
+      69,
+      78,
+      89,
+      90,
+      91,
+      98,
+      111,
+      110,
+      109,
+      118,
+      129,
+      128
+    ],
+    "disparos": 573440,
+    "elementos": 10,
+    "registro_detallado": "reto4/resultados/qpu/lote/inyeccion_1/jobs.json"
+  },
+  {
+    "job_id": "dc5u3k5s2omc738h9dug",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T09:26:56.666080+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, inyeccion_2, cuenta5)",
+    "layout": [
+      15,
+      19,
+      35,
+      34,
+      33,
+      39,
+      53,
+      54,
+      55,
+      59,
+      75,
+      74,
+      73,
+      79,
+      93
+    ],
+    "uso_real_RU": 1.45,
+    "registro_detallado": "reto4/resultados/qpu/lote/inyeccion_2/jobs.json"
+  },
+  {
+    "job_id": "dc5u60lhdvas73brmf0g",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T09:32:03.299707+01:00",
+    "tipo": "Executor (SLC + 4 hermanos, con s = 1 y s = 0,7; prueba de inyección) (reto 4, inyeccion_2, cuenta5)",
+    "layout": [
+      15,
+      19,
+      35,
+      34,
+      33,
+      39,
+      53,
+      54,
+      55,
+      59,
+      75,
+      74,
+      73,
+      79,
+      93
+    ],
+    "disparos": 573440,
+    "elementos": 10,
+    "registro_detallado": "reto4/resultados/qpu/lote/inyeccion_2/jobs.json"
   }
 ]
