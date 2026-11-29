@@ -194,7 +194,6 @@ Versiones probadas: Python 3.12, qiskit 2.6.2, qiskit-ibm-runtime 0.52.1, qiskit
 Usamos **Claude** (Anthropic) como asistente de programación y análisis. Cada envío a hardware lo aprobó una persona después de ver el plan (backend, circuitos, disparos, mitigación y segundos de QPU estimados).
 
 - **Claude Code en modo multiagente.** Agente A (SLC), agente B (PNA) y agente C (scripts de QPU), cada uno en su rama, con un contrato común ([`reto4/INTERFAZ.md`](../../reto4/INTERFAZ.md)) y la guía [`reto4/GUIA_MULTIAGENTE.md`](../../reto4/GUIA_MULTIAGENTE.md).
-- **Claude como integrador.** Diseñó las reglas de combinación y de hermanos, hizo los *merges*, lanzó trabajos en hardware con aprobación explícita y preparó el análisis, las figuras, la documentación, la presentación y este README.
 - **Barreras:**
   - una guarda de código impide enviar al hardware sin `QPU_PERMITIDO=si`;
   - ninguna clave de API pasó por los agentes ni por el chat: las cuentas se guardaron en local con `getpass`;
