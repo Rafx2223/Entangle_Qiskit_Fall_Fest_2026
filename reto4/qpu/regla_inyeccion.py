@@ -1,4 +1,4 @@
-"""Prueba de INYECCIÓN de sesgo (qpu/REGLA_HERMANOS.md, fijada 29/11 ~08:40, antes de datos).
+"""Prueba de INYECCIÓN de sesgo (qpu/REGLA_HERMANOS.md, fijada 29/11 ~08:34, antes de datos).
 
 En cada ejecución `inyeccion_*` se mide todo dos veces con el MISMO aprendizaje: mitigando con el modelo aprendido
 (s = 1) y con el modelo escalado (s = 0,7), que deja un sesgo grande y conocido. Pregunta: ¿qué fracción f del sesgo
@@ -72,7 +72,7 @@ def main():
                       "VK1": C1 - bK1, "VKs": Cs - bKs, "VL1": VL1, "VLs": VLs, "C1": C1, "Cs": Cs})
 
     print("=" * 96)
-    print(f"PRUEBA DE INYECCIÓN (REGLA_HERMANOS.md, ~08:40) · lotes «{PREFIJO}*» · variante {VAR}")
+    print(f"PRUEBA DE INYECCIÓN (REGLA_HERMANOS.md, ~08:34) · lotes «{PREFIJO}*» · variante {VAR}")
     print("=" * 96)
     ms = lambda a: (float(np.mean(a)), float(np.std(a)))  # noqa: E731
     for f in filas:

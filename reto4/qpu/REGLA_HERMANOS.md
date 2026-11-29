@@ -222,7 +222,7 @@ ejecución b ~ N(0; 0,008), σ medidas en hardware) encontró un fallo en ella:
 Alternativas descartadas, con la misma simulación: 3 ejecuciones con hermanos a 8192 (mejor para C4 en media,
 peor para la pregunta 1); 5 ejecuciones sin Clifford (pregunta 1 algo mejor, 38 %, pero pierde la pregunta 2).
 
-## PRUEBA DE INYECCIÓN DE SESGO (fijada 29/11 ~08:40, ANTES de cualquier dato; sustituye a los lotes clifford_*)
+## PRUEBA DE INYECCIÓN DE SESGO (fijada 29/11 ~08:34, commit 672f900, ANTES de cualquier dato; sustituye a los lotes clifford_*)
 Motivo: con el sesgo natural por ejecución (~±0,008, del orden del ruido de cada ejecución) ninguna tanda que
 quepa en ~20 min de QPU distingue nada (Monte Carlo de la v3). En vez de esperar a un sesgo natural pequeño,
 se FABRICA uno grande y conocido en la misma ejecución, «manipulando el ruido» como propone Barron et al.
