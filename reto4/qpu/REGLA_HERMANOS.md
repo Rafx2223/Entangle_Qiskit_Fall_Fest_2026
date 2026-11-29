@@ -275,3 +275,9 @@ Cuenta disponible: `cuenta4`, nueva, 10 RU. Decisión, antes de datos:
   `qpu/regla_clifford.py inyeccion_`).
 - (29/11 ~09:20, antes de enviar nada) Solo cambia la cuenta: `inyeccion_1` en cuenta4 e `inyeccion_2` en cuenta5
   (nueva, 10 RU), lanzadas en paralelo por el plazo de entrega (11:00). Diseño, número y veredictos, sin cambios.
+- (29/11 ~09:25, aprendizajes enviados, ningún dato del Executor) La calibración de las 09:09 tenía 22 qubits con
+  T1/T2 < 30 µs o lectura > 0,05 (8, 10, 12, 25, 43, 48, 60, 86, 88, 99, 112, 113, 115, 116, 121, 123, 125, 127,
+  131, 137, 139, 146): con ellos y los 64 ya usados excluidos no queda ninguna cadena de 15 qubits. Se excluyen
+  solo esos 22 (y la cadena de inyeccion_1 en inyeccion_2): inyeccion_1 = [57…128] (la misma cadena que
+  confirmacion_1, con aprendizaje nuevo), inyeccion_2 = [15…93]. La prueba de inyección compara s = 0,7 con
+  s = 1 DENTRO de cada ejecución, así que no necesita cadenas nuevas; para C3, que una cadena se repita se dirá.
