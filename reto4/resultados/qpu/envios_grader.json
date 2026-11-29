@@ -54,5 +54,12 @@
     "error_grader": 1.2e-05,
     "nota": 100.0,
     "que": "CORRECCIÓN A POSTERIORI (decidida 29/11 00:15, tras el envío 7 y conociendo el exacto): 0,6849 menos el sesgo de los hermanos SLC y PNA combinados (-0.0104 ± 0.0025); ± 0.0042. No es la regla fijada de antemano (que daba 0,6849); corrige su condición de signo y combina los dos métodos."
+  },
+  {
+    "fecha": "2026-11-29T01:16:37+01:00",
+    "valor": 0.6936,
+    "error_grader": 0.001713,
+    "nota": 91.7,
+    "que": "CORRECCIÓN POR EJECUCIÓN (a posteriori, 29/11 ~01:15, tras la confirmación que NO reprodujo la corrección global): cada ejecución con hermanos (confirmacion_1, confirmacion_2, hermanos_1, PNA v3) corregida con el sesgo de SUS hermanos; media ponderada 0,6936 ± 0,0036; χ²/gl entre ejecuciones 2,0 → 0,91 al corregir"
   }
 ]

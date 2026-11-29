@@ -290,5 +290,101 @@
       46
     ],
     "registro_detallado": "reto4/resultados/pna/qpu/jobs_pna_v3.json"
+  },
+  {
+    "job_id": "dc5mjminj2vs73dlocl0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T00:55:06.726868+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, confirmacion_1, cuenta3)",
+    "layout": [
+      57,
+      67,
+      68,
+      69,
+      78,
+      89,
+      90,
+      91,
+      98,
+      111,
+      110,
+      109,
+      118,
+      129,
+      128
+    ],
+    "registro_detallado": "reto4/resultados/qpu/lote/confirmacion_1/jobs.json"
+  },
+  {
+    "job_id": "dc5mnv5hdvas73brd7hg",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T01:04:12.884010+01:00",
+    "tipo": "Executor (SLC + 4 hermanos) (reto 4, confirmacion_1, cuenta3)",
+    "layout": [
+      57,
+      67,
+      68,
+      69,
+      78,
+      89,
+      90,
+      91,
+      98,
+      111,
+      110,
+      109,
+      118,
+      129,
+      128
+    ],
+    "registro_detallado": "reto4/resultados/qpu/lote/confirmacion_1/jobs.json"
+  },
+  {
+    "job_id": "dc5mljlhdvas73brd55g",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T00:59:10.584119+01:00",
+    "tipo": "NoiseLearnerV3 (reto 4, confirmacion_2, cuenta3)",
+    "layout": [
+      38,
+      49,
+      50,
+      51,
+      58,
+      71,
+      72,
+      73,
+      74,
+      75,
+      59,
+      55,
+      54,
+      53,
+      39
+    ],
+    "registro_detallado": "reto4/resultados/qpu/lote/confirmacion_2/jobs.json"
+  },
+  {
+    "job_id": "dc5mo12nj2vs73dlogu0",
+    "backend": "ibm_kingston",
+    "fecha": "2026-11-29T01:04:20.487196+01:00",
+    "tipo": "Executor (SLC + 4 hermanos) (reto 4, confirmacion_2, cuenta3)",
+    "layout": [
+      38,
+      49,
+      50,
+      51,
+      58,
+      71,
+      72,
+      73,
+      74,
+      75,
+      59,
+      55,
+      54,
+      53,
+      39
+    ],
+    "registro_detallado": "reto4/resultados/qpu/lote/confirmacion_2/jobs.json"
   }
 ]
