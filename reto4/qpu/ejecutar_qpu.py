@@ -99,7 +99,10 @@ if INYECCION:
     HERMANOS = {"hermano_3pi16": 3 / 16, "hermano_5pi16": 5 / 16, "hermano_pi2": 1 / 2, "hermano_pi": 1.0}
     INCLUIR_ESPEJO_CORTO = False
     INCLUIR_HERMANOS = True
-FRACCION_ALEAT_HERMANOS = 0.5 if _H in ("4", "clifford", "inyeccion") else 1.0
+    # 29/11 ~09:15 (antes de datos): 2 ejecuciones en una cuenta de 10 min → los 10 elementos con 3584
+    # aleatorizaciones cada uno (coste real medido: ~4,5 min por ejecución).
+    NUM_RANDOMIZATIONS_SLC = 3584
+FRACCION_ALEAT_HERMANOS = 0.5 if _H in ("4", "clifford") else 1.0
 
 RUTA_JOBS = RAIZ / "qpu" / "jobs.json"
 DIR_RESULTADOS = RAIZ / "resultados" / "qpu"

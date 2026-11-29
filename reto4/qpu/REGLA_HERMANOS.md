@@ -259,3 +259,17 @@ Además, la parte con s = 1 de estos lotes es exactamente la de la regla Cliffor
 defiende se calculan con `qpu/regla_clifford.py inyeccion_`. Los elementos con s = 0,7 NO entran nunca en el valor.
 Si el Executor fallara por la escala (noise_scales = −0,7 no se ha probado en hardware), el aprendizaje queda
 guardado y se relanza el Executor con QPU_HERMANOS=clifford reutilizándolo.
+
+## Plan final de la prueba de inyección (fijado 29/11 ~09:15, ANTES de enviar nada)
+Coste real medido en la web de IBM (confirmacion_1 y _2, idénticos): aprendizaje 1,44 RU (cota inferior ×1,13),
+Executor 2,81 RU (×1,26). Cada ejecución tiene que caber en UNA cuenta (el Executor reutiliza el aprendizaje).
+Cuenta disponible: `cuenta4`, nueva, 10 RU. Decisión, antes de datos:
+- **2 ejecuciones de inyección en cuenta4** (`inyeccion_1`, `inyeccion_2`), en vez de 1 de inyección + 1 solo con
+  s = 1: la pregunta de la inyección es la que puede dar un resultado claro, y con una sola ejecución σ(f) ≈ 0,3.
+- Para que quepan: **los 10 elementos con 3584 aleatorizaciones** (objetivo y hermanos, con s = 1 y con s = 0,7).
+  Prueba en seco: ≥ 222 s por ejecución; real estimado 1,44 + 146 s × 1,26 = **4,5 min por ejecución, 9,0 min las
+  dos** (margen ~1 min). σ de cada elemento ×1,07 respecto a 4096: σ(f) ≈ 0,24 con las dos.
+- El número queda en 2. No se añaden ejecuciones de inyección después de ver resultados, aunque aparezcan más
+  minutos en otra cuenta.
+- Todo lo demás, como en la sección anterior (veredictos, alarma con hermanos, C3/C4 con
+  `qpu/regla_clifford.py inyeccion_`).
