@@ -1,0 +1,29 @@
+{
+  "fecha": "2026-11-29T09:37:41.951713+01:00",
+  "prefijo": "inyeccion_",
+  "lotes": [
+    "inyeccion_1",
+    "inyeccion_2"
+  ],
+  "validas": [
+    "inyeccion_1",
+    "inyeccion_2"
+  ],
+  "dC": [
+    0.006447518151814222,
+    0.009478589866711006
+  ],
+  "senal": false,
+  "veredictos": {
+    "cercanos (pregunta 1)": {
+      "f": -0.16547078721413117,
+      "sigma": 1.118269683533085,
+      "veredicto": "SIN SEÑAL"
+    },
+    "Clifford (pregunta 2)": {
+      "f": -1.2004747459334026,
+      "sigma": 3.0417705418877157,
+      "veredicto": "SIN SEÑAL"
+    }
+  }
+}
