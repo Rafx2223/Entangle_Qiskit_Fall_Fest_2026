@@ -273,3 +273,5 @@ Cuenta disponible: `cuenta4`, nueva, 10 RU. Decisión, antes de datos:
   minutos en otra cuenta.
 - Todo lo demás, como en la sección anterior (veredictos, alarma con hermanos, C3/C4 con
   `qpu/regla_clifford.py inyeccion_`).
+- (29/11 ~09:20, antes de enviar nada) Solo cambia la cuenta: `inyeccion_1` en cuenta4 e `inyeccion_2` en cuenta5
+  (nueva, 10 RU), lanzadas en paralelo por el plazo de entrega (11:00). Diseño, número y veredictos, sin cambios.
