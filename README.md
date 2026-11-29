@@ -15,7 +15,7 @@ Organiza / Organized by **[Quantum Madrid](https://quantummadrid.github.io/)** �
 
 ## Entregas / Submissions
 
-1. Fork → copia/copy `submissions/_template/` → `submissions/<tu-equipo>/`
+1. Fork → copia/copy `submissions/` → `submissions/<tu-equipo>/`
 2. Añade código, README y `slides.pdf` / Add code, README and `slides.pdf`
 3. Abre un Pull Request / Open a Pull Request
 
