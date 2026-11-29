@@ -1,9 +1,9 @@
-# Noise Busters · ⟨Z₆Z₇⟩ mitigado en hardware de IBM
+# Qversed · ⟨Z₆Z₇⟩ mitigado en hardware de IBM
 
 **Qiskit Fall Fest Madrid 2026** (Hackathon Quantum Madrid by Entangle Tech Hub, 42 Madrid, 27–29 nov 2026)
 **Reto 4 · Noise Busters** · Nivel: principiante
 
-**Qverse** *(nombre y miembros provisionales)*: Rafael Ruiz, Miguel Álvarez, Daniel Fernández, Marcos Herrero, Paulo Reis, Sol Vázquez y Carlos Herranz
+**Equipo Qversed:** Rafael Ruiz, Miguel Álvarez, Daniel Fernández, Marcos Herrero, Paulo Reis, Sol Vázquez y Carlos Herranz
 
 > **Resultado:** ⟨Z₆Z₇⟩ = **0,6934 ± 0,0033** en `ibm_kingston` (exacto 0,6953): corrección por ejecución con hermanos,
 > con la regla escrita antes de los datos y confirmada el 29/11 por la mañana con 2 ejecuciones nuevas. 

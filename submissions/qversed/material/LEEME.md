@@ -1,4 +1,4 @@
-# Material para hacer las diapositivas · Noise Busters (reto 4)
+# Material para hacer las diapositivas · Qversed (reto 4, Noise Busters)
 
 Todo lo necesario para montar la presentación de 5 minutos: cifras clave, la historia en orden, qué dice cada figura y
 los datos por ejecución. El README de la carpeta de arriba tiene el detalle técnico completo.

@@ -8,7 +8,7 @@ Texto de cada diapositiva y notas del orador, extraído de la presentación en c
 - ⟨Z₆Z₇⟩ en hardware real de IBM
 - 0,693 ± 0,003
 - Circuito de Ising de 15 qubits con 8 pasos de Trotter, medido en ibm_kingston. Exacto: 0,6953. Regla fijada antes de los datos y confirmada con 2 ejecuciones nuevas esta mañana.
-- Equipo Noise Busters · Rafa, Miguel, Dani, David [nombres provisionales]
+- Equipo Qversed · Rafael Ruiz, Miguel Álvarez, Daniel Fernández, Marcos Herrero, Paulo Reis, Sol Vázquez y Carlos Herranz
 
 **Notas del orador:** 0:00–0:20. Empezar por el resultado: 0,693 más o menos 0,003 en hardware real, frente a un exacto de 0,695, con una regla escrita antes de ver los datos y confirmada esta mañana con dos ejecuciones nuevas. Anunciar la historia: cómo llegamos, el 100 que conseguimos y que nosotros mismos refutamos, y lo que aprendimos al refutarlo.
 
