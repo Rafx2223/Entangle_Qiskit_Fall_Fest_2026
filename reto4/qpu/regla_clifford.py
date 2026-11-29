@@ -2,7 +2,7 @@
 
 C3 · ¿se confirma la corrección por ejecución (01:15) con ejecuciones nuevas? (prueba de «no contradicción»)
 C4 · ¿corrigen los hermanos Clifford (rx = π/2 → 0, rx = π → 1) lo mismo que los cercanos (3π/16, 5π/16)?
-     Tres resultados: APOYADO, REFUTADO o NO CONCLUYENTE (v2).
+     Dos resultados (v3, ~08:30): REFUTADO o NO REFUTADO. «Apoyado» no se puede declarar con este presupuesto.
 Las decisiones no usan el exacto del objetivo. Al final se imprime una evaluación con el exacto, solo
 informativa (punto 6 de la v2), que no decide nada.
 
@@ -29,7 +29,6 @@ PREFIJO = sys.argv[1] if len(sys.argv) > 1 else "clifford_"
 ANTERIORES_SLC = ("hermanos_1", "confirmacion_1", "confirmacion_2")  # + PNA v3 (la única PNA con hermanos)
 REFERENCIA = (0.6936, 0.0036)  # corrección por ejecución de las 01:15 (envío 9)
 A_MINIMA = 0.5
-DELTA = 0.008       # v2: dispersión cuadrática media de b_K en las 4 ejecuciones de las 01:15
 EXACTO = 0.6953125  # SOLO para la evaluación informativa del final (punto 6); no decide nada
 
 
@@ -93,7 +92,7 @@ def main():
             anteriores.append(fila_de("PNA v3", jid, c, m, herm, V_PNA))
 
     print("=" * 96)
-    print(f"HERMANOS CLIFFORD · C3 y C4 (REGLA_HERMANOS.md, v2 ~08:10) · lotes nuevos «{PREFIJO}*»")
+    print(f"HERMANOS CLIFFORD · C3 y C4 (REGLA_HERMANOS.md, v3 ~08:30) · lotes nuevos «{PREFIJO}*»")
     print("=" * 96)
     for f in anteriores + nuevas:
         alarma = "" if f["valida"] else "  ← ALARMA: no cuenta"
@@ -122,19 +121,14 @@ def main():
               f"{'SE CUMPLE (no contradice)' if c3 else 'NO se cumple'}")
         con_d = [f for f in validas if "Delta" in f and f["recta_valida"]]
         if len(con_d) < len(validas):
-            c4, detalle = "NO CONCLUYENTE", "falta algún Clifford o la recta no es válida en alguna ejecución"
+            c4, detalle = "NO REFUTADO (no evaluable)", "falta algún Clifford o la recta no es válida en alguna ejecución"
             dm = sd_m = chi_d = p_d = float("nan")
         else:
             dm, sd_m, _, _ = media_ponderada([tuple(f["Delta"]) for f in con_d])
             chi_d = sum((f["Delta"][0] / f["Delta"][1]) ** 2 for f in con_d)
             p_d = float(chi2.sf(chi_d, len(con_d)))
-            if abs(dm) > 2 * sd_m or p_d < 0.05:
-                c4 = "REFUTADO"
-            elif 2 * sd_m <= DELTA:
-                c4 = "APOYADO"
-            else:
-                c4 = "NO CONCLUYENTE"
-            detalle = (f"Δ̄ = {dm:+.4f} ± {sd_m:.4f} (2σ = {2 * sd_m:.4f}, δ = {DELTA}) · χ² = {chi_d:.2f} "
+            c4 = "REFUTADO" if (abs(dm) > 2 * sd_m or p_d < 0.05) else "NO REFUTADO (no es «apoyado»)"
+            detalle = (f"Δ̄ = {dm:+.4f} ± {sd_m:.4f} (2σ = {2 * sd_m:.4f}) · χ² = {chi_d:.2f} "
                        f"con {len(con_d)} gl (p = {p_d:.3f})")
         print(f"C4 · {detalle} → {c4}")
         print("-" * 96)
@@ -146,10 +140,11 @@ def main():
                   "(ignora los hermanos Clifford y acepta las ejecuciones sin espejo sin alarma).")
         res.update(C3={"cumple": c3, "chi2": chi_t, "gl": gl_t, "p": p_t, "nuevas": [mn, sn], "z": z,
                        "valor": [m_t, s_t * infl] if c3 else None},
-                   C4={"resultado": c4, "Delta_media": [dm, sd_m], "chi2": chi_d, "p": p_d, "delta": DELTA})
+                   C4={"resultado": c4, "Delta_media": [dm, sd_m], "chi2": chi_d, "p": p_d})
         # ---- Evaluación con el exacto: SOLO informativa (punto 6 de la v2); no cambia nada de lo anterior.
         print("EVALUACIÓN CON EL EXACTO (solo informativa, no decide nada):")
-        for grupo, filas in (("nuevas", validas), ("las 7 (4 ya vistas)", [f for f in anteriores if f["valida"]] + validas)):
+        juntas = [f for f in anteriores if f["valida"]] + validas
+        for grupo, filas in (("nuevas", validas), (f"todas ({len(juntas)}; 4 ya vistas)", juntas)):
             chi_c = sum(((f["C"][0] - EXACTO) / f["C"][1]) ** 2 for f in filas)
             chi_v = sum(((f["V_K"][0] - EXACTO) / f["V_K"][1]) ** 2 for f in filas)
             linea = f"  {grupo}: Σχ² sin corregir {chi_c:.2f} · corregido con cercanos {chi_v:.2f} (n = {len(filas)})"

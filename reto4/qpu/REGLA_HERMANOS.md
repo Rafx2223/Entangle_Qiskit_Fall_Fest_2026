@@ -200,3 +200,24 @@ Motivo: revisión de la potencia estadística y del coste antes de gastar QPU. L
    puede APOYAR si los hermanos salen con σ ≲ 0,004 (sintético: APOYADO). Se envía sabiéndolo: una
    diferencia grande es físicamente posible (con rx = π el estado es de la base computacional y solo le afectan
    los errores X/Y), y en ese caso la prueba la detecta.
+
+## Cambio ANTES de los datos (v3 de la regla Clifford, 29/11 ~08:30; sin ninguna ejecución clifford_* enviada)
+Motivo: hay unos 20 min de QPU y una simulación de Monte Carlo de la regla v2 (20 000 repeticiones; sesgo por
+ejecución b ~ N(0; 0,008), σ medidas en hardware) encontró un fallo en ella:
+1. **Se elimina APOYADO.** Si los Clifford NO vieran nada y el sesgo por ejecución tuviera signo aleatorio, la
+   media Δ̄ seguiría saliendo ≈ 0: con 4 ejecuciones y hermanos a 8192 aleatorizaciones, la v2 habría declarado
+   APOYADO el 63 % de las veces en ese caso. Una media no distingue «los Clifford siguen el sesgo» de «no lo ven».
+   C4 queda con dos resultados: **REFUTADO** (|Δ̄| > 2σ o χ² de los Δ_r con p < 0,05) o **NO REFUTADO**, que no
+   significa apoyado. Potencia simulada con 4 ejecuciones: refuta el 24 % de las veces si los Clifford no ven
+   nada; falsa alarma 8 %.
+2. **Número de ejecuciones: 4**, que maximiza las ejecuciones independientes (el efecto que medimos está ENTRE
+   ejecuciones). Reparto como en la v2 (circuito 8192; los 4 hermanos a 4096; sin espejo): ≥ 176 s por
+   ejecución, ~4,1 min con la fórmula de IBM, ~16,4 min en total. Si el coste real por ejecución
+   (uso real de confirmacion_1 × 0,84) pasa de 4,5 min, se hacen 3. Se fija antes de enviar la primera.
+3. **Potencia de la pregunta 1** (simulada, solo con las ejecuciones nuevas): la pendiente de (C − E) frente a b_K
+   sale > 0 a 2σ el 32 % de las veces si el sesgo por ejecución existe y lo siguen los hermanos (2 % si no
+   existe); la corrección mejora el χ² frente al exacto el 81 % de las veces (50 % si no hay nada que corregir).
+   Con estos minutos ninguna de las dos preguntas puede quedar demostrada; la tanda aporta una replicación fuera
+   de muestra y el análisis conjunto de 8 ejecuciones (4 ya vistas, se dirá así).
+Alternativas descartadas, con la misma simulación: 3 ejecuciones con hermanos a 8192 (mejor para C4 en media,
+peor para la pregunta 1); 5 ejecuciones sin Clifford (pregunta 1 algo mejor, 38 %, pero pierde la pregunta 2).
