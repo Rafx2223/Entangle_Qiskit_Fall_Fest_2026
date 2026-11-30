@@ -6,3 +6,4 @@ __pycache__/
 .env
 qiskit-ibm.json
 .claude/settings.local.json
+analisis/figuras/

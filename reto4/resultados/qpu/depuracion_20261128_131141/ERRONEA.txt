@@ -1,6 +1,0 @@
-Depuración con un error de cableado (agente C, 2026-11-28).
-
-El "layout" de metadatos_executor.json es erróneo (fallo de qpu/_sustitutos.py:layout_desde_medidas,
-ya corregido), así que resultados/qpu/posprocesado_20261128_131320.json mide ⟨ZZ⟩ en un par de
-qubits equivocado en `circuit`. Los datos crudos de programa/ son correctos. La depuración buena es
-resultados/qpu/depuracion_20261128_131748 (posprocesado_20261128_131930.json).

@@ -1,6 +1,0 @@
-Prueba local ABORTADA (agente C, 2026-11-28 ~13:45).
-
-Se paró antes de terminar porque llegó el contrato ampliado del integrador (boxed_espejo=,
-boxed_espejo_corto=, layout=, observable=): sus metadatos usan el contrato anterior y el nuevo
-posprocesar.py ya no los lee. Se repite con el contrato nuevo en la siguiente carpeta
-prueba_local_* (ver agentes/C/PROGRESO.md).

@@ -16,6 +16,9 @@ def slc_runs():
     out = []
     for jid, (f, d) in sorted(seen.items(), key=lambda kv: kv[1][1]['fecha']):
         v = d['resultados']['SLC']['variantes']
+        # Las figuras F1–F6 usan las ejecuciones del 28/11; las del 29/11 (inyección y deriva) no llevan
+        # espejo y tienen sus propias figuras (F7, F8).
+        if 'espejo_corto' not in v: continue
         nombre = f.split('/')[-2] if '/lote/' in f else 'ejecución 1'
         out.append(dict(nombre=nombre, id=jid, backend=d['jobs']['executor']['backend'], fecha=d['jobs']['executor']['fecha'],
                         layout=d['jobs'].get('aprendizaje', {}).get('layout'), C=v['circuit'], M=v['espejo_corto'],
